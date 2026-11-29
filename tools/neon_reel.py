@@ -1,0 +1,582 @@
+"""Neon kinetic Reel renderer (Series 2 v2 look).
+
+Dark neon background, word-synced karaoke captions, hand-animated
+scenes (calendar, coin drop, odometer, bar race, notifications, poll,
+outro). Usage, from a draft folder that holds spec.json and voice/:
+    python3 -I ../../tools/neon_reel.py . frame <t>   # still at time t
+    python3 -I ../../tools/neon_reel.py . cover
+    python3 -I ../../tools/neon_reel.py . render
+"""
+import json, math, os, subprocess, sys, wave
+from multiprocessing import Pool
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+W, H, FPS = 1080, 1920, 30
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+POPB = "/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf"
+POPM = "/usr/share/fonts/truetype/google-fonts/Poppins-Medium.ttf"
+ANTON = "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf"
+BG = (7, 9, 20); GOLD = (255, 196, 64); GREEN = (40, 220, 140); RED = (255, 72, 84)
+WHITE = (246, 246, 250); MUTED = (150, 156, 178); CARD = (18, 22, 44); CARD2 = (28, 34, 64)
+_FC = {}
+
+
+def F(path, size):
+    k = (path, size)
+    if k not in _FC:
+        _FC[k] = ImageFont.truetype(path, size, layout_engine=ImageFont.Layout.RAQM)
+    return _FC[k]
+
+
+def clamp(x, a=0.0, b=1.0): return max(a, min(b, x))
+def eo(x): x = clamp(x); return 1 - pow(2, -10 * x) if x < 1 else 1.0
+def eback(x, s=1.9):
+    x = clamp(x) - 1; return 1 + (s + 1) * x ** 3 + s * x ** 2
+def prog(t, a, d): return clamp((t - a) / d)
+
+
+def text_w(d, s, f): b = d.textbbox((0, 0), s, font=f); return b[2] - b[0], b[3] - b[1], b
+
+
+def ctext(img, xy, s, f, fill, anchor="mm", stroke=0, sfill=(0, 0, 0), alpha=255):
+    if alpha <= 0: return
+    if alpha >= 255:
+        ImageDraw.Draw(img).text(xy, s, font=f, fill=fill, anchor=anchor, stroke_width=stroke, stroke_fill=sfill)
+        return
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(lay).text(xy, s, font=f, fill=fill + (alpha,), anchor=anchor, stroke_width=stroke, stroke_fill=sfill + (alpha,))
+    img.alpha_composite(lay)
+
+
+def glow_text(img, xy, s, f, fill, glow=GOLD, rad=22, scale=1.0, alpha=255, anchor="mm"):
+    """Big text with neon glow, optional scale."""
+    tmp = Image.new("RGBA", (1, 1)); d = ImageDraw.Draw(tmp)
+    tw, th, b = text_w(d, s, f)
+    pad = rad * 3
+    L = Image.new("RGBA", (tw + pad * 2, th + pad * 2), (0, 0, 0, 0))
+    ImageDraw.Draw(L).text((pad - b[0], pad - b[1]), s, font=f, fill=glow + (255,))
+    G = L.filter(ImageFilter.GaussianBlur(rad))
+    ImageDraw.Draw(G).text((pad - b[0], pad - b[1]), s, font=f, fill=fill + (255,))
+    if scale != 1.0:
+        G = G.resize((max(1, int(G.width * scale)), max(1, int(G.height * scale))), Image.BICUBIC)
+    if alpha < 255:
+        G.putalpha(G.getchannel("A").point(lambda a: a * alpha // 255))
+    x, y = xy
+    img.alpha_composite(G, (int(x - G.width / 2), int(y - G.height / 2)))
+
+
+def rrect(img, box, r, fill, outline=None, width=0, alpha=255):
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    d.rounded_rectangle(box, r, fill=(fill + (alpha,)) if fill else None,
+                        outline=(outline + (alpha,)) if outline else None, width=width)
+    img.alpha_composite(lay)
+
+
+# ---------------------------------------------------------------- spec + audio
+class Spec:
+    def __init__(self, folder):
+        self.dir = os.path.abspath(folder)
+        self.s = json.load(open(os.path.join(self.dir, "spec.json"), encoding="utf-8"))
+        self.gap = self.s.get("gap", 0.35)
+        self.scenes = self.s["scenes"]
+        t = 0.0; self.starts = []
+        for i, sc in enumerate(self.scenes):
+            w = wave.open(os.path.join(self.dir, "voice", f"s{i+1}.wav"))
+            dur = w.getnframes() / w.getframerate()
+            sc["_vd"] = dur; sc["_dur"] = dur + self.gap + sc.get("tail", 0.0)
+            self.starts.append(t); t += sc["_dur"]
+        self.total = t
+        # voice amplitude envelope (for host ring)
+        self.env = np.zeros(int(self.total * FPS) + 2)
+        for i, sc in enumerate(self.scenes):
+            w = wave.open(os.path.join(self.dir, "voice", f"s{i+1}.wav")); sr = w.getframerate()
+            a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float) / 32768
+            if w.getnchannels() == 2: a = a[::2]
+            hop = sr // FPS
+            for k in range(len(a) // hop):
+                fi = int(self.starts[i] * FPS) + k
+                if fi < len(self.env): self.env[fi] = np.sqrt(np.mean(a[k * hop:(k + 1) * hop] ** 2))
+        m = self.env.max() or 1; self.env = np.clip(self.env / m, 0, 1)
+
+    def at(self, t):
+        for i in range(len(self.scenes) - 1, -1, -1):
+            if t >= self.starts[i]: return i, t - self.starts[i]
+        return 0, t
+
+    def wt(self, sc, k):
+        """start time (s) of word k in scene sc."""
+        ws = sc["words"]; k = max(0, min(k, len(ws) - 1)); return ws[k][1]
+
+
+# ---------------------------------------------------------------- background
+_BGC = {}
+
+
+def background(t, accent=(40, 60, 160)):
+    key = "base"
+    if key not in _BGC:
+        y = np.linspace(0, 1, H)[:, None]; x = np.linspace(0, 1, W)[None, :]
+        base = np.zeros((H, W, 3), np.float32)
+        for c in range(3): base[..., c] = BG[c] + 10 * (1 - y) * (c == 2)
+        vig = 1 - 0.55 * (((x - 0.5) ** 2 + (y - 0.45) ** 2) * 2.2)
+        _BGC[key] = (base, np.clip(vig, 0.35, 1)[..., None])
+        rs = np.random.RandomState(3)
+        _BGC["grain"] = [rs.normal(0, 6, (H // 2, W // 2, 1)).astype(np.float32) for _ in range(4)]
+    base, vig = _BGC[key]
+    sw, sh = W // 6, H // 6
+    yy, xx = np.mgrid[0:sh, 0:sw].astype(np.float32)
+    g = np.zeros((sh, sw, 3), np.float32)
+    for cx, cy, r, col, sp in ((0.25, 0.25, 0.45, accent, 0.13), (0.8, 0.7, 0.5, (120, 80, 20), 0.09), (0.6, 0.15, 0.3, (20, 110, 120), 0.17)):
+        px = (cx + 0.12 * math.sin(t * sp * 6.28)) * sw; py = (cy + 0.08 * math.cos(t * sp * 5.1)) * sh
+        d = ((xx - px) ** 2 + (yy - py) ** 2) / (r * sw) ** 2
+        g += np.exp(-d)[..., None] * np.array(col, np.float32) * 0.55
+    g = np.array(Image.fromarray(np.clip(g, 0, 255).astype(np.uint8)).resize((W, H), Image.BILINEAR), np.float32)
+    gr = _BGC["grain"][int(t * FPS) % 4]
+    gr = np.repeat(np.repeat(gr, 2, 0), 2, 1)
+    out = (base + g) * vig + gr
+    # faint perspective grid floor
+    img = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).convert("RGBA")
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    hz = 1240; off = (t * 40) % 60
+    for k in range(14):
+        yk = hz + (k * 60 + off) ** 1.25 * 0.55
+        if yk < H: d.line([(0, yk), (W, yk)], fill=(70, 90, 180, 26), width=2)
+    for k in range(-8, 9):
+        d.line([(W / 2 + k * 40, hz), (W / 2 + k * 260, H)], fill=(70, 90, 180, 22), width=2)
+    img.alpha_composite(lay)
+    return img
+
+
+# ---------------------------------------------------------------- chrome
+_FACE = {}
+
+
+def face_circle(sp, size):
+    if size not in _FACE:
+        im = Image.open(os.path.join(ROOT, sp.s.get("face", "assets/face_original.png"))).convert("RGBA")
+        s = min(im.size); im = im.crop(((im.width - s) // 2, 0, (im.width - s) // 2 + s, s)).resize((size, size), Image.LANCZOS)
+        m = Image.new("L", (size, size), 0); ImageDraw.Draw(m).ellipse([0, 0, size - 1, size - 1], fill=255)
+        im.putalpha(m); _FACE[size] = im
+    return _FACE[size]
+
+
+def chrome(img, sp, t, si):
+    d = ImageDraw.Draw(img)
+    n = len(sp.scenes); x0, x1, y = 60, W - 60, 64; gw = (x1 - x0 - (n - 1) * 8) / n
+    for k in range(n):
+        a = x0 + k * (gw + 8)
+        d.rounded_rectangle([a, y, a + gw, y + 7], 4, fill=(255, 255, 255, 60))
+        f = 1.0 if k < si else (prog(t, sp.starts[k], sp.scenes[k]["_dur"]) if k == si else 0)
+        if f > 0: d.rounded_rectangle([a, y, a + gw * f, y + 7], 4, fill=GOLD + (255,))
+    env = sp.env[min(len(sp.env) - 1, int(t * FPS))]
+    cx, cy, r = 112, 150, 48
+    rr = r + 6 + env * 9
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(lay).ellipse([cx - rr - 6, cy - rr - 6, cx + rr + 6, cy + rr + 6], fill=GOLD + (int(70 + 120 * env),))
+    img.alpha_composite(lay.filter(ImageFilter.GaussianBlur(8)))
+    d.ellipse([cx - r - 4, cy - r - 4, cx + r + 4, cy + r + 4], fill=GOLD)
+    img.alpha_composite(face_circle(sp, 2 * r), (cx - r, cy - r))
+    ctext(img, (182, 132), sp.s["brand"], F(POPB, 38), WHITE, "lm")
+    ctext(img, (182, 176), sp.s["day_tag"], F(POPB, 24), GOLD, "lm")
+    rrect(img, (W - 300, 128, W - 60, 172), 22, None, outline=MUTED, width=2, alpha=150)
+    ctext(img, (W - 180, 150), "EDUCATIONAL · NOT ADVICE", F(POPB, 17), MUTED, "mm")
+
+
+def captions(img, sp, sc, lt):
+    ws = [w for w in sc["words"] if w[0]]
+    if not ws: return
+    # group into chunks of <=4 words, break after punctuation
+    chunks, cur = [], []
+    for w in ws:
+        cur.append(w)
+        if len(cur) >= 4 or w[0][-1] in "।?!,.:" : chunks.append(cur); cur = []
+    if cur: chunks.append(cur)
+    ci = None
+    for k, c in enumerate(chunks):
+        end = chunks[k + 1][0][1] if k + 1 < len(chunks) else c[-1][2] + 0.6
+        if c[0][1] - 0.05 <= lt < end: ci = k
+    if ci is None: return
+    c = chunks[ci]
+    f = F(POPB, 66); d = ImageDraw.Draw(img)
+    sizes = [text_w(d, w[0], f)[0] for w in c]; sp_w = 22
+    tot = sum(sizes) + sp_w * (len(c) - 1); x = (W - tot) / 2; y = 1430
+    pin = eo(prog(lt, c[0][1] - 0.05, 0.18))
+    hl = set(sc.get("hl", []))
+    for w, wd in zip(c, sizes):
+        active = w[1] <= lt < max(w[2], w[1] + 0.12) + 0.05
+        done = lt >= w[1]
+        col = WHITE if done else (170, 172, 190)
+        if active:
+            pad = 14
+            rrect(img, (x - pad, y - 52, x + wd + pad, y + 50), 16, GOLD if w[0].strip("।?!,.:") not in hl else RED)
+            ctext(img, (x, y), w[0], f, (12, 12, 20), "lm")
+        else:
+            gold = w[0].strip("।?!,.:") in hl and done
+            ctext(img, (x, y + (1 - pin) * 30), w[0], f, GOLD if gold else col, "lm", stroke=5, sfill=(0, 0, 0))
+        x += wd + sp_w
+
+
+# ---------------------------------------------------------------- scenes
+def sc_hook(img, sp, sc, lt):
+    d = ImageDraw.Draw(img)
+    t5 = sp.wt(sc, 3); tgone = sp.wt(sc, 14)
+    ctext(img, (W / 2, 330), sc["kick"], F(POPB, 52), WHITE, stroke=0)
+    # calendar page
+    cx, cy = W / 2, 760
+    slam = eback(prog(lt, t5 - 0.05, 0.35)) if lt >= t5 - 0.05 else 0
+    sc_ = 1.0 + 0.10 * math.sin(lt * 3) * 0.2 + (0.25 * (1 - slam) if 0 < slam < 1 else 0)
+    shake = (math.sin(lt * 90) * 10 * (1 - prog(lt, t5, 0.4))) if lt >= t5 else 0
+    w2, h2 = 300 * sc_, 330 * sc_
+    rrect(img, (cx - w2 + shake, cy - h2, cx + w2 + shake, cy + h2), 40, (250, 250, 252))
+    rrect(img, (cx - w2 + shake, cy - h2, cx + w2 + shake, cy - h2 + 130 * sc_), 40, RED)
+    d.rectangle([cx - w2 + shake, cy - h2 + 90 * sc_, cx + w2 + shake, cy - h2 + 130 * sc_], fill=RED)
+    for k in (-1, 1):
+        d.ellipse([cx + k * 150 * sc_ - 18 + shake, cy - h2 - 30, cx + k * 150 * sc_ + 18 + shake, cy - h2 + 30], fill=(60, 64, 80))
+    ctext(img, (cx + shake, cy - h2 + 66 * sc_), "हर महीने की", F(POPB, int(46 * sc_)), WHITE)
+    ctext(img, (cx + shake, cy + 60 * sc_), "5", F(ANTON, int(420 * sc_)), (20, 22, 34))
+    # stamp
+    if lt >= tgone:
+        p = prog(lt, tgone, 0.25); s = 1.6 - 0.6 * eback(p)
+        st = Image.new("RGBA", (760, 200), (0, 0, 0, 0)); sd = ImageDraw.Draw(st)
+        sd.rounded_rectangle([8, 8, 752, 192], 26, outline=RED + (255,), width=12)
+        sd.text((380, 100), sc["stamp"], font=F(ANTON, 110), fill=RED + (255,), anchor="mm")
+        st = st.rotate(-12, expand=True, resample=Image.BICUBIC).resize((int(st.width * s), int(st.height * s)))
+        st.putalpha(st.getchannel("A").point(lambda a: int(a * clamp(p * 3))))
+        img.alpha_composite(st, (int(cx - st.width / 2), int(cy + 120 - st.height / 2)))
+
+
+def sc_calendar(img, sp, sc, lt):
+    d = ImageDraw.Draw(img)
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 50), WHITE)
+    x0, y0, cw, ch = 110, 420, 124, 112
+    rrect(img, (x0 - 30, y0 - 30, x0 + 7 * cw + 10, y0 + 5 * ch + 20), 36, CARD, outline=(60, 70, 120), width=2)
+    t5 = sp.wt(sc, 8); tsweep = sp.wt(sc, 11); tlow = sp.wt(sc, 17)
+    for day in range(1, 32):
+        r, c = divmod(day - 1, 7); x = x0 + c * cw; y = y0 + r * ch
+        p = eback(prog(lt, 0.15 + day * 0.025, 0.3))
+        if p <= 0: continue
+        col = CARD2; tc = WHITE
+        if day <= 5 and lt >= t5 - 0.2: col = (16, 90, 60); tc = (190, 255, 220)
+        if day >= 5 and lt >= tsweep + (day - 5) * 0.04:
+            col = (70, 52, 10) if day > 5 else col
+        s = 0.6 + 0.4 * p; bw, bh = (cw - 14) * s, (ch - 14) * s
+        bx, by = x + (cw - 14) / 2, y + (ch - 14) / 2
+        d.rounded_rectangle([bx - bw / 2, by - bh / 2, bx + bw / 2, by + bh / 2], 18, fill=col)
+        ctext(img, (bx, by), str(day), F(POPB, 40), tc)
+        if day == 5 and lt >= t5:
+            q = eback(prog(lt, t5, 0.3)); rr = 70 * q
+            d.ellipse([bx - rr, by - rr, bx + rr, by + rr], outline=GOLD, width=8)
+    if lt >= t5:
+        a = eo(prog(lt, t5 + 0.2, 0.3))
+        rrect(img, (110, 1040, 520, 1110), 34, (16, 90, 60), alpha=int(255 * a))
+        ctext(img, (315, 1075), "DEPOSIT: 1 से 5", F(POPB, 36), (190, 255, 220), alpha=int(255 * a))
+    if lt >= tsweep:
+        a = eo(prog(lt, tsweep + 0.5, 0.3))
+        rrect(img, (550, 1040, 980, 1110), 34, (70, 52, 10), alpha=int(255 * a))
+        ctext(img, (765, 1075), "INTEREST: 5 से END", F(POPB, 34), GOLD, alpha=int(255 * a))
+    if lt >= tlow:
+        a = eo(prog(lt, tlow, 0.3))
+        glow_text(img, (W / 2, 1200), "LOWEST BALANCE पर interest", F(POPB, 46), WHITE, GOLD, 14, alpha=int(255 * a))
+
+
+def coin(img, x, y, r, col=GOLD):
+    d = ImageDraw.Draw(img)
+    d.ellipse([x - r, y - r, x + r, y + r], fill=(150, 105, 20)); d.ellipse([x - r + 6, y - r + 4, x + r - 6, y + r - 8], fill=col)
+    ctext(img, (x, y - 2), "₹", F(POPB, int(r * 1.1)), (110, 70, 0))
+
+
+def sc_coins(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 50), WHITE)
+    d = ImageDraw.Draw(img)
+    x0, x1, yl = 110, 970, 900
+    d.rounded_rectangle([x0, yl - 6, x1, yl + 6], 6, fill=(90, 100, 150))
+    for day in (1, 5, 10, 15, 20, 25, 31):
+        x = x0 + (day - 1) / 30 * (x1 - x0)
+        d.line([(x, yl - 20), (x, yl + 20)], fill=(140, 150, 190), width=3)
+        ctext(img, (x, yl + 52), str(day), F(POPB, 30), MUTED)
+    x5 = x0 + 4 / 30 * (x1 - x0)
+    for yy in range(500, 880, 28): d.line([(x5, yy), (x5, yy + 14)], fill=GOLD, width=4)
+    ctext(img, (x5, 470), "CUT-OFF: 5", F(POPB, 30), GOLD)
+    for k, (day, ta, tl, ok, label) in enumerate(((4, sp.wt(sc, 0), sp.wt(sc, 8), True, sc["ok"]), (6, sp.wt(sc, 9), sp.wt(sc, 16), False, sc["bad"]))):
+        if lt < ta - 0.05: continue
+        x = x0 + (day - 1) / 30 * (x1 - x0) + (k * 2 - 1) * 10
+        p = prog(lt, ta - 0.05, 0.55)
+        yb = 560 + (yl - 46 - 560) * (p ** 2 if p < 1 else 1)
+        if p >= 1: yb -= abs(math.sin((lt - ta - 0.5) * 9)) * 30 * math.exp(-(lt - ta - 0.5) * 5)
+        coin(img, x, yb, 42)
+        if lt >= tl - 0.3:
+            a = eo(prog(lt, tl - 0.3, 0.3)); col = GREEN if ok else RED
+            bx = 260 if ok else 820; by = 1080 + (0 if ok else 110)
+            rrect(img, (bx - 250, by - 44, bx + 250, by + 44), 44, (12, 60, 40) if ok else (80, 20, 26), outline=col, width=3, alpha=int(255 * a))
+            ctext(img, (bx, by), label, F(POPB, 34), col, alpha=int(255 * a))
+
+
+def sc_counter(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 50), WHITE)
+    chips = sc["chips"]
+    for k, (txt, wk) in enumerate(chips):
+        ta = sp.wt(sc, wk)
+        if lt < ta - 0.1: continue
+        p = eback(prog(lt, ta - 0.1, 0.35)); x = 210 + k * 330; y = 560
+        rrect(img, (x - 118 * p, y - 70 * p, x + 118 * p, y + 70 * p), 30, CARD2, outline=(80, 95, 160), width=3)
+        if p > 0.5: ctext(img, (x, y), txt, F(POPB, 50), WHITE)
+        if k < len(chips) - 1 and p > 0.8: ctext(img, (x + 165, y), sc["ops"][k], F(POPB, 54), GOLD)
+    tc = sp.wt(sc, sc["count_word"])
+    if lt >= tc - 0.4:
+        p = prog(lt, tc - 0.4, 1.0); val = int(sc["value"] * eo(p))
+        glow_text(img, (W / 2, 860), f"₹{val:,}", F(ANTON, 300), GOLD, GOLD, 26, scale=1.0 + 0.08 * (1 - eo(prog(lt, tc + 0.6, 0.3))) if p >= 1 else 1.0)
+        ctext(img, (W / 2, 1080), sc["sub"], F(POPB, 40), MUTED)
+
+
+def sc_race(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 50), WHITE)
+    d = ImageDraw.Draw(img)
+    vmax = max(r[1] for r in sc["rows"])
+    for k, (label, val, col) in enumerate(sc["rows"]):
+        y = 560 + k * 230; p = eo(prog(lt, 0.3 + k * 0.15, 2.2))
+        ctext(img, (110, y - 70), label, F(POPB, 38), WHITE, "lm")
+        d.rounded_rectangle([110, y - 30, 970, y + 40], 35, fill=CARD2)
+        x = 110 + (860 * val / vmax) * p
+        if x > 150:
+            c = tuple(col)
+            d.rounded_rectangle([110, y - 30, x, y + 40], 35, fill=c)
+        ctext(img, (970, y - 70), f"₹{val * p:,.0f}", F(POPB, 40), tuple(col), "rm")
+    tg = sp.wt(sc, sc["gap_word"])
+    if lt >= tg - 0.2:
+        p = prog(lt, tg - 0.2, 0.3); s = 1.5 - 0.5 * eback(p)
+        st = Image.new("RGBA", (700, 190), (0, 0, 0, 0)); sd = ImageDraw.Draw(st)
+        sd.rounded_rectangle([6, 6, 694, 184], 30, fill=(70, 14, 20, 235), outline=RED + (255,), width=8)
+        sd.text((350, 95), sc["gap"], font=F(ANTON, 110), fill=RED + (255,), anchor="mm")
+        st = st.rotate(-6, expand=True, resample=Image.BICUBIC).resize((int(st.width * s), int(st.height * s)))
+        img.alpha_composite(st, (int(W / 2 - st.width / 2), int(1090 - st.height / 2)))
+    ctext(img, (W / 2, 1260), sc["foot"], F(POPM, 26), MUTED)
+
+
+def sc_notif(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 50), WHITE)
+    rrect(img, (170, 410, 910, 1280), 70, (14, 16, 30), outline=(90, 100, 150), width=6)
+    rrect(img, (440, 430, 640, 470), 20, (0, 0, 0))
+    for k, (head, body, col, wk) in enumerate(sc["items"]):
+        ta = sp.wt(sc, wk)
+        if lt < ta - 0.15: continue
+        p = eback(prog(lt, ta - 0.15, 0.4)); y = 540 + k * 230 - (1 - p) * 120
+        a = int(255 * clamp(p * 2))
+        rrect(img, (200, y, 880, y + 200), 36, (36, 40, 66), alpha=a)
+        rrect(img, (230, y + 30, 300, y + 100), 18, tuple(col), alpha=a)
+        dd = ImageDraw.Draw(img)
+        if k != 1: dd.line([(247, y + 66), (262, y + 82), (286, y + 50)], fill=(10, 10, 16), width=9)
+        else: dd.line([(248, y + 48), (282, y + 82)], fill=(10, 10, 16), width=9); dd.line([(282, y + 48), (248, y + 82)], fill=(10, 10, 16), width=9)
+        ctext(img, (325, y + 52), head, F(POPB, 30), MUTED, "lm", alpha=a)
+        ctext(img, (230, y + 145), body, F(POPB, 38), WHITE, "lm", alpha=a)
+
+
+def sc_poll(img, sp, sc, lt):
+    glow_text(img, (W / 2, 350), sc["head"], F(ANTON, 110), WHITE, GOLD, 16)
+    ctext(img, (W / 2, 480), sc["q"], F(POPB, 46), WHITE)
+    for k, (L, txt, wk) in enumerate(sc["opts"]):
+        ta = sp.wt(sc, wk)
+        if lt < ta - 0.1: continue
+        p = eback(prog(lt, ta - 0.1, 0.4)); y = 640 + k * 190; x = (1 - p) * -900
+        cols = (GREEN, RED, (120, 140, 255))
+        rrect(img, (110 + x, y, 970 + x, y + 150), 40, CARD2, outline=cols[k], width=4)
+        rrect(img, (140 + x, y + 25, 240 + x, y + 125), 26, cols[k])
+        ctext(img, (190 + x, y + 75), L, F(ANTON, 70), (10, 10, 16))
+        ctext(img, (280 + x, y + 75), txt, F(POPB, 46), WHITE, "lm")
+    tc = sp.wt(sc, sc["ask_word"])
+    if lt >= tc:
+        a = eo(prog(lt, tc, 0.3)); bob = math.sin(lt * 8) * 8
+        ctext(img, (W / 2, 1250 + bob), sc["ask"], F(POPB, 44), GOLD, alpha=int(255 * a))
+
+
+def sc_outro(img, sp, sc, lt):
+    r = 170; cx, cy = W / 2, 620
+    ang = lt * 90
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    d.arc([cx - r - 30, cy - r - 30, cx + r + 30, cy + r + 30], ang, ang + 250, fill=GOLD + (255,), width=10)
+    img.alpha_composite(lay.filter(ImageFilter.GaussianBlur(3))); img.alpha_composite(lay)
+    img.alpha_composite(face_circle(sp, 2 * r), (int(cx - r), int(cy - r)))
+    glow_text(img, (W / 2, 900), sp.s["brand"], F(POPB, 84), WHITE, GOLD, 14)
+    for k, (lab, wk) in enumerate(sc["cta"]):
+        ta = sp.wt(sc, wk)
+        if lt < ta - 0.1: continue
+        p = eback(prog(lt, ta - 0.1, 0.35)); x = 230 + k * 310; y = 1050
+        bw, bh = 130 * p, 46 * p
+        fill = GOLD if k == 2 else CARD2
+        rrect(img, (x - bw, y - bh, x + bw, y + bh), 40, fill, outline=GOLD, width=3)
+        if p > 0.5: ctext(img, (x, y), lab, F(POPB, 38), (12, 12, 20) if k == 2 else WHITE)
+    tn = sp.wt(sc, sc["notice_word"])
+    if lt >= tn - 0.2:
+        a = int(255 * eo(prog(lt, tn - 0.2, 0.3)))
+        rrect(img, (120, 1150, 960, 1290), 30, CARD, outline=(90, 100, 150), width=2, alpha=a)
+        ctext(img, (W / 2, 1195), sc["notice_hi"], F(POPB, 38), WHITE, alpha=a)
+        ctext(img, (W / 2, 1250), sc["notice_en"], F(POPM, 26), MUTED, alpha=a)
+
+
+SCENES = dict(hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
+              notif=sc_notif, poll=sc_poll, outro=sc_outro)
+
+_SP = None
+
+
+def frame(t, sp=None):
+    sp = sp or _SP
+    si, lt = sp.at(t); sc = sp.scenes[si]
+    img = background(t, tuple(sc.get("accent", (40, 60, 160))))
+    # transition: punch-in + flash for the first 0.25 s of a scene
+    content = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    SCENES[sc["type"]](content, sp, sc, lt)
+    tp = prog(lt, 0, 0.28)
+    if si > 0 and tp < 1:
+        s = 1.12 - 0.12 * eo(tp)
+        c2 = content.resize((int(W * s), int(H * s)), Image.BILINEAR)
+        content = c2.crop(((c2.width - W) // 2, (c2.height - H) // 2, (c2.width - W) // 2 + W, (c2.height - H) // 2 + H))
+    img.alpha_composite(content)
+    if si > 0 and tp < 1:
+        fl = Image.new("RGBA", (W, H), (255, 255, 255, int(110 * (1 - tp)))); img.alpha_composite(fl)
+    chrome(img, sp, t, si)
+    captions(img, sp, sc, lt)
+    return img.convert("RGB")
+
+
+def _init(folder):
+    global _SP; _SP = Spec(folder)
+
+
+def _render(i):
+    return frame(i / FPS).tobytes()
+
+
+# ---------------------------------------------------------------- audio
+def build_audio(sp, out):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    SR = 44100; N = int(sp.total * SR) + SR
+    rs = np.random.RandomState(5)
+    def tt(L): return np.arange(int(L * SR)) / SR
+    def whoosh(L=0.35):
+        m = int(L * SR); x = rs.randn(m); y = np.zeros(m); v = 0.0
+        a = 0.02 + 0.5 * (np.arange(m) / m) ** 1.5
+        for i in range(m): v += a[i] * (x[i] - v); y[i] = v
+        return y / (np.abs(y).max() + 1e-9) * np.sin(np.pi * np.arange(m) / m) ** 2 * 0.5
+    def boom(L=1.0):
+        t = tt(L); f = 75 * np.exp(-t * 3) + 40
+        return (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 3.5) + rs.randn(len(t)) * np.exp(-t * 60) * 0.3) * 0.9
+    def pop(f=1000, L=0.07): t = tt(L); return np.sin(2 * np.pi * (f + f * 5 * t) * t) * np.exp(-t * 55) * 0.45
+    def tick(): t = tt(0.025); return rs.randn(len(t)) * np.exp(-t * 300) * 0.25
+    def clink(): t = tt(0.4); return (np.sin(2 * np.pi * 2400 * t) + 0.6 * np.sin(2 * np.pi * 3700 * t)) * np.exp(-t * 14) * 0.25
+    def ding(): t = tt(0.6); return (np.sin(2 * np.pi * 1320 * t) + 0.5 * np.sin(2 * np.pi * 1980 * t)) * np.exp(-t * 7) * 0.22
+    def stamp(): t = tt(0.4); return (np.sin(2 * np.pi * 60 * t) * np.exp(-t * 14) + rs.randn(len(t)) * np.exp(-t * 40) * 0.5) * 0.8
+    fx = np.zeros(N)
+    def add(sig, t0, g=1.0):
+        s = int(t0 * SR); e = min(N, s + len(sig))
+        if e > s: fx[s:e] += sig[:e - s] * g
+    for i, sc in enumerate(sp.scenes):
+        T0 = sp.starts[i]; w = lambda k: T0 + sp.wt(sc, k)
+        if i > 0: add(whoosh(), T0 - 0.15, 0.8)
+        ty = sc["type"]
+        if ty == "hook": add(boom(), w(3) - 0.02, 1.0); add(stamp(), w(14), 1.0)
+        if ty == "calendar":
+            for day in range(1, 32): add(tick(), T0 + 0.15 + day * 0.025, 0.7)
+            add(pop(1300), w(8), 0.8); add(whoosh(0.5), w(11), 0.5); add(ding(), w(17), 0.8)
+        if ty == "coins":
+            for k, (a, b) in enumerate(((0, 8), (9, 16))):
+                add(whoosh(0.3), w(a), 0.4); add(clink(), w(a) + 0.5, 1.0); add(pop(1500 if k == 0 else 500), w(b) - 0.3, 0.8)
+        if ty == "counter":
+            for txt, wk in sc["chips"]: add(pop(900), w(wk) - 0.1, 0.7)
+            tc = w(sc["count_word"]) - 0.4
+            for k in range(22): add(tick(), tc + k * 0.045, 0.9)
+            add(ding(), tc + 1.0, 1.0)
+        if ty == "race":
+            t = tt(2.4); r = np.sin(2 * np.pi * np.cumsum(220 + 500 * (t / 2.4) ** 2) / SR) * (t / 2.4) ** 2 * 0.15
+            add(r, T0 + 0.3, 1.0); add(stamp(), w(sc["gap_word"]) - 0.2, 1.0)
+        if ty == "notif":
+            for it in sc["items"]: add(ding(), w(it[3]) - 0.15, 1.0)
+        if ty == "poll":
+            for o in sc["opts"]: add(pop(800), w(o[2]) - 0.1, 0.8)
+        if ty == "outro":
+            for lab, wk in sc["cta"]: add(pop(1200), w(wk) - 0.1, 0.8)
+    # music: 112 bpm, warm minor-ish chords + kick/hat
+    t = np.arange(N) / SR; mus = np.zeros(N); beat = 60 / 112; bar = beat * 4
+    chords = [[220.0, 261.63, 329.63], [174.61, 220.0, 261.63], [196.0, 246.94, 293.66], [164.81, 207.65, 246.94]]
+    for k in range(int(sp.total / bar) + 2):
+        s0 = k * bar; m = (t >= s0) & (t < s0 + bar)
+        if not m.any(): continue
+        lt = t[m] - s0; ch = chords[k % 4]
+        y = sum(np.sin(2 * np.pi * f * lt) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.5 * lt)) for f in ch) / 3
+        y += 0.5 * np.sin(2 * np.pi * ch[0] / 2 * lt)
+        mus[m] += y * 0.06 * np.minimum(1, lt / 0.05)
+        for b in range(4):
+            bs = s0 + b * beat; mk = (t >= bs) & (t < bs + 0.25)
+            if mk.any():
+                l = t[mk] - bs; mus[mk] += np.sin(2 * np.pi * (50 + 110 * np.exp(-l * 35)) * l) * np.exp(-l * 13) * 0.28
+            for hh in (0.5, ):
+                hs = bs + beat * hh; mh = (t >= hs) & (t < hs + 0.04)
+                if mh.any(): mus[mh] += rs.randn(mh.sum()) * np.exp(-(t[mh] - hs) * 140) * 0.05
+    fade = np.minimum(1, t / 0.6) * np.minimum(1, np.maximum(0, (sp.total - t)) / 1.2); mus *= fade
+    voice = np.zeros(N)
+    for i, sc in enumerate(sp.scenes):
+        wv = wave.open(os.path.join(sp.dir, "voice", f"s{i+1}.wav")); sr = wv.getframerate()
+        a = np.frombuffer(wv.readframes(wv.getnframes()), np.int16).astype(float) / 32768
+        if wv.getnchannels() == 2: a = a[::2]
+        if sr != SR: a = np.interp(np.arange(int(len(a) * SR / sr)) * sr / SR, np.arange(len(a)), a)
+        s = int(sp.starts[i] * SR); voice[s:s + len(a)] += a[:N - s]
+    def wr(p, x):
+        w = wave.open(p, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes()); w.close()
+    base = os.path.join(sp.dir, "_a_")
+    wr(base + "voice.wav", voice); wr(base + "music.wav", mus); wr(base + "fx.wav", fx * 0.9)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", base + "voice.wav", "-i", base + "music.wav", "-i", base + "fx.wav", "-filter_complex",
+                    "[0:a]highpass=f=70,acompressor=threshold=-18dB:ratio=3:makeup=2,asplit=2[v][sc];[1:a]volume=0.8[m];"
+                    "[m][sc]sidechaincompress=threshold=0.03:ratio=8:attack=15:release=350[md];[2:a]volume=0.9[f];"
+                    "[v][md][f]amix=inputs=3:normalize=0,loudnorm=I=-14:TP=-1.0:LRA=11", "-t", f"{sp.total:.2f}", "-ar", "48000", out], check=True)
+
+
+# ---------------------------------------------------------------- cover
+def cover(sp, out):
+    cv = sp.s["cover"]
+    img = background(2.0, (60, 40, 140))
+    glow_text(img, (W / 2, 300), cv["tag"], F(POPB, 40), GOLD, GOLD, 8)
+    glow_text(img, (W / 2, 470), cv["l1"], F(ANTON, 150), WHITE, (90, 110, 255), 20)
+    glow_text(img, (W / 2, 640), cv["l2"], F(ANTON, 150), GOLD, GOLD, 24)
+    ctext(img, (W / 2, 790), cv["hook"], F(POPB, 54), WHITE)
+    # calendar page left
+    cx, cy = 300, 1220
+    rrect(img, (cx - 200, cy - 230, cx + 200, cy + 230), 34, (250, 250, 252))
+    rrect(img, (cx - 200, cy - 230, cx + 200, cy - 140), 34, RED)
+    ImageDraw.Draw(img).rectangle([cx - 200, cy - 170, cx + 200, cy - 140], fill=RED)
+    ctext(img, (cx, cy - 185), "हर महीने", F(POPB, 40), WHITE)
+    ctext(img, (cx, cy + 40), "5", F(ANTON, 300), (20, 22, 34))
+    # face card right (uncut photo, rounded)
+    im = Image.open(os.path.join(ROOT, sp.s.get("face", "assets/face_original.png"))).convert("RGBA")
+    fw = 440; fh = int(im.height * fw / im.width); im = im.resize((fw, fh), Image.LANCZOS)
+    m = Image.new("L", im.size, 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, fw - 1, fh - 1], 40, fill=255); im.putalpha(m)
+    rrect(img, (560 - 10, 1000 - 10, 560 + fw + 10, 1000 + fh + 10), 46, GOLD)
+    img.alpha_composite(im, (560, 1000))
+    ctext(img, (W / 2, 1610), cv["foot"], F(POPB, 34), MUTED)
+    ctext(img, (W / 2, 1680), "TheSDTrader · Educational · Not advice · Not SEBI registered", F(POPM, 26), MUTED)
+    img.convert("RGB").save(out, quality=92)
+
+
+def main():
+    folder, mode = sys.argv[1], sys.argv[2]
+    sp = Spec(folder)
+    if mode == "frame":
+        for tv in sys.argv[3].split(","):
+            frame(float(tv), sp).save(os.path.join(sp.dir, f"_f_{tv}.png"))
+        print("total", round(sp.total, 2)); return
+    if mode == "cover":
+        cover(sp, os.path.join(sp.dir, "cover.jpg")); return
+    aud = os.path.join(sp.dir, "_audio.wav"); build_audio(sp, aud)
+    n = int(sp.total * FPS)
+    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                            "-i", aud, "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-maxrate", "9M", "-bufsize", "18M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+                            "-shortest", "-movflags", "+faststart", os.path.join(sp.dir, "video.mp4")], stdin=subprocess.PIPE)
+    with Pool(os.cpu_count(), initializer=_init, initargs=(folder,)) as pool:
+        for k, b in enumerate(pool.imap(_render, range(n), chunksize=8)):
+            enc.stdin.write(b)
+            if k % 300 == 0: print(f"{k / FPS:.1f}s / {sp.total:.1f}s", flush=True)
+    enc.stdin.close(); enc.wait(); print("wrote video.mp4", round(sp.total, 2))
+
+
+if __name__ == "__main__":
+    _SP = None
+    main()
