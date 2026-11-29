@@ -1,0 +1,425 @@
+{
+ "brand": "TheSDTrader",
+ "tagline": "Educational · शैक्षणिक जानकारी · Not advice",
+ "face": "assets/face_original.png",
+ "voice_tempo": 1.14,
+ "lead": 0.12,
+ "pad": 0.15,
+ "music_vol": 0.2,
+ "sfx_vol": 0.4,
+ "voice_vol": 1.5,
+ "day_tag": "REALITY CHECK · DAY 11",
+ "theme": {
+  "BG": [
+   254,
+   250,
+   243
+  ],
+  "bg_delta": [
+   -10,
+   -18,
+   -31
+  ],
+  "WHITE": [
+   18,
+   30,
+   74
+  ],
+  "MUTED": [
+   112,
+   102,
+   84
+  ],
+  "GOLD": [
+   190,
+   138,
+   46
+  ],
+  "CARD": [
+   255,
+   255,
+   255
+  ],
+  "CARD2": [
+   232,
+   218,
+   188
+  ],
+  "DARK": [
+   18,
+   30,
+   74
+  ],
+  "BLUE": [
+   255,
+   236,
+   200
+  ],
+  "ORANGE": [
+   217,
+   89,
+   38
+  ],
+  "GREEN": [
+   13,
+   159,
+   110
+  ],
+  "RED": [
+   214,
+   60,
+   60
+  ],
+  "PW": [
+   255,
+   255,
+   255
+  ],
+  "SUB_HL": [
+   255,
+   214,
+   120
+  ],
+  "BRANDC": [
+   18,
+   30,
+   74
+  ],
+  "SLAB": [
+   226,
+   214,
+   194
+  ],
+  "SER3": [
+   [
+    42,
+    120,
+    214
+   ],
+   [
+    217,
+    89,
+    38
+   ],
+   [
+    13,
+    159,
+    110
+   ]
+  ]
+ },
+ "cover": {
+  "style": "s5",
+  "serif": true,
+  "face": "card",
+  "tag": "REALITY CHECK · EP 11",
+  "l1": "Property vs",
+  "l2": "Nifty?",
+  "mid": "THE BIG REVEAL",
+  "graphic": "steps",
+  "gtitle": "1 LAKH · 20 YEARS",
+  "gvals": [
+   4.5,
+   9.8
+  ],
+  "glabs": [
+   "PROPERTY",
+   "NIFTY 50 TRI"
+  ],
+  "gfmt": "₹{:.1f}L",
+  "gfoot": "PAST DATA · NOT A PROMISE",
+  "badge": "",
+  "va": "",
+  "vb": "",
+  "src": "FundsIndia · own calc",
+  "hook": [
+   [
+    "",
+    [
+     [
+      "ज़मीन ",
+      false
+     ],
+     [
+      "safe",
+      true
+     ],
+     [
+      " है?",
+      false
+     ]
+    ]
+   ],
+   [
+    "",
+    [
+     [
+      "20 साल का ",
+      false
+     ],
+     [
+      "real data",
+      true
+     ]
+    ]
+   ]
+  ]
+ },
+ "scenes": [
+  {
+   "type": "isohook",
+   "line1": "Property vs Nifty?",
+   "line2": "20 yrs. Real data.",
+   "size1": 64,
+   "size2": 84,
+   "chips": [
+    "Property ~7.8%",
+    "Nifty ~13.5%"
+   ],
+   "chip_t": [
+    3.43,
+    4.83
+   ],
+   "note": "स्रोत: FundsIndia report (दिस. 2025) · 20 साल CAGR",
+   "rev": [
+    0.0,
+    0.2559
+   ],
+   "subs": [
+    "‘*ज़मीन* ख़रीद लो, पैसा *safe* रहेगा।’",
+    "घर के *बड़े* यही कहते हैं।",
+    "पर क्या आपने कभी इसका *असली return* calculate किया है?",
+    "*Let's do the math.*"
+   ]
+  },
+  {
+   "type": "isobars",
+   "title": "20 साल · सालाना return (CAGR)",
+   "sub": "FundsIndia report (दिस. 2025) · rupee terms",
+   "step": 130,
+   "hl": [
+    1
+   ],
+   "fmt": "{:.1f}%",
+   "offs": [
+    0.0,
+    3.69
+   ],
+   "rows": [
+    [
+     "Real estate",
+     7.8
+    ],
+    [
+     "Nifty 50",
+     13.5
+    ]
+   ],
+   "gap": "Nifty आगे",
+   "gap_sub": "पिछला data · भविष्य की गारंटी नहीं",
+   "note": "स्रोत: FundsIndia via Business Today (11 दिस. 2025)",
+   "rev": [
+    0.03,
+    0.32,
+    0.9337
+   ],
+   "subs": [
+    "*FundsIndia* की report के मुताबिक़,",
+    "पिछले *20 साल* में *real estate* ने करीब *7.8%* सालाना दिया,",
+    "और *Nifty 50* ने करीब *13.5%*।"
+   ]
+  },
+  {
+   "type": "isobars",
+   "title": "₹1 लाख · 20 साल बाद",
+   "sub": "Nifty 50 TRI (FundsIndia, जून 2026) vs property 7.8%",
+   "step": 130,
+   "hl": [
+    1
+   ],
+   "fmt": "₹{:.1f}L",
+   "offs": [
+    3.15,
+    0.0
+   ],
+   "rows": [
+    [
+     "Property @7.8%",
+     4.5
+    ],
+    [
+     "Nifty 50 TRI @12.1%",
+     9.8
+    ]
+   ],
+   "gap": "लगभग दोगुना",
+   "gap_sub": "₹4.5L = हमारी गणना · past ≠ future",
+   "note": "स्रोत: FundsIndia via Business Today (जून 2026) · हमारी गणना",
+   "rev": [
+    0.03,
+    0.5267,
+    0.9161
+   ],
+   "subs": [
+    "पर market हाल में *गिरा* है, तो *conservative* number लेते हैं।",
+    "*June 2026* तक, 20 साल में *Nifty 50 TRI* ने करीब *12.1%* दिया, यानी *₹1 लाख* बना करीब *₹9.8 लाख*।",
+    "वही ₹1 लाख, *7.8%* पर, बनता करीब *₹4.5 लाख*।",
+    "यानी लगभग *आधा*।"
+   ]
+  },
+  {
+   "type": "isocmp",
+   "badge": 10,
+   "badge_cap": "तक stamp duty + registration",
+   "col_name": "₹50 लाख का घर · काल्पनिक",
+   "seg1": "खर्च",
+   "seg2": "कीमत",
+   "chips_head": "छुपे खर्च",
+   "chips": [
+    [
+     "Stamp+reg.",
+     "7-10%"
+    ],
+    [
+     "₹50L पर",
+     "₹3.5-5L"
+    ],
+    [
+     "हर साल",
+     "maint. + tax"
+    ]
+   ],
+   "note": "स्रोत: BankBazaar · राज्य के हिसाब से अलग · हमारी गणना",
+   "rev": [
+    0.0,
+    0.2481,
+    0.3394,
+    0.5641
+   ],
+   "subs": [
+    "और *property* में खर्च *छुपे* होते हैं।",
+    "*Stamp duty* और *registration* मिलकर *7 से 10%* तक,",
+    "ऊपर से *maintenance*, *property tax*,",
+    "और बेचते वक़्त *brokerage*।"
+   ]
+  },
+  {
+   "type": "lesson",
+   "rows": [
+    {
+     "t": "Property: rent ~3%",
+     "s": "GROSS YIELD · BEFORE COSTS"
+    },
+    {
+     "t": "Equity: 1 साल −8.7%",
+     "s": "NIFTY 50 TRI · TO 1 OCT 2026"
+    },
+    {
+     "t": "कोई asset हमेशा ऊपर नहीं",
+     "s": "EVERY ASSET HAS RISK"
+    }
+   ],
+   "rev": [
+    0.1561,
+    0.5227,
+    0.672
+   ],
+   "subs": [
+    "पर *fair* रहना ज़रूरी है।",
+    "Property का एक *plus* है, *rent*, आम तौर पर करीब *3% gross*।",
+    "और *equity volatile* है।",
+    "पिछले *एक साल* में *Nifty 50 TRI* करीब *8.7%* गिरा।"
+   ]
+  },
+  {
+   "type": "lesson",
+   "rows": [
+    {
+     "t": "Property = घर + rent",
+     "s": "COSTLY · SLOW TO SELL"
+    },
+    {
+     "t": "Equity = liquid",
+     "s": "BUT VOLATILE"
+    },
+    {
+     "t": "Goal देखकर समझें",
+     "s": "DIFFERENT ROLES · NOT ADVICE"
+    }
+   ],
+   "rev": [
+    0.1083,
+    0.439,
+    0.6736
+   ],
+   "subs": [
+    "तो *lesson* क्या है?",
+    "*Property* मतलब घर और rent, पर *महँगी* और जल्दी *बिकती नहीं*।",
+    "*Equity* मतलब *liquid*, पर *उतार-चढ़ाव* वाली।",
+    "दोनों का *role* अलग है, अपने *goal* के हिसाब से समझिए।"
+   ]
+  },
+  {
+   "type": "poll",
+   "head": "आज का Poll",
+   "q": "ज़्यादा पैसा कहाँ है?",
+   "opts": [
+    [
+     "A",
+     "Property"
+    ],
+    [
+     "B",
+     "Equity"
+    ],
+    [
+     "C",
+     "दोनों बराबर"
+    ]
+   ],
+   "ask": "Comment में A, B या C लिखिए",
+   "note": "सिर्फ़ जानने के लिए · कोई सलाह नहीं",
+   "rev": [
+    0.0,
+    0.3915,
+    0.5176,
+    0.7805
+   ],
+   "opt_rev": [
+    0.3915,
+    0.5176,
+    0.6228
+   ],
+   "subs": [
+    "आज का *poll*।",
+    "आपका ज़्यादा पैसा *कहाँ* है?",
+    "*A*: Property।",
+    "*B*: Equity।",
+    "*C*: दोनों बराबर।",
+    "*Comment* में लिखिए।"
+   ]
+  },
+  {
+   "type": "outro",
+   "tag": "Reality Check · Hindi + English",
+   "cta": [
+    "SAVE",
+    "SEND",
+    "FOLLOW"
+   ],
+   "notice_hi": "हम SEBI registered नहीं हैं।",
+   "notice_en": "Educational purposes only · Not investment advice",
+   "tail": 0.8,
+   "rev": [
+    0.04,
+    0.5229
+   ],
+   "subs": [
+    "काम का लगा तो *Save* कीजिए।",
+    "यह video उस दोस्त को *Send* कीजिए, जो कहता है *ज़मीन कभी नहीं गिरती*।",
+    "*Follow* कीजिए *TheSDTrader*।",
+    "हम *SEBI registered नहीं* हैं। यह जानकारी सिर्फ़ *educational* है, *investment advice नहीं*।"
+   ]
+  }
+ ]
+}
