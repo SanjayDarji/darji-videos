@@ -39,14 +39,14 @@ S = [
  dict(type="calendar", title="PPF interest window"),
  dict(type="coins", title="एक दिन का फ़र्क़", ok="4 तारीख: इसी महीने से", bad="6 तारीख: अगले महीने से", accent=[30, 90, 80]),
  dict(type="counter", title="1 महीने का interest", chips=[["₹1.5L", 4], ["7.1%", 2], ["÷12", 7]], ops=["×", "÷"], count_word=12, value=887, sub="सिर्फ़ 1 महीना, ₹1.5 लाख पर"),
- dict(type="race", title="15 साल · ₹1.5L हर साल · 7.1%", rows=[["हमेशा 5 से पहले", 4068209, [40, 220, 140]], ["हमेशा 5 के बाद", 4045735, [255, 72, 84]]], gap_word=12, gap="−₹22,475", foot="हमारी गणना · rate 7.1% स्थिर माना · काल्पनिक", accent=[90, 30, 50]),
- dict(type="notif", title="Tax twist!", items=[["OLD REGIME", "80C deduction: ₹1.5L तक", [40, 220, 140], 3], ["NEW REGIME", "80C deduction नहीं मिलती", [255, 72, 84], 13], ["दोनों REGIME", "Interest + maturity tax-free", [255, 196, 64], 18]]),
+ dict(type="race", title="15 साल · ₹1.5L हर साल · 7.1%", rows=[["हमेशा 5 से पहले", 4068209, [13, 159, 110]], ["हमेशा 5 के बाद", 4045735, [214, 60, 60]]], gap_word=12, gap="−₹22,475", foot="हमारी गणना · rate 7.1% स्थिर माना · काल्पनिक", accent=[90, 30, 50]),
+ dict(type="notif", title="Tax twist!", items=[["OLD REGIME", "80C deduction: ₹1.5L तक", [13, 159, 110], 3], ["NEW REGIME", "80C deduction नहीं मिलती", [214, 60, 60], 13], ["दोनों REGIME", "Interest + maturity tax-free", [190, 138, 46], 18]]),
  dict(type="poll", head="POLL", q="PPF में पैसा कब डालते हो?", opts=[["A", "5 तारीख से पहले", 8], ["B", "5 के बाद", 13], ["C", "PPF है ही नहीं", 16]], ask_word=21, ask="Comment में A / B / C"),
  dict(type="outro", cta=[["SAVE", 0], ["SEND", 6], ["FOLLOW", 15]], notice_word=19, notice_hi="हम SEBI registered नहीं हैं · सिर्फ़ educational", notice_en="Not investment or tax advice · Rates can change quarterly", tail=0.8),
 ]
 for i, sc in enumerate(S):
     sc["words"] = words[i + 1]; sc["hl"] = HL
-spec = dict(brand="TheSDTrader", face="assets/face_original.png", day_tag="REALITY CHECK · DAY 12", gap=0.3, scenes=S,
+spec = dict(brand="TheSDTrader", face="assets/face_original.png", day_tag="REALITY CHECK · DAY 12", gap=0.3, theme="ivory", scenes=S,
             cover=dict(tag="REALITY CHECK · EP 12", l1="PPF LATE?", l2="−₹22,475", hook="सिर्फ़ 1 तारीख का खेल", foot="5 तारीख से पहले vs बाद · 15 साल · हमारी गणना"))
 json.dump(spec, open(os.path.join(HERE, "spec.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("ok")

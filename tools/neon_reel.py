@@ -19,6 +19,19 @@ POPM = "/usr/share/fonts/truetype/google-fonts/Poppins-Medium.ttf"
 ANTON = "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf"
 BG = (7, 9, 20); GOLD = (255, 196, 64); GREEN = (40, 220, 140); RED = (255, 72, 84)
 WHITE = (246, 246, 250); MUTED = (150, 156, 178); CARD = (18, 22, 44); CARD2 = (28, 34, 64)
+PURE = (255, 255, 255); INK = (20, 22, 34); PAGE = (250, 250, 252); RINGS = (60, 64, 80); LINE = (80, 95, 160)
+GZONE = (16, 90, 60); GZTXT = (190, 255, 220); YZONE = (70, 52, 10); OKBG = (12, 60, 40); BADBG = (80, 20, 26)
+STAMPBG = (70, 14, 20); PHONE = (14, 16, 30); NCARD = (36, 40, 66); TRACK = (255, 255, 255, 60); GRID = (70, 90, 180)
+PEND = (170, 172, 190); STROKE = (0, 0, 0); PILLTXT = (12, 12, 20); ONCOL = (10, 10, 16); ACC = (90, 110, 255); GLOWK = 1.0; THEME = "neon"
+IVORY = dict(BG=(254, 250, 243), GOLD=(190, 138, 46), GREEN=(13, 159, 110), RED=(214, 60, 60), WHITE=(18, 30, 74),
+             MUTED=(112, 102, 84), CARD=(255, 255, 255), CARD2=(244, 236, 220), PAGE=(255, 255, 255), RINGS=(18, 30, 74),
+             LINE=(214, 196, 160), GZONE=(206, 240, 222), GZTXT=(10, 110, 76), YZONE=(250, 232, 190), OKBG=(220, 244, 232),
+             BADBG=(252, 224, 224), STAMPBG=(255, 236, 236), PHONE=(250, 246, 238), NCARD=(255, 255, 255), TRACK=(18, 30, 74, 40),
+             GRID=(18, 30, 74), PEND=(150, 140, 120), STROKE=(255, 255, 255), ACC=(255, 214, 140), GLOWK=0.45, THEME="ivory", PILLTXT=(255, 255, 255), ONCOL=(255, 255, 255))
+
+
+def apply_theme(name):
+    if name == "ivory": globals().update(IVORY)
 _FC = {}
 
 
@@ -57,6 +70,7 @@ def glow_text(img, xy, s, f, fill, glow=GOLD, rad=22, scale=1.0, alpha=255, anch
     L = Image.new("RGBA", (tw + pad * 2, th + pad * 2), (0, 0, 0, 0))
     ImageDraw.Draw(L).text((pad - b[0], pad - b[1]), s, font=f, fill=glow + (255,))
     G = L.filter(ImageFilter.GaussianBlur(rad))
+    if GLOWK != 1.0: G.putalpha(G.getchannel("A").point(lambda a: int(a * GLOWK)))
     ImageDraw.Draw(G).text((pad - b[0], pad - b[1]), s, font=f, fill=fill + (255,))
     if scale != 1.0:
         G = G.resize((max(1, int(G.width * scale)), max(1, int(G.height * scale))), Image.BICUBIC)
@@ -78,6 +92,7 @@ class Spec:
     def __init__(self, folder):
         self.dir = os.path.abspath(folder)
         self.s = json.load(open(os.path.join(self.dir, "spec.json"), encoding="utf-8"))
+        apply_theme(self.s.get("theme", "neon"))
         self.gap = self.s.get("gap", 0.35)
         self.scenes = self.s["scenes"]
         t = 0.0; self.starts = []
@@ -114,6 +129,7 @@ _BGC = {}
 
 
 def background(t, accent=(40, 60, 160)):
+    if THEME == "ivory": return background_ivory(t)
     key = "base"
     if key not in _BGC:
         y = np.linspace(0, 1, H)[:, None]; x = np.linspace(0, 1, W)[None, :]
@@ -141,9 +157,42 @@ def background(t, accent=(40, 60, 160)):
     hz = 1240; off = (t * 40) % 60
     for k in range(14):
         yk = hz + (k * 60 + off) ** 1.25 * 0.55
-        if yk < H: d.line([(0, yk), (W, yk)], fill=(70, 90, 180, 26), width=2)
+        if yk < H: d.line([(0, yk), (W, yk)], fill=GRID + (26,), width=2)
     for k in range(-8, 9):
-        d.line([(W / 2 + k * 40, hz), (W / 2 + k * 260, H)], fill=(70, 90, 180, 22), width=2)
+        d.line([(W / 2 + k * 40, hz), (W / 2 + k * 260, H)], fill=GRID + (22,), width=2)
+    img.alpha_composite(lay)
+    return img
+
+
+def background_ivory(t):
+    if "ivb" not in _BGC:
+        y = np.linspace(0, 1, H)[:, None]; x = np.linspace(0, 1, W)[None, :]
+        base = np.zeros((H, W, 3), np.float32)
+        for c, (a0, d0) in enumerate(zip(BG, (-10, -18, -31))): base[..., c] = a0 + d0 * y
+        _BGC["ivb"] = base
+        rs = np.random.RandomState(3)
+        _BGC["ivg"] = [rs.normal(0, 3, (H // 2, W // 2, 1)).astype(np.float32) for _ in range(4)]
+    base = _BGC["ivb"]
+    sw, sh = W // 6, H // 6
+    yy, xx = np.mgrid[0:sh, 0:sw].astype(np.float32)
+    acc = np.zeros((sh, sw, 1), np.float32); colsum = np.zeros((sh, sw, 3), np.float32)
+    for cx, cy, r, col, sp_, k in ((0.8, 0.18, 0.45, (255, 214, 140), 0.11, 0.55), (0.15, 0.75, 0.5, (240, 200, 150), 0.08, 0.35), (0.5, 0.45, 0.35, (255, 236, 200), 0.15, 0.3)):
+        px = (cx + 0.1 * math.sin(t * sp_ * 6.28)) * sw; py = (cy + 0.07 * math.cos(t * sp_ * 5.1)) * sh
+        a = np.exp(-((xx - px) ** 2 + (yy - py) ** 2) / (r * sw) ** 2)[..., None] * k
+        acc += a; colsum += a * np.array(col, np.float32)
+    g = np.concatenate([colsum, acc * 255], 2)
+    g = np.array(Image.fromarray(np.clip(g, 0, 255).astype(np.uint8), "RGBA").resize((W, H), Image.BILINEAR), np.float32)
+    al = g[..., 3:4] / 255; colr = g[..., :3] / np.maximum(al, 1e-3)
+    gr = np.repeat(np.repeat(_BGC["ivg"][int(t * FPS) % 4], 2, 0), 2, 1)
+    out = base * (1 - al) + np.clip(colr, 0, 255) * al + gr
+    img = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).convert("RGBA")
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    hz = 1240; off = (t * 40) % 60
+    for k in range(14):
+        yk = hz + (k * 60 + off) ** 1.25 * 0.55
+        if yk < H: d.line([(0, yk), (W, yk)], fill=GRID + (18,), width=2)
+    for k in range(-8, 9):
+        d.line([(W / 2 + k * 40, hz), (W / 2 + k * 260, H)], fill=GRID + (15,), width=2)
     img.alpha_composite(lay)
     return img
 
@@ -166,7 +215,7 @@ def chrome(img, sp, t, si):
     n = len(sp.scenes); x0, x1, y = 60, W - 60, 64; gw = (x1 - x0 - (n - 1) * 8) / n
     for k in range(n):
         a = x0 + k * (gw + 8)
-        d.rounded_rectangle([a, y, a + gw, y + 7], 4, fill=(255, 255, 255, 60))
+        d.rounded_rectangle([a, y, a + gw, y + 7], 4, fill=TRACK)
         f = 1.0 if k < si else (prog(t, sp.starts[k], sp.scenes[k]["_dur"]) if k == si else 0)
         if f > 0: d.rounded_rectangle([a, y, a + gw * f, y + 7], 4, fill=GOLD + (255,))
     env = sp.env[min(len(sp.env) - 1, int(t * FPS))]
@@ -205,14 +254,14 @@ def captions(img, sp, sc, lt):
     for w, wd in zip(c, sizes):
         active = w[1] <= lt < max(w[2], w[1] + 0.12) + 0.05
         done = lt >= w[1]
-        col = WHITE if done else (170, 172, 190)
+        col = WHITE if done else PEND
         if active:
             pad = 14
             rrect(img, (x - pad, y - 52, x + wd + pad, y + 50), 16, GOLD if w[0].strip("।?!,.:") not in hl else RED)
-            ctext(img, (x, y), w[0], f, (12, 12, 20), "lm")
+            ctext(img, (x, y), w[0], f, PILLTXT, "lm")
         else:
             gold = w[0].strip("।?!,.:") in hl and done
-            ctext(img, (x, y + (1 - pin) * 30), w[0], f, GOLD if gold else col, "lm", stroke=5, sfill=(0, 0, 0))
+            ctext(img, (x, y + (1 - pin) * 30), w[0], f, GOLD if gold else col, "lm", stroke=5, sfill=STROKE)
         x += wd + sp_w
 
 
@@ -227,13 +276,13 @@ def sc_hook(img, sp, sc, lt):
     sc_ = 1.0 + 0.10 * math.sin(lt * 3) * 0.2 + (0.25 * (1 - slam) if 0 < slam < 1 else 0)
     shake = (math.sin(lt * 90) * 10 * (1 - prog(lt, t5, 0.4))) if lt >= t5 else 0
     w2, h2 = 300 * sc_, 330 * sc_
-    rrect(img, (cx - w2 + shake, cy - h2, cx + w2 + shake, cy + h2), 40, (250, 250, 252))
+    rrect(img, (cx - w2 + shake, cy - h2, cx + w2 + shake, cy + h2), 40, PAGE, outline=LINE, width=4)
     rrect(img, (cx - w2 + shake, cy - h2, cx + w2 + shake, cy - h2 + 130 * sc_), 40, RED)
     d.rectangle([cx - w2 + shake, cy - h2 + 90 * sc_, cx + w2 + shake, cy - h2 + 130 * sc_], fill=RED)
     for k in (-1, 1):
-        d.ellipse([cx + k * 150 * sc_ - 18 + shake, cy - h2 - 30, cx + k * 150 * sc_ + 18 + shake, cy - h2 + 30], fill=(60, 64, 80))
-    ctext(img, (cx + shake, cy - h2 + 66 * sc_), "हर महीने की", F(POPB, int(46 * sc_)), WHITE)
-    ctext(img, (cx + shake, cy + 60 * sc_), "5", F(ANTON, int(420 * sc_)), (20, 22, 34))
+        d.ellipse([cx + k * 150 * sc_ - 18 + shake, cy - h2 - 30, cx + k * 150 * sc_ + 18 + shake, cy - h2 + 30], fill=RINGS)
+    ctext(img, (cx + shake, cy - h2 + 66 * sc_), "हर महीने की", F(POPB, int(46 * sc_)), PURE)
+    ctext(img, (cx + shake, cy + 60 * sc_), "5", F(ANTON, int(420 * sc_)), INK)
     # stamp
     if lt >= tgone:
         p = prog(lt, tgone, 0.25); s = 1.6 - 0.6 * eback(p)
@@ -249,16 +298,16 @@ def sc_calendar(img, sp, sc, lt):
     d = ImageDraw.Draw(img)
     ctext(img, (W / 2, 330), sc["title"], F(POPB, 50), WHITE)
     x0, y0, cw, ch = 110, 420, 124, 112
-    rrect(img, (x0 - 30, y0 - 30, x0 + 7 * cw + 10, y0 + 5 * ch + 20), 36, CARD, outline=(60, 70, 120), width=2)
+    rrect(img, (x0 - 30, y0 - 30, x0 + 7 * cw + 10, y0 + 5 * ch + 20), 36, CARD, outline=LINE, width=2)
     t5 = sp.wt(sc, 8); tsweep = sp.wt(sc, 11); tlow = sp.wt(sc, 17)
     for day in range(1, 32):
         r, c = divmod(day - 1, 7); x = x0 + c * cw; y = y0 + r * ch
         p = eback(prog(lt, 0.15 + day * 0.025, 0.3))
         if p <= 0: continue
         col = CARD2; tc = WHITE
-        if day <= 5 and lt >= t5 - 0.2: col = (16, 90, 60); tc = (190, 255, 220)
+        if day <= 5 and lt >= t5 - 0.2: col = GZONE; tc = GZTXT
         if day >= 5 and lt >= tsweep + (day - 5) * 0.04:
-            col = (70, 52, 10) if day > 5 else col
+            col = YZONE if day > 5 else col
         s = 0.6 + 0.4 * p; bw, bh = (cw - 14) * s, (ch - 14) * s
         bx, by = x + (cw - 14) / 2, y + (ch - 14) / 2
         d.rounded_rectangle([bx - bw / 2, by - bh / 2, bx + bw / 2, by + bh / 2], 18, fill=col)
@@ -268,11 +317,11 @@ def sc_calendar(img, sp, sc, lt):
             d.ellipse([bx - rr, by - rr, bx + rr, by + rr], outline=GOLD, width=8)
     if lt >= t5:
         a = eo(prog(lt, t5 + 0.2, 0.3))
-        rrect(img, (110, 1040, 520, 1110), 34, (16, 90, 60), alpha=int(255 * a))
-        ctext(img, (315, 1075), "DEPOSIT: 1 से 5", F(POPB, 36), (190, 255, 220), alpha=int(255 * a))
+        rrect(img, (110, 1040, 520, 1110), 34, GZONE, alpha=int(255 * a))
+        ctext(img, (315, 1075), "DEPOSIT: 1 से 5", F(POPB, 36), GZTXT, alpha=int(255 * a))
     if lt >= tsweep:
         a = eo(prog(lt, tsweep + 0.5, 0.3))
-        rrect(img, (550, 1040, 980, 1110), 34, (70, 52, 10), alpha=int(255 * a))
+        rrect(img, (550, 1040, 980, 1110), 34, YZONE, alpha=int(255 * a))
         ctext(img, (765, 1075), "INTEREST: 5 से END", F(POPB, 34), GOLD, alpha=int(255 * a))
     if lt >= tlow:
         a = eo(prog(lt, tlow, 0.3))
@@ -289,10 +338,10 @@ def sc_coins(img, sp, sc, lt):
     ctext(img, (W / 2, 330), sc["title"], F(POPB, 50), WHITE)
     d = ImageDraw.Draw(img)
     x0, x1, yl = 110, 970, 900
-    d.rounded_rectangle([x0, yl - 6, x1, yl + 6], 6, fill=(90, 100, 150))
+    d.rounded_rectangle([x0, yl - 6, x1, yl + 6], 6, fill=LINE)
     for day in (1, 5, 10, 15, 20, 25, 31):
         x = x0 + (day - 1) / 30 * (x1 - x0)
-        d.line([(x, yl - 20), (x, yl + 20)], fill=(140, 150, 190), width=3)
+        d.line([(x, yl - 20), (x, yl + 20)], fill=LINE, width=3)
         ctext(img, (x, yl + 52), str(day), F(POPB, 30), MUTED)
     x5 = x0 + 4 / 30 * (x1 - x0)
     for yy in range(500, 880, 28): d.line([(x5, yy), (x5, yy + 14)], fill=GOLD, width=4)
@@ -307,7 +356,7 @@ def sc_coins(img, sp, sc, lt):
         if lt >= tl - 0.3:
             a = eo(prog(lt, tl - 0.3, 0.3)); col = GREEN if ok else RED
             bx = 260 if ok else 820; by = 1080 + (0 if ok else 110)
-            rrect(img, (bx - 250, by - 44, bx + 250, by + 44), 44, (12, 60, 40) if ok else (80, 20, 26), outline=col, width=3, alpha=int(255 * a))
+            rrect(img, (bx - 250, by - 44, bx + 250, by + 44), 44, OKBG if ok else BADBG, outline=col, width=3, alpha=int(255 * a))
             ctext(img, (bx, by), label, F(POPB, 34), col, alpha=int(255 * a))
 
 
@@ -318,7 +367,7 @@ def sc_counter(img, sp, sc, lt):
         ta = sp.wt(sc, wk)
         if lt < ta - 0.1: continue
         p = eback(prog(lt, ta - 0.1, 0.35)); x = 210 + k * 330; y = 560
-        rrect(img, (x - 118 * p, y - 70 * p, x + 118 * p, y + 70 * p), 30, CARD2, outline=(80, 95, 160), width=3)
+        rrect(img, (x - 118 * p, y - 70 * p, x + 118 * p, y + 70 * p), 30, CARD2, outline=LINE, width=3)
         if p > 0.5: ctext(img, (x, y), txt, F(POPB, 50), WHITE)
         if k < len(chips) - 1 and p > 0.8: ctext(img, (x + 165, y), sc["ops"][k], F(POPB, 54), GOLD)
     tc = sp.wt(sc, sc["count_word"])
@@ -345,7 +394,7 @@ def sc_race(img, sp, sc, lt):
     if lt >= tg - 0.2:
         p = prog(lt, tg - 0.2, 0.3); s = 1.5 - 0.5 * eback(p)
         st = Image.new("RGBA", (700, 190), (0, 0, 0, 0)); sd = ImageDraw.Draw(st)
-        sd.rounded_rectangle([6, 6, 694, 184], 30, fill=(70, 14, 20, 235), outline=RED + (255,), width=8)
+        sd.rounded_rectangle([6, 6, 694, 184], 30, fill=STAMPBG + (235,), outline=RED + (255,), width=8)
         sd.text((350, 95), sc["gap"], font=F(ANTON, 110), fill=RED + (255,), anchor="mm")
         st = st.rotate(-6, expand=True, resample=Image.BICUBIC).resize((int(st.width * s), int(st.height * s)))
         img.alpha_composite(st, (int(W / 2 - st.width / 2), int(1090 - st.height / 2)))
@@ -354,18 +403,18 @@ def sc_race(img, sp, sc, lt):
 
 def sc_notif(img, sp, sc, lt):
     ctext(img, (W / 2, 330), sc["title"], F(POPB, 50), WHITE)
-    rrect(img, (170, 410, 910, 1280), 70, (14, 16, 30), outline=(90, 100, 150), width=6)
+    rrect(img, (170, 410, 910, 1280), 70, PHONE, outline=LINE, width=6)
     rrect(img, (440, 430, 640, 470), 20, (0, 0, 0))
     for k, (head, body, col, wk) in enumerate(sc["items"]):
         ta = sp.wt(sc, wk)
         if lt < ta - 0.15: continue
         p = eback(prog(lt, ta - 0.15, 0.4)); y = 540 + k * 230 - (1 - p) * 120
         a = int(255 * clamp(p * 2))
-        rrect(img, (200, y, 880, y + 200), 36, (36, 40, 66), alpha=a)
+        rrect(img, (200, y, 880, y + 200), 36, NCARD, outline=LINE, width=2, alpha=a)
         rrect(img, (230, y + 30, 300, y + 100), 18, tuple(col), alpha=a)
         dd = ImageDraw.Draw(img)
-        if k != 1: dd.line([(247, y + 66), (262, y + 82), (286, y + 50)], fill=(10, 10, 16), width=9)
-        else: dd.line([(248, y + 48), (282, y + 82)], fill=(10, 10, 16), width=9); dd.line([(282, y + 48), (248, y + 82)], fill=(10, 10, 16), width=9)
+        if k != 1: dd.line([(247, y + 66), (262, y + 82), (286, y + 50)], fill=ONCOL, width=9)
+        else: dd.line([(248, y + 48), (282, y + 82)], fill=ONCOL, width=9); dd.line([(282, y + 48), (248, y + 82)], fill=ONCOL, width=9)
         ctext(img, (325, y + 52), head, F(POPB, 30), MUTED, "lm", alpha=a)
         ctext(img, (230, y + 145), body, F(POPB, 38), WHITE, "lm", alpha=a)
 
@@ -377,10 +426,10 @@ def sc_poll(img, sp, sc, lt):
         ta = sp.wt(sc, wk)
         if lt < ta - 0.1: continue
         p = eback(prog(lt, ta - 0.1, 0.4)); y = 640 + k * 190; x = (1 - p) * -900
-        cols = (GREEN, RED, (120, 140, 255))
+        cols = (GREEN, RED, (42, 120, 214) if THEME == "ivory" else (120, 140, 255))
         rrect(img, (110 + x, y, 970 + x, y + 150), 40, CARD2, outline=cols[k], width=4)
         rrect(img, (140 + x, y + 25, 240 + x, y + 125), 26, cols[k])
-        ctext(img, (190 + x, y + 75), L, F(ANTON, 70), (10, 10, 16))
+        ctext(img, (190 + x, y + 75), L, F(ANTON, 70), ONCOL)
         ctext(img, (280 + x, y + 75), txt, F(POPB, 46), WHITE, "lm")
     tc = sp.wt(sc, sc["ask_word"])
     if lt >= tc:
@@ -403,11 +452,11 @@ def sc_outro(img, sp, sc, lt):
         bw, bh = 130 * p, 46 * p
         fill = GOLD if k == 2 else CARD2
         rrect(img, (x - bw, y - bh, x + bw, y + bh), 40, fill, outline=GOLD, width=3)
-        if p > 0.5: ctext(img, (x, y), lab, F(POPB, 38), (12, 12, 20) if k == 2 else WHITE)
+        if p > 0.5: ctext(img, (x, y), lab, F(POPB, 38), PILLTXT if k == 2 else WHITE)
     tn = sp.wt(sc, sc["notice_word"])
     if lt >= tn - 0.2:
         a = int(255 * eo(prog(lt, tn - 0.2, 0.3)))
-        rrect(img, (120, 1150, 960, 1290), 30, CARD, outline=(90, 100, 150), width=2, alpha=a)
+        rrect(img, (120, 1150, 960, 1290), 30, CARD, outline=LINE, width=2, alpha=a)
         ctext(img, (W / 2, 1195), sc["notice_hi"], F(POPB, 38), WHITE, alpha=a)
         ctext(img, (W / 2, 1250), sc["notice_en"], F(POPM, 26), MUTED, alpha=a)
 
@@ -535,16 +584,16 @@ def cover(sp, out):
     cv = sp.s["cover"]
     img = background(2.0, (60, 40, 140))
     glow_text(img, (W / 2, 300), cv["tag"], F(POPB, 40), GOLD, GOLD, 8)
-    glow_text(img, (W / 2, 470), cv["l1"], F(ANTON, 150), WHITE, (90, 110, 255), 20)
+    glow_text(img, (W / 2, 470), cv["l1"], F(ANTON, 150), WHITE, ACC, 20)
     glow_text(img, (W / 2, 640), cv["l2"], F(ANTON, 150), GOLD, GOLD, 24)
     ctext(img, (W / 2, 790), cv["hook"], F(POPB, 54), WHITE)
     # calendar page left
     cx, cy = 300, 1220
-    rrect(img, (cx - 200, cy - 230, cx + 200, cy + 230), 34, (250, 250, 252))
+    rrect(img, (cx - 200, cy - 230, cx + 200, cy + 230), 34, PAGE, outline=LINE, width=4)
     rrect(img, (cx - 200, cy - 230, cx + 200, cy - 140), 34, RED)
     ImageDraw.Draw(img).rectangle([cx - 200, cy - 170, cx + 200, cy - 140], fill=RED)
-    ctext(img, (cx, cy - 185), "हर महीने", F(POPB, 40), WHITE)
-    ctext(img, (cx, cy + 40), "5", F(ANTON, 300), (20, 22, 34))
+    ctext(img, (cx, cy - 185), "हर महीने", F(POPB, 40), PURE)
+    ctext(img, (cx, cy + 40), "5", F(ANTON, 300), INK)
     # face card right (uncut photo, rounded)
     im = Image.open(os.path.join(ROOT, sp.s.get("face", "assets/face_original.png"))).convert("RGBA")
     fw = 440; fh = int(im.height * fw / im.width); im = im.resize((fw, fh), Image.LANCZOS)

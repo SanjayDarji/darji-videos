@@ -1,0 +1,33 @@
+PPF में पैसा 5 तारीख के बाद डालते हो? तो उस महीने का interest... गया। 📅❌
+PPF late by one day? That month's interest = ₹0. Here's the rule.
+
+📅 REALITY CHECK · DAY 12: PPF का 5 तारीख वाला rule
+
+📌 Rule: PPF interest हर महीने, 5 तारीख (close) से महीने के आख़िरी दिन तक के सबसे कम balance पर लगता है। Interest साल के अंत (31 March) में credit होता है।
+✅ 5 तारीख तक डाला → उसी महीने से interest
+❌ 5 के बाद डाला → interest अगले महीने से
+
+🧮 हमारी गणना (काल्पनिक, rate 7.1% स्थिर माना):
+• ₹1.5 लाख × 7.1% ÷ 12 ≈ ₹887 = एक महीने का interest
+• 15 साल, हर साल ₹1.5 लाख: हमेशा 5 April से पहले ≈ ₹40.68 लाख vs हमेशा बाद में ≈ ₹40.46 लाख → फ़र्क़ ≈ ₹22,475
+छोटा लगता है, पर यह पैसा सिर्फ़ तारीख़ की वजह से जाता है।
+
+⚠️ Tax twist:
+• Old regime: PPF deposit पर 80C deduction (₹1.5 लाख तक)
+• New regime: 80C deduction नहीं
+• दोनों में: interest और maturity tax-free
+
+PPF rate Oct-Dec 2026 quarter के लिए 7.1% (हर quarter review होता है)।
+
+🗳️ Poll: PPF में पैसा कब डालते हो?
+A) 5 तारीख से पहले  B) 5 के बाद  C) PPF है ही नहीं
+Comment करो 👇
+
+💾 Save · 📤 उस दोस्त को Send करो जो हर साल March में tax बचाने भागता है · ➕ Follow @thesdtrader
+
+Sources: Business Today (PPF rate Q3 FY27; PPF 5th rule, Apr 2026); HDFC Bank / ICICI Bank PPF guides; Upstox / ClearTax (new vs old regime). Calculations are our own.
+
+⚠️ हम SEBI registered नहीं हैं। यह content सिर्फ़ educational है, tax या investment advice नहीं।
+Disclaimer: This content is for educational and informational purposes only and does not constitute investment or tax advice, a recommendation, or a buy/sell signal. Please do your own research or consult a qualified professional before making any decisions.
+
+#TheSDTrader #RealityCheck #PPF #TaxSaving #PersonalFinance #MoneyTips #FinancialLiteracy #80C #NewTaxRegime
