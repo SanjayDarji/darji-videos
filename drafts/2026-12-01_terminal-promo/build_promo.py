@@ -38,8 +38,8 @@ def prog(t, a, d): return clamp((t - a) / d)
 SCENES = [
     dict(kind="hook", text="Option या swing trade लेने से पहले, क्या आपको पता है आज Nifty के levels कहाँ हैं?",
          subs=["*Option* या *swing* trade से पहले...", "आज *Nifty* के *levels* कहाँ हैं?"]),
-    dict(kind="chaos", text="दस अलग apps, charts और tips के बीच confusion? अब सब कुछ एक ही जगह: TheSDTrader Terminal.",
-         subs=["दस अलग *apps*, charts, tips... *confusion*?", "अब सब कुछ एक जगह: *TheSDTrader Terminal*"]),
+    dict(kind="chaos", text="दस अलग apps और charts के बीच confusion? अब सब कुछ एक ही जगह: द एस डी ट्रेडर Terminal.",
+         subs=["दस अलग *apps* और *charts*... *confusion*?", "अब सब कुछ एक जगह: *TheSDTrader Terminal*"]),
     dict(kind="feature", kick="FOR OPTION TRADERS", head="आज के Levels, एक screen पर",
          shots=[("lv_cards", 1380, 1443), ("lv_intra", 110, 190)],
          chips=["Pivot", "CPR", "Camarilla", "VIX Expected Move"],
@@ -48,6 +48,8 @@ SCENES = [
          shots=[("lv_swing2", 90, 200), ("scan3", 440, 620), ("sectB_3", 380, 470)],
          chips=["S/R Zones", "NSE Scanner", "Sector Heatmap"],
          subs=["*Swing traders* के लिए: *support-resistance zones*,", "पूरे *NSE* का *scanner* और *sector heatmap*", "कौन सा sector *मज़बूत* है, एक नज़र में"]),
+    dict(kind="season", subs=["*Seasonal data*: पिछले 11 *December* में", "*Nifty 50* का कौन सा stock औसतन सबसे ज़्यादा चढ़ा?",
+                              "*Hindalco*: औसतन करीब *+6%*, 11 में से *8 साल* ऊपर", "पर *past data*, future की *guarantee नहीं*"]),
     dict(kind="ipo", subs=["*IPO*: current और upcoming, *subscription* और *GMP* एक page पर", "और *price alert*, आवाज़ के साथ"]),
     dict(kind="feature", kick="PRACTICE + GUJARATI", head="Time Machine + Gujarati",
          shots=[("tm_3", 60, 120), ("tm_buy1", 240, 280), ("guB_1", 200, 230)],
@@ -183,7 +185,7 @@ def brand(im, i):
     ImageDraw.Draw(im).ellipse([90, 252, 172, 334], outline=GOLD, width=3)
     alpha_text(im, (188, 280), "TheSDTrader", F(PXB, 40), GOLD, anchor="lm")
     alpha_text(im, (190, 318), "TERMINAL · शैक्षणिक टूल", F(PM, 22), MUTED, anchor="lm")
-    if 1 <= i <= 6:
+    if 1 <= i <= len(SCENES) - 2:
         pill(im, 840, 292, "₹100/महीना", F(PB, 26), GOLD, DARK, padx=20)
 
 # ------------------------------------------------------------------ scenes
@@ -196,8 +198,8 @@ def sc_hook(im, lt, d):
     alpha_text(im, (CX, 520), "आज के LEVELS", f1, WHITE, a, stroke=4)
     alpha_text(im, (CX, 610), "कहाँ हैं?", F(PXB, 74), GOLD, eo(prog(lt, 0.6, 0.4)), stroke=4)
 
-CHAOS = [("10 Apps", 210, 470, -8), ("Charts", 700, 450, 7), ("Tips?", 300, 620, 5), ("Telegram", 690, 640, -6),
-         ("News", 220, 800, 9), ("Excel", 640, 820, -4), ("Screener", 430, 960, 6)]
+CHAOS = [("10 Apps", 210, 470, -8), ("Charts", 700, 450, 7), ("News", 300, 620, 5), ("Telegram", 690, 640, -6),
+         ("Alerts", 220, 800, 9), ("Excel", 640, 820, -4), ("Screener", 430, 960, 6)]
 
 def sc_chaos(im, lt, d):
     split = 0.45 * d
@@ -293,6 +295,34 @@ def sc_ipo(im, lt, d):
 
 STEPS = [("1", "Bio में link खोलो"), ("2", "QR scan करके ₹100 pay करो"), ("3", "Screenshot WhatsApp करो"), ("4", "Access link पाओ")]
 
+# December returns of Nifty 50 stocks, Dec 2015 - Dec 2025 (11 Decembers), Yahoo Finance monthly closes,
+# computed with the app's own core.monthly_returns. Ranked by average December return.
+DEC = [("HINDALCO", 6.11, 8), ("ADANI ENT", 5.91, 7), ("WIPRO", 5.11, 9), ("TATA STEEL", 4.89, 8), ("INFOSYS", 3.92, 9)]
+NIFTY_DEC = (1.42, 6)
+
+def sc_season(im, lt, d):
+    a = eo(prog(lt, 0, 0.35))
+    pill(im, CX, 418, "SEASONAL DATA · DECEMBER", F(PB, 30), GOLD, DARK, a)
+    alpha_text(im, (CX, 492), "December में कौन चढ़ा?", F(PXB, 54), WHITE, a, stroke=2)
+    rbox(im, [110, 545, 910, 1215], 30, CARD, (40, 54, 92), 2, a)
+    alpha_text(im, (150, 595), "Nifty 50 stocks · avg December return", F(PB, 30), WHITE, a, anchor="lm")
+    alpha_text(im, (150, 635), "Dec 2015 – Dec 2025 · 11 साल", F(PM, 24), MUTED, a, anchor="lm")
+    hl = prog(lt, 0.5 * d, 0.4)
+    mx = DEC[0][1]
+    for k, (nm, v, up) in enumerate(DEC):
+        pa = eo(prog(lt, 0.6 + k * 0.35, 0.7))
+        if pa <= 0: continue
+        y = 715 + k * 92; bw = int(260 * v / mx * pa)
+        on = k == 0 and hl > 0
+        if on: rbox(im, [124, y - 40, 896, y + 40], 18, (60, 48, 14), GOLD, 3, hl)
+        alpha_text(im, (150, y), nm, F(PB, 30), GOLD if on else WHITE, pa, anchor="lm")
+        rbox(im, [400, y - 16, 400 + max(bw, 8), y + 16], 12, GREEN, a=pa)
+        alpha_text(im, (410 + bw + 10, y), f"+{v * pa:.1f}%", F(PB, 30), WHITE, pa, anchor="lm")
+        alpha_text(im, (880, y), f"{up}/11 up", F(PM, 24), MUTED, pa, anchor="rm")
+    nb = eo(prog(lt, 2.6, 0.5))
+    alpha_text(im, (CX, 1185), f"Nifty 50 index: avg +{NIFTY_DEC[0]:.1f}%, up {NIFTY_DEC[1]} of 11 Decembers", F(PM, 24), MUTED, nb)
+    alpha_text(im, (CX, 1245), "Past data · not a recommendation · Source: Yahoo Finance", F(PM, 22), MUTED, a)
+
 def sc_offer(im, lt, d):
     a = eback(prog(lt, 0.05, 0.5))
     alpha_text(im, (CX, 420), "यह सब, सिर्फ़", F(PB, 44), WHITE, clamp(a))
@@ -331,6 +361,7 @@ def frame(t):
     elif kd == "chaos": sc_chaos(im, lt, d)
     elif kd == "feature": sc_feature(im, lt, d, sc)
     elif kd == "ipo": sc_ipo(im, lt, d)
+    elif kd == "season": sc_season(im, lt, d)
     elif kd == "offer": sc_offer(im, lt, d)
     elif kd == "outro": sc_outro(im, lt, d)
     brand(im, i)
@@ -390,7 +421,7 @@ def build_audio(path):
         w = whoosh(); a = int((STARTS[i] - 0.15) * SR); mix[a:a + len(w)] += w[: n - a]
     ipo = SCENES.index(next(s for s in SCENES if s["kind"] == "ipo"))
     c = chime(); a = int((STARTS[ipo] + 0.58 * DURS[ipo] + 0.2) * SR); mix[a:a + len(c)] += c
-    c2 = chime(); a = int((STARTS[6] + 0.3) * SR); mix[a:a + len(c2)] += c2 * 0.8
+    c2 = chime(); a = int((STARTS[[s["kind"] for s in SCENES].index("offer")] + 0.3) * SR); mix[a:a + len(c2)] += c2 * 0.8
     mix = mix / max(1.0, np.abs(mix).max() / 0.95)
     with wave.open(path, "w") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype(np.int16).tobytes())
@@ -411,7 +442,7 @@ def cover():
     alpha_text(im, (700, 1290), "₹100", F(PXB, 150), GOLD, stroke=4)
     alpha_text(im, (700, 1410), "/ महीना", F(PB, 60), WHITE)
     alpha_text(im, (CX + 30, 1580), "TheSDTrader", F(PXB, 84), GOLD, stroke=3)
-    alpha_text(im, (CX + 30, 1650), "Educational tool · Not SEBI-registered · No tips", F(PM, 28), MUTED)
+    alpha_text(im, (CX + 30, 1650), "Educational tool · Not SEBI-registered · No buy/sell calls", F(PM, 28), MUTED)
     im.convert("RGB").save(os.path.join(HERE, "cover.jpg"), quality=92)
 
 def _render(fi): return frame(fi / FPS).tobytes()
