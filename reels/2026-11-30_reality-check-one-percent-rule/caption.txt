@@ -1,0 +1,37 @@
+10 में से 9 F&O traders ने पैसा गँवाया। SEBI का data है। जो बचे रहते हैं, उनका एक rule होता है: 1% RULE. 🛡️
+9 out of 10 F&O traders lost money in FY26. The survivors manage risk first.
+
+🛡️ REALITY CHECK · DAY 13: The 1% Risk Rule
+
+📊 SEBI study (Aug 2026, FY26):
+• 87.7% individual F&O traders को net loss
+• कुल net loss ₹91,685 करोड़
+• Average loss ≈ ₹1.17 लाख प्रति trader
+
+📌 1% rule: Capital ₹1,00,000 है, तो किसी भी एक trade में maximum loss ₹1,000 (1%)।
+
+🧮 लगातार 10 losses के बाद ₹1 लाख (हमारी गणना):
+• हर trade 1% risk → ≈ ₹90,438
+• 5% risk → ≈ ₹59,874
+• 50% risk → ≈ ₹98
+
+📉 Loss का उल्टा math: 10% गिरे → वापसी को 11.1% चाहिए; 25% → 33.3%; 50% → 100%।
+
+🧾 Position size formula:
+Qty = (Capital × 1%) ÷ (Entry − Stop-loss)
+Example: ₹1,000 ÷ (₹500 − ₹490) = 100 shares (सिर्फ़ उदाहरण, कोई stock call नहीं)
+
+⚠️ ध्यान दें: gap या fast market में stop-loss slip हो सकता है, यानी loss 1% से ज़्यादा भी हो सकता है। यह rule profit की guarantee नहीं, सिर्फ़ risk control का तरीका है।
+
+🗳️ Poll: एक trade में कितना risk लेते हो?
+A) 1% या कम  B) 2-5%  C) कोई fixed rule नहीं
+Comment करो 👇
+
+💾 Save · 📤 उस दोस्त को Send करो जो एक ही trade में all-in जाता है · ➕ Follow @thesdtrader
+
+Sources: SEBI study on individual traders in equity derivatives (Aug 2026) via Business Today / Outlook Business. Calculations are our own.
+
+⚠️ हम SEBI registered नहीं हैं। यह content सिर्फ़ educational है।
+Disclaimer: This content is for educational and informational purposes only and does not constitute investment advice, a recommendation, or a buy/sell signal. Trading in derivatives involves substantial risk of loss. Please do your own research before making any investment decisions.
+
+#TheSDTrader #RealityCheck #RiskManagement #OptionsTrading #FnO #StockMarketIndia #TradingPsychology #PositionSizing
