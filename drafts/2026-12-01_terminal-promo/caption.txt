@@ -1,24 +1,12 @@
 Option या swing trade से पहले, आज के levels पता हैं? 📍
 
-TheSDTrader Terminal: Indian traders के लिए एक educational tool, सब एक जगह:
-✅ Options: Pivot, CPR, Camarilla levels + India VIX expected move
-✅ Swing: support-resistance zones, NSE scanner, sector heatmap
-✅ Seasonal data: किस महीने कौन सा stock औसतन चढ़ा (उदा: Dec 2015–2025 में Nifty 50 में Hindalco avg +6.1%, 11 में से 8 साल ऊपर · Yahoo Finance data · past data, not a recommendation)
-✅ IPO: current और upcoming IPO, subscription, GMP (unofficial)
-✅ Price alerts with sound · Time Machine practice · ગુજરાતી language
+The SD Trader Terminal: levels, NSE scanner, sector heatmap, IPO, December seasonal data, सब एक ही जगह। गुजराती में भी!
 
 💰 सिर्फ़ ₹100/महीना
-1️⃣ Bio में link खोलो
-2️⃣ QR scan करके pay करो
-3️⃣ Payment screenshot WhatsApp करो
-4️⃣ अपना access link पाओ
-
-Screenshots: real app, data as of 30 Nov 2026 (prices delayed). No buy/sell calls, no profit promise.
-
-Save करो और अपने trader दोस्त को Share करो. Comment करो: आपको सबसे useful feature कौन सा लगा?
+Bio में link खोलो → QR scan करके pay करो → screenshot WhatsApp करो → access link पाओ
 
 हम SEBI रजिस्टर्ड नहीं हैं। यह जानकारी सिर्फ़ शैक्षणिक है, निवेश सलाह नहीं।
 
 Disclaimer: This content is for educational and informational purposes only and does not constitute investment advice, a recommendation, or a buy/sell signal. Stock market investments are subject to market risks. Please do your own research before making any investment decisions.
 
-#TheSDTrader #OptionTrading #SwingTrading #IPO #Nifty #StockMarketIndia #Seasonality #NSE
+#TheSDTrader #OptionTrading #SwingTrading #IPO #Nifty
