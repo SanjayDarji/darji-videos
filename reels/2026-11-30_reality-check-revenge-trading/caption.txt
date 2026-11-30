@@ -1,0 +1,31 @@
+एक loss हुआ… गुस्सा आया… size double किया… और फिर उससे भी बड़ा loss। इसे कहते हैं REVENGE TRADING. 😤📉
+Lost a trade, doubled the size to win it back? That's revenge trading. Here's the math and the brakes.
+
+🛑 REALITY CHECK · DAY 14: Revenge Trading
+
+🧠 क्यों होता है? Loss aversion: behavioural finance research (Kahneman & Tversky) के मुताबिक़ loss का दर्द, उतने ही gain की खुशी से लगभग 2x महसूस होता है। इसलिए दिमाग़ loss तुरंत वापस चाहता है।
+
+📊 SEBI study (Aug 2026): जो traders लगातार 2 साल loss में रहे और trading जारी रखी, उनमें से करीब 90% ने तीसरे साल फिर loss किया।
+
+🧮 Revenge math (हमारी गणना, capital ₹1 लाख):
+Loss 1: ₹1,000 → ₹2,000 → ₹4,000 → ₹8,000 → ₹16,000
+5 losses लगातार = ₹31,000 = capital का 31%
+तुलना: हर trade में fixed 1% risk पर 5 losses ≈ ₹4,901
+
+🛑 3-Step Brake System:
+1️⃣ Daily max loss limit: जैसे 2 losses = उस दिन STOP
+2️⃣ Loss के बाद screen से दूर: कुछ घंटे break
+3️⃣ Market hours में trading app notifications OFF
+
+🗳️ Poll: loss के बाद आप क्या करते हो?
+A) उसी दिन वापस trade  B) Break लेता हूँ  C) Plan के हिसाब से
+Comment करो 👇
+
+💾 Save · 📤 उस दोस्त को Send करो जो loss के बाद market से बदला लेने बैठ जाता है · ➕ Follow @thesdtrader
+
+Sources: SEBI study on trading behaviour of individual traders in equity derivatives (Aug 2026); Kahneman & Tversky, prospect theory / loss aversion. Calculations are our own.
+
+⚠️ हम SEBI registered नहीं हैं। यह content सिर्फ़ educational है।
+Disclaimer: This content is for educational and informational purposes only and does not constitute investment advice, a recommendation, or a buy/sell signal. Trading involves substantial risk of loss. Please do your own research before making any investment decisions.
+
+#TheSDTrader #RealityCheck #RevengeTrading #TradingPsychology #RiskManagement #OptionsTrading #StockMarketIndia #Discipline

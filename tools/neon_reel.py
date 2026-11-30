@@ -608,9 +608,120 @@ def sc_formula(img, sp, sc, lt):
         ctext(img, (222, y), txt, F(POPB, 34), RED, "lm", alpha=a)
 
 
+
+def sc_chain(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["kick"], F(POPB, 46), MUTED)
+    cols = [MUTED, (230, 140, 40), GOLD, RED]
+    for k, (txt, wk) in enumerate(sc["steps"]):
+        ta = sp.wt(sc, wk)
+        if lt < ta - 0.1: continue
+        p = eback(prog(lt, ta - 0.1, 0.35)); y = 470 + k * 175; x = W / 2 + (k % 2 * 2 - 1) * 60
+        sh = math.sin(lt * 60) * 8 * (1 - prog(lt, ta, 0.4)) if k == 3 else 0
+        bw = 330 * p
+        rrect(img, (x - bw + sh, y - 62, x + bw + sh, y + 62), 34, CARD, outline=cols[k], width=6)
+        rrect(img, (x - bw + sh, y - 62, x - bw + 26 + sh, y + 62), 12, cols[k])
+        if p > 0.5: ctext(img, (x + sh, y), txt, F(POPB, 50), cols[k] if k == 3 else WHITE)
+        if k < 3 and lt >= sp.wt(sc, sc["steps"][k + 1][1]) - 0.3:
+            d = ImageDraw.Draw(img); ax = W / 2; ay = y + 70
+            d.line([(ax, ay), (ax, ay + 40)], fill=LINE, width=6); d.polygon([(ax - 16, ay + 30), (ax + 16, ay + 30), (ax, ay + 48)], fill=LINE)
+    ts = sp.wt(sc, sc["stamp_word"])
+    if lt >= ts:
+        p = prog(lt, ts, 0.3); s_ = 1.5 - 0.5 * eback(p)
+        st = Image.new("RGBA", (840, 170), (0, 0, 0, 0)); sd = ImageDraw.Draw(st)
+        sd.rounded_rectangle([8, 8, 832, 162], 30, fill=STAMPBG + (240,), outline=RED + (255,), width=10)
+        sd.text((420, 85), sc["stamp"], font=F(ANTON, 100), fill=RED + (255,), anchor="mm")
+        st = st.rotate(-7, expand=True, resample=Image.BICUBIC).resize((int(st.width * s_), int(st.height * s_)))
+        img.alpha_composite(st, (int(W / 2 - st.width / 2), int(1200 - st.height / 2)))
+
+
+def gauge(img, cx, cy, r, frac, col, label, sub):
+    d = ImageDraw.Draw(img)
+    d.arc([cx - r, cy - r, cx + r, cy + r], 180, 360, fill=CARD2, width=34)
+    if frac > 0.01: d.arc([cx - r, cy - r, cx + r, cy + r], 180, 180 + 180 * clamp(frac), fill=col, width=34)
+    a = math.radians(180 + 180 * clamp(frac))
+    d.line([(cx, cy), (cx + (r - 50) * math.cos(a), cy + (r - 50) * math.sin(a))], fill=WHITE, width=10)
+    d.ellipse([cx - 18, cy - 18, cx + 18, cy + 18], fill=WHITE)
+    ctext(img, (cx, cy + 60), label, F(POPB, 36), col)
+    ctext(img, (cx, cy + 108), sub, F(POPM, 26), MUTED)
+
+
+def sc_gauge(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 50), WHITE)
+    tl = sp.wt(sc, sc["loss_word"]); tg = sp.wt(sc, sc["gain_word"]); t2 = sp.wt(sc, sc["x2_word"])
+    fg = 0.4 * eo(prog(lt, tg - 0.2, 0.6))
+    fl = 0.4 * eo(prog(lt, tl - 0.2, 0.6)) + 0.4 * eback(prog(lt, t2 - 0.1, 0.5))
+    rrect(img, (90, 470, 990, 1010), 40, CARD, outline=LINE, width=3)
+    gauge(img, 300, 760, 180, fg, GREEN, "₹1,000 GAIN", "खुशी")
+    gauge(img, 780, 760, 180, fl, RED, "₹1,000 LOSS", "दर्द")
+    if lt >= t2:
+        glow_text(img, (W / 2, 1110), "दर्द ≈ 2x", F(POPB, 96), RED, RED, 12, scale=1.0 + 0.25 * (1 - eback(prog(lt, t2, 0.35))))
+    ctext(img, (W / 2, 1240), sc["foot"], F(POPM, 26), MUTED)
+
+
+def sc_donut(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 48), WHITE)
+    for k, (lab, wk, bad) in enumerate(sc["years"]):
+        ta = sp.wt(sc, wk)
+        if lt < ta - 0.1: continue
+        p = eback(prog(lt, ta - 0.1, 0.3)); x = 230 + k * 310
+        rrect(img, (x - 130 * p, 410, x + 130 * p, 500), 45, BADBG if bad else CARD2, outline=RED if bad else LINE, width=3)
+        if p > 0.5: ctext(img, (x, 455), lab, F(POPB, 36), RED if bad else WHITE)
+    tv = sp.wt(sc, sc["val_word"]); cx, cy, r = W / 2, 830, 260
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=CARD2, width=58)
+    f = sc["value"] / 100 * eo(prog(lt, tv - 0.3, 1.0)) if lt >= tv - 0.3 else 0
+    if f > 0.005: d.arc([cx - r, cy - r, cx + r, cy + r], -90, -90 + 360 * f, fill=RED, width=58)
+    glow_text(img, (cx, cy - 10), f"{int(round(f * 100))}%", F(ANTON, 190), RED, RED, 12)
+    ctext(img, (cx, cy + 110), sc["inner"], F(POPB, 34), WHITE)
+    ctext(img, (W / 2, 1180), sc["sub"], F(POPB, 38), WHITE)
+    ctext(img, (W / 2, 1250), sc["foot"], F(POPM, 26), MUTED)
+
+
+def sc_doubling(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 50), WHITE)
+    base = 1060; d = ImageDraw.Draw(img); vals = sc["bets"]; cum = 0
+    d.line([(110, base), (970, base)], fill=LINE, width=4)
+    for k, (v, wk) in enumerate(zip(vals, sc["bet_words"])):
+        ta = sp.wt(sc, wk) + sc.get("stagger", 0) * k
+        if lt < ta - 0.1: continue
+        p = eback(prog(lt, ta - 0.1, 0.4)); x = 200 + k * 170; h = v / max(vals) * 520 * clamp(p, 0, 1.2)
+        rrect(img, (x - 62, base - h, x + 62, base), 18, RED if k == len(vals) - 1 else (230, 120, 90))
+        ctext(img, (x, base - h - 34), f"₹{v // 1000}K", F(POPB, 38), RED)
+        ctext(img, (x, base + 40), f"Loss {k + 1}", F(POPM, 26), MUTED)
+        cum += v * clamp(p)
+    tt_ = sp.wt(sc, sc["total_word"])
+    if lt >= tt_ - 0.2:
+        p = eo(prog(lt, tt_ - 0.2, 0.8))
+        rrect(img, (150, 1130, 930, 1250), 40, BADBG, outline=RED, width=4)
+        ctext(img, (W / 2, 1190), f"कुल loss ₹{int(sum(vals) * p):,} = {int(31 * p)}% capital", F(POPB, 44), RED)
+    ctext(img, (W / 2, 1300), sc["foot"], F(POPM, 26), MUTED)
+
+
+def toggle(img, x, y, on):
+    w_, h_ = 150, 80
+    rrect(img, (x, y, x + w_, y + h_), 40, GREEN if on > 0.5 else CARD2, outline=LINE, width=2)
+    cx = x + 40 + (w_ - 80) * on
+    ImageDraw.Draw(img).ellipse([cx - 32, y + 8, cx + 32, y + 72], fill=PURE, outline=LINE)
+
+
+def sc_toggles(img, sp, sc, lt):
+    glow_text(img, (W / 2, 340), sc["title"], F(ANTON, 86), WHITE, GOLD, 10)
+    for k, (head, body, wk) in enumerate(sc["rows"]):
+        ta = sp.wt(sc, wk); y = 470 + k * 250
+        a = int(255 * eo(prog(lt, ta - 0.6, 0.4))) if lt >= ta - 0.6 else 0
+        if a <= 0: continue
+        rrect(img, (90, y, 990, y + 210), 36, CARD, outline=LINE, width=3, alpha=a)
+        ctext(img, (130, y + 62), f"BRAKE {k + 1}", F(POPB, 28), GOLD, "lm", alpha=a)
+        ctext(img, (130, y + 120), head, F(POPB, 42), WHITE, "lm", alpha=a)
+        ctext(img, (130, y + 172), body, F(POPM, 28), MUTED, "lm", alpha=a)
+        on = eo(prog(lt, ta + 0.2, 0.35)) if lt >= ta + 0.2 else 0
+        toggle(img, 800, y + 65, on)
+
+
 SCENES = dict(hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
-              lines=sc_lines, arrows=sc_arrows, formula=sc_formula)
+              lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
+              donut=sc_donut, doubling=sc_doubling, toggles=sc_toggles)
 
 _SP = None
 
@@ -660,6 +771,7 @@ def build_audio(sp, out):
     def pop(f=1000, L=0.07): t = tt(L); return np.sin(2 * np.pi * (f + f * 5 * t) * t) * np.exp(-t * 55) * 0.45
     def tick(): t = tt(0.025); return rs.randn(len(t)) * np.exp(-t * 300) * 0.25
     def clink(): t = tt(0.4); return (np.sin(2 * np.pi * 2400 * t) + 0.6 * np.sin(2 * np.pi * 3700 * t)) * np.exp(-t * 14) * 0.25
+    def click(): t = tt(0.04); return (rs.randn(len(t)) * 0.5 + np.sin(2 * np.pi * 3000 * t)) * np.exp(-t * 200) * 0.5
     def ding(): t = tt(0.6); return (np.sin(2 * np.pi * 1320 * t) + 0.5 * np.sin(2 * np.pi * 1980 * t)) * np.exp(-t * 7) * 0.22
     def stamp(): t = tt(0.4); return (np.sin(2 * np.pi * 60 * t) * np.exp(-t * 14) + rs.randn(len(t)) * np.exp(-t * 40) * 0.5) * 0.8
     fx = np.zeros(N)
@@ -713,6 +825,21 @@ def build_audio(sp, out):
             for r_ in sc["rows"]: add(pop(900), w(r_[1]) - 0.1, 0.6)
             add(ding(), w(sc["res_word"]), 1.0)
             for r_ in sc["warn"]: add(stamp(), w(r_[1]) - 0.1, 0.6)
+        if ty == "chain":
+            for k, st_ in enumerate(sc["steps"]): add(pop(500 + 250 * k), w(st_[1]) - 0.1, 0.7)
+            add(boom(), w(sc["steps"][-1][1]), 0.7); add(stamp(), w(sc["stamp_word"]), 1.0)
+        if ty == "gauge":
+            add(whoosh(0.4), w(sc["loss_word"]) - 0.2, 0.5); add(whoosh(0.4), w(sc["gain_word"]) - 0.2, 0.5); add(boom(0.8), w(sc["x2_word"]), 0.8)
+        if ty == "donut":
+            for y_ in sc["years"]: add(pop(700), w(y_[1]) - 0.1, 0.6)
+            tv = w(sc["val_word"]) - 0.3
+            for k in range(18): add(tick(), tv + k * 0.055, 0.8)
+            add(stamp(), tv + 1.0, 0.7)
+        if ty == "doubling":
+            for k, wk in enumerate(sc["bet_words"]): add(pop(400 + 120 * k), w(wk) + sc.get("stagger", 0) * k - 0.1, 0.7)
+            add(boom(), w(sc["total_word"]), 0.8)
+        if ty == "toggles":
+            for r_ in sc["rows"]: add(whoosh(0.3), w(r_[2]) - 0.6, 0.4); add(click(), w(r_[2]) + 0.2, 1.0)
         if ty == "outro":
             for lab, wk in sc["cta"]: add(pop(1200), w(wk) - 0.1, 0.8)
     # music: 112 bpm, warm minor-ish chords + kick/hat
@@ -765,6 +892,14 @@ def cover(sp, out):
         for k in range(10):
             r, c = divmod(k, 5); person(img, cx - 148 + c * 74, cy - 120 + r * 150, 0.62, RED if k < 9 else GOLD, glow=(k == 9))
         ctext(img, (cx, cy + 170), "9 / 10", F(ANTON, 70), RED)
+    elif cv.get("art") == "doubling":
+        rrect(img, (cx - 200, cy - 230, cx + 200, cy + 230), 34, CARD, outline=LINE, width=4)
+        vals = [1, 2, 4, 8, 16]; d = ImageDraw.Draw(img); base = cy + 120
+        for k, v in enumerate(vals):
+            x = cx - 150 + k * 75; h = v / 16 * 250
+            d.rounded_rectangle([x - 28, base - h, x + 28, base], 10, fill=RED if k == 4 else (230, 120, 90))
+            ctext(img, (x, base - h - 22), f"{v}K", F(POPB, 26), RED)
+        ctext(img, (cx, cy + 175), "−₹31,000", F(ANTON, 64), RED)
     else:
         rrect(img, (cx - 200, cy - 230, cx + 200, cy + 230), 34, PAGE, outline=LINE, width=4)
         rrect(img, (cx - 200, cy - 230, cx + 200, cy - 140), 34, RED)

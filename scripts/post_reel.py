@@ -182,6 +182,13 @@ def main():
     body = {"media_type": "REELS", "video_url": url, "caption": caption, "share_to_feed": True}
     if cover_url:
         body["cover_url"] = cover_url
+    trial_file = os.path.join(REELS, name, "trial.json")
+    if os.path.exists(trial_file):
+        with open(trial_file, encoding="utf-8") as f:
+            trial = json.load(f)
+        body["trial_params"] = {"graduation_strategy": trial.get("graduation_strategy", "MANUAL")}
+        body.pop("share_to_feed", None)
+        log(f"Posting as a TRIAL reel (non-followers first), graduation: {body['trial_params']['graduation_strategy']}")
     container = call("POST", f"{BASE}/{ig}/media", token, body)["id"]
     log(f"Container created: {container}")
 
