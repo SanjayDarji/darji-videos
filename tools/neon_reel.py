@@ -718,10 +718,115 @@ def sc_toggles(img, sp, sc, lt):
         toggle(img, 800, y + 65, on)
 
 
+
+def sc_scale(img, sp, sc, lt):
+    glow_text(img, (W / 2, 340), sc["kick"], F(ANTON, 80), WHITE, GOLD, 10)
+    tsw = sp.wt(sc, sc["swing_word"]); trr = sp.wt(sc, sc["rr_word"])
+    ang = -12 + 24 * eback(prog(lt, tsw - 0.1, 0.8)) if lt >= tsw - 0.1 else -12 + math.sin(lt * 3) * 1.5
+    cx, cy, L = W / 2, 720, 360; a = math.radians(ang)
+    d = ImageDraw.Draw(img)
+    d.polygon([(cx - 70, 1080), (cx + 70, 1080), (cx, cy)], fill=LINE)
+    lx, ly = cx - L * math.cos(a), cy - L * math.sin(a); rx, ry = cx + L * math.cos(a), cy + L * math.sin(a)
+    d.line([(lx, ly), (rx, ry)], fill=WHITE, width=14); d.ellipse([cx - 20, cy - 20, cx + 20, cy + 20], fill=GOLD)
+    for (px, py, n, col, lab, bw) in ((lx, ly, 6, RED, "−₹1K", 70), (rx, ry, 4, GREEN, "+₹3K", 100)):
+        d.line([(px, py), (px - 110, py + 150)], fill=LINE, width=4); d.line([(px, py), (px + 110, py + 150)], fill=LINE, width=4)
+        d.rounded_rectangle([px - 150, py + 150, px + 150, py + 170], 10, fill=WHITE)
+        for k in range(n):
+            r, c = divmod(k, 3); bx = px - 100 + c * (bw * 0.95) + (0 if bw < 90 else -20); by = py + 140 - r * 62
+            d.rounded_rectangle([bx - bw / 2 + 14, by - 54, bx + bw / 2 + 14, by], 10, fill=col)
+        ctext(img, (px, py + 215), f"{n} × {lab}", F(POPB, 36), col)
+    if lt >= trr:
+        p = prog(lt, trr, 0.3); s_ = 1.5 - 0.5 * eback(p)
+        st = Image.new("RGBA", (460, 170), (0, 0, 0, 0)); sd = ImageDraw.Draw(st)
+        sd.rounded_rectangle([6, 6, 454, 164], 30, fill=GOLD + (255,))
+        sd.text((230, 85), "R:R 1:3", font=F(ANTON, 110), fill=PILLTXT + (255,), anchor="mm")
+        st = st.rotate(5, expand=True, resample=Image.BICUBIC).resize((int(st.width * s_), int(st.height * s_)))
+        img.alpha_composite(st, (int(W / 2 - st.width / 2), int(1200 - st.height / 2)))
+
+
+def sc_tiles(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 48), WHITE)
+    for k, (txt, wk) in enumerate(sc["chips"]):
+        ta = sp.wt(sc, wk)
+        if lt < ta - 0.1: continue
+        p = eback(prog(lt, ta - 0.1, 0.3)); x = 230 + k * 310
+        rrect(img, (x - 135 * p, 400, x + 135 * p, 480), 40, CARD2, outline=GOLD if k == 2 else LINE, width=3)
+        if p > 0.5: ctext(img, (x, 440), txt, F(POPB, 34), WHITE)
+    t0 = sp.wt(sc, sc["start_word"]); seq = sc["seq"]; pnl = 0
+    for k, r in enumerate(seq):
+        rr, c = divmod(k, 5); x = 150 + c * 195; y = 560 + rr * 230
+        tf = t0 + k * sc.get("step", 0.32)
+        flipped = lt >= tf
+        q = clamp((lt - tf) / 0.18) if flipped else 0
+        wscale = abs(math.cos(math.pi * q)) if q < 1 else 1
+        face = (r == "W") if q >= 0.5 else None
+        col = (GREEN if face else RED) if face is not None else CARD2
+        w2 = 80 * max(0.05, wscale)
+        rrect(img, (x - w2, y, x + w2, y + 190), 26, col, outline=LINE, width=3)
+        if face is not None and wscale > 0.4:
+            ctext(img, (x, y + 70), "WIN" if face else "LOSS", F(ANTON, 44), PURE)
+            ctext(img, (x, y + 135), "+₹3K" if face else "−₹1K", F(POPB, 32), PURE)
+        elif face is None:
+            ctext(img, (x, y + 95), str(k + 1), F(ANTON, 60), MUTED)
+        if q >= 0.5: pnl += 3000 if r == "W" else -1000
+    if lt >= t0:
+        col = GREEN if pnl >= 0 else RED
+        glow_text(img, (W / 2, 1120), f"P&L {'+' if pnl >= 0 else '−'}₹{abs(pnl):,}", F(ANTON, 110), col, col, 12)
+    tn = sp.wt(sc, sc["net_word"])
+    if lt >= tn:
+        a = int(255 * eo(prog(lt, tn, 0.3)))
+        ctext(img, (W / 2, 1240), "6 गलत, 4 सही, फिर भी profit", F(POPB, 40), WHITE, alpha=a)
+
+
+def sc_versus(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 50), WHITE)
+    for k, (head, res, val, wk, rk) in enumerate(sc["cards"]):
+        ta = sp.wt(sc, wk) if wk is not None else 0
+        if lt < ta - 0.1: continue
+        p = eback(prog(lt, ta - 0.1, 0.4)); x = 290 + k * 500; col = RED if val < 0 else GREEN
+        rrect(img, (x - 220, 440 + (1 - p) * 80, x + 220, 1060), 40, CARD, outline=col if lt >= sp.wt(sc, rk) else LINE, width=5)
+        ctext(img, (x, 520), head, F(ANTON, 90), WHITE)
+        ctext(img, (x, 610), "40% accuracy", F(POPB, 34), MUTED)
+        ctext(img, (x, 690), res, F(POPB, 30), MUTED)
+        tr = sp.wt(sc, rk)
+        if lt >= tr - 0.2:
+            v = int(abs(val) * eo(prog(lt, tr - 0.2, 0.8)))
+            glow_text(img, (x, 860), f"{'+' if val >= 0 else '−'}₹{v:,}", F(ANTON, 104), col, col, 10)
+            ctext(img, (x, 970), "NET", F(POPB, 32), col)
+    tc = sp.wt(sc, sc["claim_word"])
+    if lt >= tc:
+        p = prog(lt, tc, 0.3); s_ = 1.4 - 0.4 * eback(p)
+        st = Image.new("RGBA", (900, 150), (0, 0, 0, 0)); sd = ImageDraw.Draw(st)
+        sd.rounded_rectangle([6, 6, 894, 144], 30, fill=GOLD + (255,))
+        sd.text((450, 75), sc["claim"], font=F(POPB, 54), fill=PILLTXT + (255,), anchor="mm")
+        st = st.resize((int(st.width * s_), int(st.height * s_)))
+        img.alpha_composite(st, (int(W / 2 - st.width / 2), int(1180 - st.height / 2)))
+
+
+def sc_meters(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 50), WHITE)
+    tf = sp.wt(sc, sc["f_word"])
+    if lt >= tf:
+        q = eback(prog(lt, tf, 0.35))
+        rrect(img, (W / 2 - 400 * q, 400, W / 2 + 400 * q, 500), 40, CARD, outline=GOLD, width=4)
+        if q > 0.6: ctext(img, (W / 2, 450), sc["formula"], F(POPB, 42), WHITE)
+    for k, (lab, val, wk, col) in enumerate(sc["rows"]):
+        ta = sp.wt(sc, wk)
+        if lt < ta - 0.4: continue
+        y = 600 + k * 200; p = eo(prog(lt, ta - 0.4, 0.9))
+        rrect(img, (110, y, 970, y + 160), 36, CARD, outline=LINE, width=3)
+        ctext(img, (150, y + 80), lab, F(ANTON, 74), WHITE, "lm")
+        rrect(img, (370, y + 55, 800, y + 105), 25, CARD2)
+        if p > 0.02: rrect(img, (370, y + 55, 370 + 430 * val / 100 * p, y + 105), 25, tuple(col))
+        ctext(img, (935, y + 80), f"{val * p:.0f}%", F(ANTON, 64), tuple(col), "rm")
+    ctext(img, (W / 2, 1240), sc["foot"], F(POPM, 28), MUTED)
+
+
 SCENES = dict(hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
               lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
-              donut=sc_donut, doubling=sc_doubling, toggles=sc_toggles)
+              donut=sc_donut, doubling=sc_doubling, toggles=sc_toggles, scale=sc_scale, tiles=sc_tiles,
+              versus=sc_versus, meters=sc_meters)
 
 _SP = None
 
@@ -840,6 +945,24 @@ def build_audio(sp, out):
             add(boom(), w(sc["total_word"]), 0.8)
         if ty == "toggles":
             for r_ in sc["rows"]: add(whoosh(0.3), w(r_[2]) - 0.6, 0.4); add(click(), w(r_[2]) + 0.2, 1.0)
+        if ty == "scale":
+            add(whoosh(0.6), w(sc["swing_word"]) - 0.1, 0.7); add(boom(0.8), w(sc["swing_word"]) + 0.5, 0.6); add(stamp(), w(sc["rr_word"]), 1.0)
+        if ty == "tiles":
+            for c_ in sc["chips"]: add(pop(900), w(c_[1]) - 0.1, 0.6)
+            t0 = w(sc["start_word"])
+            for k, r_ in enumerate(sc["seq"]): add(pop(1500 if r_ == "W" else 450), t0 + k * sc.get("step", 0.32) + 0.09, 0.8)
+            add(ding(), w(sc["net_word"]), 1.0)
+        if ty == "versus":
+            for c_ in sc["cards"]:
+                if c_[3] is not None: add(whoosh(0.4), w(c_[3]) - 0.1, 0.5)
+                tr = w(c_[4]) - 0.2
+                for k in range(12): add(tick(), tr + k * 0.06, 0.7)
+            add(stamp(), w(sc["claim_word"]), 1.0)
+        if ty == "meters":
+            add(pop(900), w(sc["f_word"]), 0.7)
+            for r_ in sc["rows"]:
+                tr = w(r_[2]) - 0.4
+                for k in range(14): add(tick(), tr + k * 0.06, 0.7)
         if ty == "outro":
             for lab, wk in sc["cta"]: add(pop(1200), w(wk) - 0.1, 0.8)
     # music: 112 bpm, warm minor-ish chords + kick/hat
@@ -892,6 +1015,13 @@ def cover(sp, out):
         for k in range(10):
             r, c = divmod(k, 5); person(img, cx - 148 + c * 74, cy - 120 + r * 150, 0.62, RED if k < 9 else GOLD, glow=(k == 9))
         ctext(img, (cx, cy + 170), "9 / 10", F(ANTON, 70), RED)
+    elif cv.get("art") == "tiles":
+        rrect(img, (cx - 200, cy - 230, cx + 200, cy + 230), 34, CARD, outline=LINE, width=4)
+        for k, r_ in enumerate("LWLLWLWLLW"):
+            rr, c = divmod(k, 5); x = cx - 148 + c * 74; y = cy - 180 + rr * 150
+            rrect(img, (x - 30, y, x + 30, y + 120), 12, GREEN if r_ == "W" else RED)
+            ctext(img, (x, y + 60), "W" if r_ == "W" else "L", F(ANTON, 44), PURE)
+        ctext(img, (cx, cy + 170), "+₹6,000", F(ANTON, 64), GREEN)
     elif cv.get("art") == "doubling":
         rrect(img, (cx - 200, cy - 230, cx + 200, cy + 230), 34, CARD, outline=LINE, width=4)
         vals = [1, 2, 4, 8, 16]; d = ImageDraw.Draw(img); base = cy + 120

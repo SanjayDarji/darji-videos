@@ -1,0 +1,41 @@
+10 में से 6 trades गलत… फिर भी profit? 🤯 Risk to Reward ka math samjho 👇
+
+REALITY CHECK · DAY 15 — Risk to Reward Ratio (R:R)
+
+📊 Illustrative example (काल्पनिक numbers):
+• हर trade में risk ₹1,000, target ₹3,000 → R:R 1:3
+• 10 trades: 6 loss, 4 win (सिर्फ़ 40% accuracy)
+• Loss: 6 × ₹1,000 = −₹6,000
+• Profit: 4 × ₹3,000 = +₹12,000
+• Net: +₹6,000 (costs से पहले)
+
+⚖️ Same 40% accuracy, लेकिन R:R 1:1 पर:
+• −₹6,000 + ₹4,000 = Net −₹2,000
+Accuracy same, result उल्टा।
+
+🧮 Break-even win rate = 1 ÷ (1 + R)
+• 1:1 → 50%
+• 1:2 → ~33.3%
+• 1:3 → 25%
+इससे कम जीते तो long run में loss (costs से पहले)।
+
+⚠️ Reality check:
+1️⃣ बड़ा target अक्सर कम hit होता है — R:R बढ़ाओ तो win rate गिर सकता है। दोनों साथ में देखो।
+2️⃣ Brokerage, STT, slippage हर trade में कटते हैं — edge छोटा हो जाता है।
+3️⃣ SEBI study (FY26, individual F&O traders): transaction costs जोड़ने के बाद loss वाले traders 82.1% से बढ़कर 87.7% हो गए।
+
+R:R कोई magic formula नहीं है, यह सिर्फ़ maths है। Profit की कोई guarantee नहीं।
+
+🗳️ POLL: आप trade में कौन सा R:R रखते हो?
+A) 1:1
+B) 1:2 या ज़्यादा
+C) कोई fixed नहीं
+Comment में A / B / C लिखो 👇
+
+💾 Save करो, उस दोस्त को Send करो जो सिर्फ़ accuracy के पीछे भागता है।
+➕ Follow @thesdtrader — Reality Check series रोज़।
+
+⚠️ हम SEBI registered नहीं हैं। यह content सिर्फ़ educational purposes के लिए है।
+Disclaimer: We are not SEBI registered. This content is for educational purposes only and is not investment, trading or financial advice. Examples are illustrative; trading involves risk of loss. Please consult a SEBI-registered advisor before investing.
+
+#riskreward #tradingpsychology #stockmarketindia #nifty #banknifty #optionstrading #tradingtips #riskmanagement #sharemarket #hinglish #financialliteracy #thesdtrader #realitycheck
