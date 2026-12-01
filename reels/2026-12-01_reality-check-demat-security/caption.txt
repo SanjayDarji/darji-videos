@@ -1,0 +1,34 @@
+आपका demat account safe है? 🔒 एक बार फिर से सोच लो 👇
+
+REALITY CHECK · DAY 17 — Demat & Trading Account Security
+
+🚨 MHA data: 2025 में Indians ने cyber fraud में कम से कम ₹22,495 करोड़ गँवाए, और इसका करीब 76% investment frauds से था (fake trading apps, stock tips groups, crypto/Ponzi scams)।
+
+🚩 Red flags:
+• "Guaranteed 3x return" वाले apps
+• WhatsApp/Telegram पर sure-shot tips groups
+• OTP / password / TPIN माँगने वाले calls
+आपका broker कभी आपका OTP या password नहीं माँगता।
+
+✅ 3 security checks (आज ही):
+1️⃣ Login पर 2FA: अगर आपका broker देता है, तो SMS OTP की जगह authenticator app वाला TOTP on करो। Code हर 30 second में बदलता है।
+2️⃣ DDPI या eDIS: DDPI broker को सिर्फ़ limited permission देता है (sell पर shares deliver करना, margin pledge जैसे काम), पुराने POA जैसी broad permission नहीं। हर sale खुद approve करनी है? तो DDPI मत लो, TPIN + OTP से eDIS करो। दोनों optional हैं।
+3️⃣ Alerts + Freeze: Depository (CDSL/NSDL) के SMS और email alerts पढ़ो। कुछ भी अजीब दिखे तो SEBI के framework (circular 12 Jan 2024, 1 July 2024 से लागू) के तहत आप अपने broker से trading account की online access तुरंत freeze/block करा सकते हो।
+
+💡 Bonus: Registered mobile/email अपडेट रखो, और broker app सिर्फ़ official store से download करो।
+
+🆘 Fraud हो जाए तो: तुरंत 1930 पर call करो या cybercrime.gov.in पर report करो, और broker को inform करो।
+
+🗳️ POLL: क्या आपने TOTP लगाया है?
+A) हाँ
+B) अभी नहीं
+C) TOTP क्या है?
+Comment में A / B / C लिखो 👇
+
+💾 Save करो, family में हर demat account वाले को Send करो।
+➕ Follow @thesdtrader — Reality Check series रोज़।
+
+⚠️ हम SEBI registered नहीं हैं। यह content सिर्फ़ educational purposes के लिए है।
+Disclaimer: We are not SEBI registered. This content is general safety information for educational purposes only and is not investment, trading, legal or financial advice. Check your own broker's settings and policies.
+
+#dematsecurity #cybersafety #stockmarketindia #onlinefraud #investorawareness #ddpi #sharemarket #nifty #hinglish #financialliteracy #thesdtrader #realitycheck

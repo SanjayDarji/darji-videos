@@ -950,12 +950,154 @@ def sc_tally(img, sp, sc, lt):
     else: ctext(img, (W / 2, 1225), sc["foot"], F(POPM, 26), MUTED)
 
 
+
+def _padlock(img, cx, cy, s, col, open_=0.0, ang=0):
+    L = Image.new("RGBA", (int(300 * s), int(380 * s)), (0, 0, 0, 0)); d = ImageDraw.Draw(L); w, h = L.size
+    lift = 60 * s * open_
+    d.arc([w * 0.2, h * 0.02 - lift, w * 0.8, h * 0.55 - lift], 180, 360, fill=WHITE + (255,), width=int(34 * s))
+    d.line([(w * 0.2 + 17 * s, h * 0.285 - lift), (w * 0.2 + 17 * s, h * 0.45)], fill=WHITE + (255,), width=int(34 * s))
+    d.line([(w * 0.8 - 17 * s, h * 0.285 - lift), (w * 0.8 - 17 * s, h * 0.45 - lift * 0.0 if open_ == 0 else h * 0.32 - lift)], fill=WHITE + (255,), width=int(34 * s))
+    d.rounded_rectangle([w * 0.06, h * 0.42, w * 0.94, h * 0.98], int(40 * s), fill=tuple(col) + (255,))
+    d.ellipse([w / 2 - 24 * s, h * 0.6, w / 2 + 24 * s, h * 0.6 + 48 * s], fill=PURE + (255,))
+    d.rectangle([w / 2 - 9 * s, h * 0.68, w / 2 + 9 * s, h * 0.84], fill=PURE + (255,))
+    L = L.rotate(ang, expand=True, resample=Image.BICUBIC)
+    img.alpha_composite(L, (int(cx - L.width / 2), int(cy - L.height / 2)))
+
+
+def sc_lock(img, sp, sc, lt):
+    glow_text(img, (W / 2, 330), sc["kick"], F(ANTON, 84), WHITE, GOLD, 10)
+    tc = sp.wt(sc, sc["count_word"]); tp = sp.wt(sc, sc["pct_word"])
+    shake = math.sin(lt * 38) * 8 * clamp((lt - tc + 0.5) / 0.4) * (1 - clamp((lt - tc - 1.5) / 0.5)) if lt > tc - 0.5 else 0
+    _padlock(img, W / 2, 610, 0.95, RED if lt >= tc else GOLD, 1.0 if lt >= tc else 0.0, shake)
+    if lt >= tc - 0.2:
+        p = eo(prog(lt, tc - 0.2, 1.4)); v = int(22495 * p)
+        glow_text(img, (W / 2, 900), f"₹{v:,} CR", F(ANTON, 110), RED, RED, 12)
+        ctext(img, (W / 2, 990), "करोड़ · 2025 में cyber fraud से गए (MHA data)", F(POPM, 32), MUTED)
+    if lt >= tp - 0.3:
+        q = eo(prog(lt, tp - 0.3, 1.0))
+        ctext(img, (W / 2, 1075), f"{76 * q:.0f}% · investment frauds से", F(POPB, 42), RED)
+        rrect(img, (140, 1130, 940, 1180), 25, CARD2)
+        if q > 0.03: rrect(img, (140, 1130, 140 + 800 * 0.76 * q, 1180), 25, RED)
+
+
+def sc_chat(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 48), WHITE)
+    rrect(img, (170, 390, 910, 1190), 60, CARD, outline=LINE, width=4)
+    rrect(img, (170, 390, 910, 490), 60, CARD2)
+    ctext(img, (230, 440), "Unknown +91 9XXXX", F(POPB, 32), WHITE, "lm")
+    for k, (txt, wk) in enumerate(sc["msgs"]):
+        tw = sp.wt(sc, wk); y = 540 + k * 170
+        if lt < tw - 0.5: continue
+        if lt < tw - 0.1:
+            for j in range(3):
+                a = 0.4 + 0.6 * abs(math.sin(lt * 8 + j))
+                ImageDraw.Draw(img).ellipse([230 + j * 34, y + 30, 252 + j * 34, y + 52], fill=tuple(int(c * a + 255 * (1 - a)) for c in MUTED))
+            continue
+        p = eback(prog(lt, tw - 0.1, 0.35)); f = F(POPB, 36); tw_ = ImageDraw.Draw(img).textlength(txt, font=f)
+        rrect(img, (210, y, 210 + (tw_ + 60) * p, y + 100), 30, CARD2, outline=LINE, width=2)
+        if p > 0.7: ctext(img, (240, y + 50), txt, f, WHITE, "lm")
+    ts = sp.wt(sc, sc["stamp_word"])
+    if lt >= ts: _stampbox(img, "SCAM ALERT", 1110, RED, lt, ts, 70, -5, 600)
+    tr = sp.wt(sc, sc["rule_word"])
+    if lt >= tr:
+        a = int(255 * eo(prog(lt, tr, 0.3)))
+        rrect(img, (120, 1210, 960, 1290), 40, GREEN, alpha=a)
+        ctext(img, (W / 2, 1250), sc["rule"], F(POPB, 36), PURE, alpha=a)
+
+
+def sc_otp(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 50), WHITE)
+    ts = sp.wt(sc, sc["sms_word"]); tt = sp.wt(sc, sc["totp_word"]); tm = sp.wt(sc, sc["timer_word"])
+    if lt >= ts - 0.1:
+        p = eback(prog(lt, ts - 0.1, 0.35)); dim = lt >= tt
+        rrect(img, (120, 420, 960, 600), 36, CARD2 if dim else CARD, outline=LINE, width=3, alpha=int(255 * p))
+        ctext(img, (160, 470), "SMS OTP", F(POPB, 36), MUTED, "lm")
+        ctext(img, (160, 545), "SIM swap / phishing में leak हो सकता है", F(POPM, 28), MUTED, "lm")
+        if dim: ImageDraw.Draw(img).line([(140, 510), (940, 510)], fill=RED, width=8)
+    if lt >= tt - 0.1:
+        p = eback(prog(lt, tt - 0.1, 0.4))
+        rrect(img, (120, 650, 960, 1180), 40, CARD, outline=GREEN, width=6, alpha=int(255 * p))
+        ctext(img, (160, 710), "Authenticator app · TOTP", F(POPB, 38), GREEN, "lm")
+        per = 30.0; el = (lt - tt) * 6.0
+        code = int(abs(math.sin(math.floor(el / per) * 12.9898 + 4.1)) * 1e6) % 1000000
+        cs = f"{code:06d}"; cs = cs[:3] + " " + cs[3:]
+        glow_text(img, (W / 2 - 60, 900), cs, F(ANTON, 150), WHITE, GREEN, 10)
+        frac = 1 - (el % per) / per
+        cx, cy, r = 860, 900, 60; d = ImageDraw.Draw(img)
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=CARD2, width=14)
+        d.arc([cx - r, cy - r, cx + r, cy + r], -90, -90 + 360 * frac, fill=GREEN, width=14)
+        ctext(img, (cx, cy), f"{int(frac * 30)}", F(ANTON, 48), WHITE)
+        if lt >= tm:
+            a = int(255 * eo(prog(lt, tm, 0.3)))
+            ctext(img, (W / 2, 1080), "हर 30 second में नया code", F(POPB, 40), WHITE, alpha=a)
+    ctext(img, (W / 2, 1240), sc["foot"], F(POPM, 26), MUTED)
+
+
+def sc_split(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 50), WHITE)
+    for k, (head, sub, rows, wk) in enumerate(sc["cards"]):
+        tw = sp.wt(sc, wk)
+        if lt < tw - 0.1: continue
+        p = eback(prog(lt, tw - 0.1, 0.4)); x0 = 70 + k * 480; col = GOLD if k == 0 else GREEN
+        rrect(img, (x0, 420 + (1 - p) * 80, x0 + 460, 1170), 40, CARD, outline=col, width=5)
+        rrect(img, (x0 + 30, 450, x0 + 430, 540), 30, col)
+        ctext(img, (x0 + 230, 495), head, F(ANTON, 56), PURE)
+        y = 590
+        for line in _wrap(sub, F(POPB, 34), 400):
+            ctext(img, (x0 + 230, y), line, F(POPB, 34), WHITE); y += 46
+        for j, (txt, rk) in enumerate(rows):
+            tr = sp.wt(sc, rk)
+            if lt < tr: continue
+            a = int(255 * eo(prog(lt, tr, 0.3))); yy = 780 + j * 170
+            rrect(img, (x0 + 25, yy, x0 + 435, yy + 140), 26, CARD2, alpha=a)
+            ImageDraw.Draw(img).ellipse([x0 + 45, yy + 50, x0 + 85, yy + 90], fill=col)
+            ly = yy + 48
+            for line in _wrap(txt, F(POPM, 30), 320):
+                ctext(img, (x0 + 105, ly), line, F(POPM, 30), WHITE, "lm", alpha=a); ly += 42
+    ctext(img, (W / 2, 1240), sc["foot"], F(POPM, 26), MUTED)
+
+
+def _wrap(txt, f, maxw):
+    d = ImageDraw.Draw(Image.new("RGB", (10, 10))); out, cur = [], ""
+    for w_ in txt.split():
+        t = (cur + " " + w_).strip()
+        if d.textlength(t, font=f) <= maxw or not cur: cur = t
+        else: out.append(cur); cur = w_
+    if cur: out.append(cur)
+    return out
+
+
+def sc_freeze(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 48), WHITE)
+    ta = sp.wt(sc, sc["alert_word"]); tw = sp.wt(sc, sc["weird_word"]); tf = sp.wt(sc, sc["freeze_word"])
+    if lt >= ta - 0.1:
+        p = eback(prog(lt, ta - 0.1, 0.4)); y0 = 420 - (1 - p) * 120; bad = lt >= tw
+        rrect(img, (110, y0, 970, y0 + 230), 36, CARD, outline=RED if bad else LINE, width=5 if bad else 3)
+        ctext(img, (150, y0 + 50), "DEPOSITORY ALERT · SMS", F(POPB, 28), MUTED, "lm")
+        ctext(img, (150, y0 + 115), sc["sms"], F(POPB, 36), WHITE, "lm")
+        ctext(img, (150, y0 + 180), "11:42 PM", F(POPM, 28), MUTED, "lm")
+        if bad:
+            a = int(255 * eo(prog(lt, tw, 0.3)))
+            rrect(img, (560, y0 + 160, 940, y0 + 215), 28, RED, alpha=a)
+            ctext(img, (750, y0 + 188), "यह मैंने नहीं किया!", F(POPB, 28), PURE, alpha=a)
+    if lt >= tw + 0.3:
+        on = lt >= tf; q = eo(prog(lt, tf, 0.35)) if on else 0
+        cx, cy = W / 2, 900
+        rrect(img, (cx - 260, cy - 110, cx + 260, cy + 110), 110, RED if on else CARD2, outline=LINE, width=3)
+        kx = cx - 150 + 300 * q
+        ImageDraw.Draw(img).ellipse([kx - 95, cy - 95, kx + 95, cy + 95], fill=PURE)
+        _padlock(img, kx, cy, 0.38, RED if on else MUTED, 0 if on else 1)
+        ctext(img, (cx, cy + 170), "TRADING ACCOUNT FREEZE" if on else "Freeze करो?", F(ANTON if on else POPB, 54), RED if on else WHITE)
+    ctext(img, (W / 2, 1240), sc["foot"], F(POPM, 26), MUTED)
+
+
 SCENES = dict(hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
               lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
               donut=sc_donut, doubling=sc_doubling, toggles=sc_toggles, scale=sc_scale, tiles=sc_tiles,
               versus=sc_versus, meters=sc_meters, recall=sc_recall, loop=sc_loop, steer=sc_steer,
-              journal=sc_journal, tally=sc_tally)
+              journal=sc_journal, tally=sc_tally, lock=sc_lock, chat=sc_chat, otp=sc_otp, split=sc_split,
+              freeze=sc_freeze)
 
 _SP = None
 
@@ -1112,6 +1254,21 @@ def build_audio(sp, out):
                 t0 = w(r_[2]) - 0.3
                 for k in range(r_[1]): add(tick(), t0 + 0.9 * (k + 1) / r_[1], 0.8)
             add(stamp(), w(sc["fix_word"]), 1.0)
+        if ty == "lock":
+            tc = w(sc["count_word"]); add(boom(0.9), tc, 0.6); add(stamp(), tc - 0.4, 0.6)
+            for k in range(18): add(tick(), tc - 0.2 + k * 0.075, 0.6)
+            for k in range(12): add(tick(), w(sc["pct_word"]) - 0.3 + k * 0.08, 0.5)
+        if ty == "chat":
+            for m_ in sc["msgs"]: add(pop(1300), w(m_[1]) - 0.1, 0.8)
+            add(stamp(), w(sc["stamp_word"]), 1.0); add(ding(), w(sc["rule_word"]), 0.8)
+        if ty == "otp":
+            add(pop(700), w(sc["sms_word"]), 0.6); add(whoosh(0.5), w(sc["totp_word"]) - 0.1, 0.6); add(ding(), w(sc["totp_word"]) + 0.3, 0.8)
+        if ty == "split":
+            for c_ in sc["cards"]:
+                add(whoosh(0.4), w(c_[3]) - 0.1, 0.6)
+                for r_ in c_[2]: add(pop(1000), w(r_[1]), 0.6)
+        if ty == "freeze":
+            add(pop(1400), w(sc["alert_word"]), 0.8); add(boom(0.6), w(sc["weird_word"]), 0.5); add(stamp(), w(sc["freeze_word"]), 1.0)
         if ty == "outro":
             for lab, wk in sc["cta"]: add(pop(1200), w(wk) - 0.1, 0.8)
     # music: 112 bpm, warm minor-ish chords + kick/hat
@@ -1164,6 +1321,10 @@ def cover(sp, out):
         for k in range(10):
             r, c = divmod(k, 5); person(img, cx - 148 + c * 74, cy - 120 + r * 150, 0.62, RED if k < 9 else GOLD, glow=(k == 9))
         ctext(img, (cx, cy + 170), "9 / 10", F(ANTON, 70), RED)
+    elif cv.get("art") == "lock":
+        rrect(img, (cx - 200, cy - 230, cx + 200, cy + 230), 34, CARD, outline=RED, width=5)
+        _padlock(img, cx, cy - 40, 0.6, RED, 1.0)
+        ctext(img, (cx, cy + 165), "₹22,495 Cr", F(ANTON, 58), RED)
     elif cv.get("art") == "journal":
         rrect(img, (cx - 200, cy - 230, cx + 200, cy + 230), 34, CARD, outline=GOLD, width=5)
         for k, lab in enumerate(["DATE", "SETUP", "PLAN", "RESULT", "EMOTION"]):
