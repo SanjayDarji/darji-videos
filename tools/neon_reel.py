@@ -822,11 +822,140 @@ def sc_meters(img, sp, sc, lt):
     ctext(img, (W / 2, 1240), sc["foot"], F(POPM, 28), MUTED)
 
 
+
+def _stampbox(img, txt, y, col, lt, ta, fs=64, rot=-4, w=760):
+    p = prog(lt, ta, 0.3); s_ = 1.5 - 0.5 * eback(p)
+    st = Image.new("RGBA", (w, 150), (0, 0, 0, 0)); sd = ImageDraw.Draw(st)
+    sd.rounded_rectangle([6, 6, w - 6, 144], 30, fill=tuple(col) + (255,))
+    sd.text((w / 2, 75), txt, font=F(POPB, fs), fill=PURE + (255,), anchor="mm")
+    st = st.rotate(rot, expand=True, resample=Image.BICUBIC).resize((max(1, int(st.width * s_ * 0.8)), max(1, int(st.height * s_ * 0.8))))
+    img.alpha_composite(st, (int(W / 2 - st.width / 2), int(y - st.height / 2)))
+
+
+def sc_recall(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 48), WHITE)
+    tt = sp.wt(sc, sc["tue_word"])
+    for k, d_ in enumerate(["MON", "TUE", "WED", "THU", "FRI"]):
+        p = eback(prog(lt, 0.05 + k * 0.08, 0.35)); x = 150 + k * 195
+        hot = k == 1 and lt >= tt
+        sc_ = 1.0 + (0.12 * eback(prog(lt, tt, 0.4)) if hot else 0)
+        w2, h2 = 82 * sc_ * p, 95 * sc_ * p
+        if p > 0.05:
+            rrect(img, (x - w2, 500 - h2, x + w2, 500 + h2), 24, GOLD if hot else CARD, outline=GOLD if hot else LINE, width=4)
+            ctext(img, (x, 470), d_, F(ANTON, 46), PURE if hot else MUTED)
+            ctext(img, (x, 535), f"{k + 1} trade" if k != 1 else "3 trades", F(POPM, 26), PURE if hot else WHITE)
+    tq = sp.wt(sc, sc["q_word"])
+    if lt >= tt + 0.2:
+        p = eo(prog(lt, tt + 0.2, 0.5)); y0 = 660 + (1 - p) * 60
+        rrect(img, (120, y0, 960, y0 + 400), 36, CARD, outline=LINE, width=3, alpha=int(255 * p))
+        ctext(img, (160, y0 + 60), "TUESDAY · Trade #2", F(POPB, 38), WHITE, "lm", alpha=int(255 * p))
+        for j, lab in enumerate(["Logic क्या था?", "Galti क्या हुई?", "Emotion?"]):
+            yy = y0 + 150 + j * 85
+            ctext(img, (160, yy), lab, F(POPM, 34), MUTED, "lm", alpha=int(255 * p))
+            if lt >= tq:
+                pulse = 0.5 + 0.5 * math.sin((lt - tq) * 7 + j)
+                ctext(img, (900, yy), "???", F(ANTON, 52), RED, "rm", alpha=int(255 * (0.5 + 0.5 * pulse)))
+    ts = sp.wt(sc, sc["stamp_word"])
+    if lt >= ts: _stampbox(img, "याद नहीं?", 900, RED, lt, ts, 72, -6, 560)
+    tr = sp.wt(sc, sc["repeat_word"])
+    if lt >= tr:
+        a = int(255 * eo(prog(lt, tr, 0.3)))
+        rrect(img, (230, 1150, 850, 1240), 45, CARD2, outline=RED, width=4, alpha=a)
+        ctext(img, (W / 2, 1195), "वही गलती, फिर से", F(POPB, 44), RED, alpha=a)
+
+
+def sc_loop(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 46), WHITE)
+    cx, cy, R = W / 2, 820, 240
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - R, cy - R, cx + R, cy + R], outline=CARD2, width=34)
+    tp = sp.wt(sc, sc["pct_word"]); ta = sp.wt(sc, sc["again_word"])
+    p = eo(prog(lt, tp - 0.3, 1.1))
+    if p > 0.01: d.arc([cx - R, cy - R, cx + R, cy + R], -90, -90 + 360 * 0.9 * p, fill=RED, width=34)
+    if lt >= tp - 0.3:
+        glow_text(img, (cx, cy - 20), f"{90 * p:.0f}%", F(ANTON, 170), RED, RED, 14)
+        ctext(img, (cx, cy + 100), "फिर loss में", F(POPB, 40), WHITE)
+    else:
+        ctext(img, (cx, cy), "?", F(ANTON, 170), MUTED)
+    for (lab, wk, ang) in sc["nodes"]:
+        tw = sp.wt(sc, wk)
+        if lt < tw - 0.1: continue
+        q = eback(prog(lt, tw - 0.1, 0.35)); x, y = ang, 470
+        w2 = (len(lab) * 13 + 40) * q
+        rrect(img, (x - w2, y - 42 * q, x + w2, y + 42 * q), 30, CARD, outline=GOLD, width=4)
+        if q > 0.6: ctext(img, (x, y), lab, F(POPB, 32), WHITE)
+    if lt >= ta:
+        a = int(255 * eo(prog(lt, ta, 0.3)))
+        ctext(img, (W / 2, 1150), sc["claim"], F(POPB, 42), RED, alpha=a)
+    ctext(img, (W / 2, 1235), sc["foot"], F(POPM, 26), MUTED)
+
+
+def sc_steer(img, sp, sc, lt):
+    glow_text(img, (W / 2, 340), sc["kick"], F(ANTON, 84), WHITE, GOLD, 10)
+    cx, cy, R = W / 2, 740, 220
+    ang = math.sin(lt * 5.5) * (10 + 22 * clamp(lt / 3))
+    ws = Image.new("RGBA", (2 * R + 40, 2 * R + 40), (0, 0, 0, 0)); wd = ImageDraw.Draw(ws); c = R + 20
+    wd.ellipse([20, 20, 2 * R + 20, 2 * R + 20], outline=WHITE + (255,), width=42)
+    wd.ellipse([c - 55, c - 55, c + 55, c + 55], fill=GOLD + (255,))
+    for a in (90, 210, 330):
+        r_ = math.radians(a); wd.line([(c, c), (c + (R - 15) * math.cos(r_), c + (R - 15) * math.sin(r_))], fill=WHITE + (255,), width=34)
+    ws = ws.rotate(ang, resample=Image.BICUBIC)
+    img.alpha_composite(ws, (int(cx - c), int(cy - c)))
+    tb = sp.wt(sc, sc["none_word"])
+    if lt >= tb:
+        p = eo(prog(lt, tb, 0.3)); d = ImageDraw.Draw(img)
+        d.line([(cx - 260 * p, cy - 260 * p), (cx + 260 * p, cy + 260 * p)], fill=RED, width=26)
+    for (txt, wk, y) in sc["lines"]:
+        tw = sp.wt(sc, wk)
+        if lt < tw: continue
+        a = int(255 * eo(prog(lt, tw, 0.3)))
+        rrect(img, (200, y - 48, 880, y + 48), 48, CARD, outline=RED, width=4, alpha=a)
+        ctext(img, (W / 2, y), txt, F(POPB, 46), RED, alpha=a)
+
+
+def sc_journal(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 48), WHITE)
+    rrect(img, (80, 400, 1000, 1270), 36, CARD, outline=GOLD, width=4)
+    d = ImageDraw.Draw(img)
+    for k in range(5): d.line([(120, 540 + k * 150), (960, 540 + k * 150)], fill=LINE, width=2)
+    for k, (lab, val, wk) in enumerate(sc["rows"]):
+        tw = sp.wt(sc, wk); y = 470 + k * 150
+        if lt < tw - 0.1:
+            ctext(img, (130, y), f"{k + 1}.", F(ANTON, 44), LINE, "lm"); continue
+        p = eback(prog(lt, tw - 0.1, 0.3))
+        rrect(img, (120, y - 30, 120 + 300 * p, y + 30), 30, GOLD)
+        if p > 0.6: ctext(img, (270, y), lab, F(POPB, 30), PURE)
+        words = val.split(); n = int(len(words) * clamp((lt - tw) / 0.7)) + 1
+        ctext(img, (130, y + 52), " ".join(words[:n]), F(POPM, 32), WHITE, "lm")
+    ctext(img, (W / 2, 1235), sc["foot"], F(POPM, 26), MUTED)
+
+
+def sc_tally(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 46), WHITE)
+    tf = sp.wt(sc, sc["fix_word"]); top = max(range(len(sc["rows"])), key=lambda i: sc["rows"][i][1])
+    d = ImageDraw.Draw(img)
+    for k, (lab, n, wk) in enumerate(sc["rows"]):
+        tw = sp.wt(sc, wk); y = 480 + k * 230
+        if lt < tw - 0.3: continue
+        hot = k == top and lt >= tf
+        rrect(img, (100, y, 980, y + 190), 36, CARD, outline=GOLD if hot else LINE, width=6 if hot else 3)
+        ctext(img, (140, y + 50), lab, F(POPB, 38), WHITE, "lm")
+        m = int(n * clamp((lt - tw + 0.3) / 0.9) + 0.0001)
+        for j in range(m):
+            g, r_ = divmod(j, 5); x0 = 150 + g * 150
+            if r_ < 4: d.line([(x0 + r_ * 26, y + 100), (x0 + r_ * 26, y + 165)], fill=RED, width=9)
+            else: d.line([(x0 - 14, y + 155), (x0 + 92, y + 110)], fill=RED, width=9)
+        ctext(img, (940, y + 120), f"{m}×", F(ANTON, 70), RED if hot else WHITE, "rm")
+    if lt >= tf: _stampbox(img, "FIX THIS ONE", 1225, GOLD, lt, tf, 60, -3, 620)
+    else: ctext(img, (W / 2, 1225), sc["foot"], F(POPM, 26), MUTED)
+
+
 SCENES = dict(hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
               lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
               donut=sc_donut, doubling=sc_doubling, toggles=sc_toggles, scale=sc_scale, tiles=sc_tiles,
-              versus=sc_versus, meters=sc_meters)
+              versus=sc_versus, meters=sc_meters, recall=sc_recall, loop=sc_loop, steer=sc_steer,
+              journal=sc_journal, tally=sc_tally)
 
 _SP = None
 
@@ -963,6 +1092,26 @@ def build_audio(sp, out):
             for r_ in sc["rows"]:
                 tr = w(r_[2]) - 0.4
                 for k in range(14): add(tick(), tr + k * 0.06, 0.7)
+        if ty == "recall":
+            for k in range(5): add(pop(700 + k * 120), 0.05 + k * 0.08, 0.4)
+            add(whoosh(0.4), w(sc["tue_word"]), 0.6); add(stamp(), w(sc["stamp_word"]), 1.0); add(boom(0.7), w(sc["repeat_word"]), 0.5)
+        if ty == "loop":
+            for n_ in sc["nodes"]: add(pop(900), w(n_[1]) - 0.1, 0.6)
+            tp = w(sc["pct_word"]) - 0.3
+            for k in range(16): add(tick(), tp + k * 0.065, 0.7)
+            add(boom(0.8), w(sc["again_word"]), 0.6)
+        if ty == "steer":
+            add(whoosh(0.8), 0.1, 0.5); add(stamp(), w(sc["none_word"]), 0.9)
+            for l_ in sc["lines"]: add(pop(500), w(l_[1]), 0.7)
+        if ty == "journal":
+            for r_ in sc["rows"]:
+                add(pop(1100), w(r_[2]) - 0.1, 0.6)
+                for k in range(5): add(tick(), w(r_[2]) + k * 0.12, 0.4)
+        if ty == "tally":
+            for r_ in sc["rows"]:
+                t0 = w(r_[2]) - 0.3
+                for k in range(r_[1]): add(tick(), t0 + 0.9 * (k + 1) / r_[1], 0.8)
+            add(stamp(), w(sc["fix_word"]), 1.0)
         if ty == "outro":
             for lab, wk in sc["cta"]: add(pop(1200), w(wk) - 0.1, 0.8)
     # music: 112 bpm, warm minor-ish chords + kick/hat
@@ -1015,6 +1164,13 @@ def cover(sp, out):
         for k in range(10):
             r, c = divmod(k, 5); person(img, cx - 148 + c * 74, cy - 120 + r * 150, 0.62, RED if k < 9 else GOLD, glow=(k == 9))
         ctext(img, (cx, cy + 170), "9 / 10", F(ANTON, 70), RED)
+    elif cv.get("art") == "journal":
+        rrect(img, (cx - 200, cy - 230, cx + 200, cy + 230), 34, CARD, outline=GOLD, width=5)
+        for k, lab in enumerate(["DATE", "SETUP", "PLAN", "RESULT", "EMOTION"]):
+            y = cy - 185 + k * 82
+            rrect(img, (cx - 170, y, cx + 10, y + 50), 25, GOLD)
+            ctext(img, (cx - 80, y + 25), lab, F(POPB, 24), PURE)
+            ImageDraw.Draw(img).line([(cx + 30, y + 40), (cx + 170, y + 40)], fill=LINE, width=4)
     elif cv.get("art") == "tiles":
         rrect(img, (cx - 200, cy - 230, cx + 200, cy + 230), 34, CARD, outline=LINE, width=4)
         for k, r_ in enumerate("LWLLWLWLLW"):
