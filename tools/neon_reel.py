@@ -1183,13 +1183,159 @@ def sc_verdict(img, sp, sc, lt):
     if lt >= tp: _stampbox(img, "APPEAL PENDING", 1210, RED, lt, tp, 60, -4, 640)
 
 
+
+def _thumb(img, x0, y0, w, h, big, sub, p):
+    if p <= 0.01: return
+    rrect(img, (x0, y0, x0 + w * p, y0 + h), 26, (24, 32, 58))
+    if p < 0.8: return
+    rrect(img, (x0 + w - 120, y0 + 18, x0 + w - 20, y0 + 62), 12, RED)
+    ctext(img, (x0 + w - 70, y0 + 40), "LIVE", F(POPB, 26), PURE)
+    ctext(img, (x0 + 30, y0 + h * 0.42), big, F(ANTON, 76), (60, 220, 140), "lm")
+    ctext(img, (x0 + 30, y0 + h * 0.78), sub, F(POPB, 32), PURE, "lm")
+    cx, cy = x0 + w - 80, y0 + h - 70
+    ImageDraw.Draw(img).polygon([(cx - 20, cy - 26), (cx - 20, cy + 26), (cx + 26, cy)], fill=PURE)
+
+
+def sc_ytfeed(img, sp, sc, lt):
+    ctext(img, (W / 2, 320), sc["title"], F(POPB, 46), WHITE)
+    scroll = 20 * math.sin(lt * 1.3)
+    for k, (big, sub, t0) in enumerate(sc["thumbs"]):
+        p = eback(prog(lt, t0, 0.35)); y = 390 + k * 250 + scroll
+        _thumb(img, 120, y, 840, 220, big, sub, p)
+    tc = sp.wt(sc, sc["course_word"])
+    if lt >= tc - 0.1:
+        p = eback(prog(lt, tc - 0.1, 0.4))
+        tag = Image.new("RGBA", (560, 200), (0, 0, 0, 0)); td = ImageDraw.Draw(tag)
+        td.rounded_rectangle([6, 6, 554, 194], 30, fill=GOLD + (255,))
+        td.text((280, 70), "COURSE ₹4,999", font=F(ANTON, 72), fill=PURE + (255,), anchor="mm")
+        td.text((280, 145), "Limited seats! Join Telegram", font=F(POPB, 30), fill=PURE + (255,), anchor="mm")
+        tag = tag.rotate(-8, expand=True, resample=Image.BICUBIC)
+        sz = (max(1, int(tag.width * p)), max(1, int(tag.height * p)))
+        tag = tag.resize(sz); img.alpha_composite(tag, (int(600 - sz[0] / 2), int(880 - sz[1] / 2)))
+    tw = sp.wt(sc, sc["why_word"])
+    if lt >= tw: _stampbox(img, "फिर course क्यों?", 1210, RED, lt, tw, 58, 4, 640)
+
+
+def sc_yearday(img, sp, sc, lt):
+    ctext(img, (W / 2, 320), sc["title"], F(POPB, 46), WHITE)
+    tl = sp.wt(sc, sc["loss_word"]); tp = sp.wt(sc, sc["profit_word"]); ta = sp.wt(sc, sc["avg_word"])
+    if lt >= tl - 0.3:
+        q = eo(prog(lt, tl - 0.3, 1.0))
+        rrect(img, (110, 400, 970, 500), 30, CARD2)
+        rrect(img, (110, 400, 110 + 860 * 0.877 * q, 500), 30, RED)
+        ctext(img, (140, 450), f"{87.7 * q:.1f}% LOSS", F(ANTON, 60), PURE, "lm")
+        if lt >= tp - 0.2:
+            g = eo(prog(lt, tp - 0.2, 0.6))
+            rrect(img, (110 + 860 * 0.877, 400, 110 + 860 * (0.877 + 0.123 * g), 500), 30, GREEN)
+            ctext(img, (965, 545), f"{12.3 * g:.1f}% profit", F(POPB, 38), GREEN, "rm")
+        ctext(img, (110, 545), "Individual F&O traders · FY26", F(POPM, 28), MUTED, "lm")
+    if lt >= tl + 1.5:
+        p = eback(prog(lt, tl + 1.5, 0.4))
+        rrect(img, (110, 640, 520, 1060), 36, CARD, outline=LINE, width=3, alpha=int(255 * clamp(p)))
+        ctext(img, (315, 700), "YOUTUBE", F(ANTON, 50), RED)
+        ctext(img, (315, 820), "₹1 LAKH", F(ANTON, 84), WHITE)
+        ctext(img, (315, 910), "हर दिन?", F(POPB, 44), WHITE)
+        if lt >= ta:
+            ImageDraw.Draw(img).line([(150, 860), (480, 830)], fill=RED, width=12)
+    if lt >= ta - 0.3:
+        p = eback(prog(lt, ta - 0.3, 0.45))
+        rrect(img, (560, 640 + (1 - p) * 60, 970, 1060), 36, CARD, outline=GREEN, width=5)
+        ctext(img, (765, 700), "SEBI DATA", F(ANTON, 50), GREEN)
+        v = int(122000 * eo(prog(lt, ta - 0.3, 1.0)))
+        ctext(img, (765, 820), "₹" + _inr(v), F(ANTON, 76), GREEN)
+        ctext(img, (765, 910), "पूरे साल में", F(POPB, 44), WHITE)
+        ctext(img, (765, 990), "avg · profit-makers", F(POPM, 28), MUTED)
+    ctext(img, (W / 2, 1200), sc["foot"], F(POPM, 26), MUTED)
+
+
+def sc_bigmath(img, sp, sc, lt):
+    ctext(img, (W / 2, 320), sc["title"], F(POPB, 46), WHITE)
+    td = sp.wt(sc, sc["day_word"]); ty = sp.wt(sc, sc["year_word"]); tw = sp.wt(sc, sc["win_word"]); tl = sp.wt(sc, sc["loss_word"])
+    if lt >= td - 0.1:
+        rrect(img, (110, 390, 970, 560), 36, CARD, outline=GOLD, width=4)
+        ctext(img, (W / 2, 445), "₹1 लाख × 250 trading days", F(POPB, 44), WHITE)
+        if lt >= ty - 0.3:
+            q = eo(prog(lt, ty - 0.3, 0.6))
+            glow_text(img, (W / 2, 510), f"= ₹{2.5 * q:.1f} CR / YEAR", F(ANTON, 62), GOLD, GOLD, 8)
+    rows = [("₹1–10 CR PROFIT", 1842, tw, GREEN), ("₹1–10 CR LOSS", 13663, tl, RED)]
+    for k, (lab, n, t_, col) in enumerate(rows):
+        if lt < t_ - 0.4: continue
+        q = eo(prog(lt, t_ - 0.4, 1.0)); y = 640 + k * 230
+        ctext(img, (110, y), lab, F(POPB, 36), col, "lm")
+        rrect(img, (110, y + 40, 970, y + 120), 30, CARD2)
+        rrect(img, (110, y + 40, 110 + max(40, 860 * n / 13663 * q), y + 120), 30, col)
+        ctext(img, (960, y + 165), f"{int(n * q):,} traders", F(ANTON, 52), col, "rm")
+    if lt >= tl + 1.0: _stampbox(img, "हर 1 के सामने 7", 1150, RED, lt, tl + 1.0, 56, -3, 600)
+    ctext(img, (W / 2, 1255), sc["foot"], F(POPM, 26), MUTED)
+
+
+def sc_cherry(img, sp, sc, lt):
+    ctext(img, (W / 2, 320), sc["title"], F(POPB, 46), WHITE)
+    tn = sp.wt(sc, sc["no_word"]); ts = sp.wt(sc, sc["shot_word"]); tp = sp.wt(sc, sc["pct_word"]); tg = sp.wt(sc, sc["green_word"]); th = sp.wt(sc, sc["hide_word"])
+    greens = {3, 11, 16}
+    if lt >= tn - 0.2: _stampbox(img, "REPORT गलत? नहीं", 420, GREEN, lt, tn - 0.2, 50, -3, 560)
+    pick = 11
+    for k in range(20):
+        r, c = divmod(k, 5); x = 150 + c * 195; y = 520 + r * 150
+        t0 = ts + 0.2 + k * 0.05
+        if lt < t0: continue
+        q = eback(prog(lt, t0, 0.25)); g = k in greens
+        a = 255
+        if lt >= th and not g: a = int(255 * (1 - 0.85 * eo(prog(lt, th, 0.5))))
+        rrect(img, (x - 75 * q, y, x + 75 * q, y + 120), 20, GREEN if g else RED, alpha=a)
+        if q > 0.7: ctext(img, (x, y + 60), f"Q{k + 1}", F(POPB, 30), PURE, alpha=a)
+    if lt >= tg:
+        r, c = divmod(pick, 5); x = 150 + c * 195; y = 520 + r * 150
+        d = ImageDraw.Draw(img); m = 18
+        for (ax, ay, sx, sy) in ((x - 95, y - 20, 1, 1), (x + 95, y - 20, -1, 1), (x - 95, y + 140, 1, -1), (x + 95, y + 140, -1, -1)):
+            d.line([(ax, ay), (ax + 40 * sx, ay)], fill=WHITE, width=8); d.line([(ax, ay), (ax, ay + 40 * sy)], fill=WHITE, width=8)
+        fl = 1 - clamp((lt - tg) / 0.25)
+        if fl > 0: rrect(img, (0, 0, W, 1920), 0, PURE, alpha=int(160 * fl))
+        ctext(img, (x, y - 50), "SCREENSHOT", F(POPB, 28), WHITE)
+    if lt >= tp - 0.2:
+        q = eo(prog(lt, tp - 0.2, 0.8))
+        glow_text(img, (W / 2, 1180), f"{85 * q:.0f}% quarters = LOSS", F(ANTON, 72), RED, RED, 10)
+    ctext(img, (W / 2, 1265), sc["foot"], F(POPM, 26), MUTED)
+
+
+def sc_receipt(img, sp, sc, lt):
+    ctext(img, (W / 2, 320), sc["title"], F(POPB, 46), WHITE)
+    tc = sp.wt(sc, sc["charges_word"]); tk = sp.wt(sc, sc["cost_word"])
+    rrect(img, (170, 390, 910, 860), 24, CARD, outline=LINE, width=3)
+    ctext(img, (210, 440), "P&L · उदाहरण", F(POPB, 30), MUTED, "lm")
+    ctext(img, (210, 520), "Gross P&L", F(POPM, 36), WHITE, "lm"); ctext(img, (870, 520), "+₹40,000", F(ANTON, 56), GREEN, "rm")
+    if lt >= tc:
+        q = eo(prog(lt, tc, 0.4))
+        ctext(img, (210, 610), "Brokerage + STT + GST…", F(POPM, 34), WHITE, "lm", alpha=int(255 * q))
+        ctext(img, (870, 610), "−₹46,500", F(ANTON, 56), RED, "rm", alpha=int(255 * q))
+        ImageDraw.Draw(img).line([(210, 670), (870, 670)], fill=LINE, width=3)
+        if lt >= tc + 0.8:
+            q2 = eo(prog(lt, tc + 0.8, 0.4))
+            ctext(img, (210, 740), "NET", F(ANTON, 54), WHITE, "lm", alpha=int(255 * q2))
+            ctext(img, (870, 740), "−₹6,500", F(ANTON, 70), RED, "rm", alpha=int(255 * q2))
+    if lt >= tk - 0.2:
+        a = int(255 * eo(prog(lt, tk - 0.2, 0.3)))
+        rrect(img, (110, 900, 970, 1000), 30, RED, alpha=a)
+        ctext(img, (W / 2, 950), "SEBI: 4.4 लाख traders costs के बाद profit से loss", F(POPB, 32), PURE, alpha=a)
+    for k, (txt, wk) in enumerate(sc["chips"]):
+        tw = sp.wt(sc, wk)
+        if lt < tw - 0.1: continue
+        p = eback(prog(lt, tw - 0.1, 0.3)); x = 200 + k * 340 if k < 2 else W / 2; y = 1070 if k < 2 else 1180
+        if k == 2: x = W / 2
+        else: x = 290 + k * 500
+        w2 = (len(txt) * 11 + 40) * p
+        rrect(img, (x - w2, y - 42, x + w2, y + 42), 40, CARD2, outline=GOLD, width=3)
+        if p > 0.6: ctext(img, (x, y), txt, F(POPB, 34), WHITE)
+
+
 SCENES = dict(hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
               lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
               donut=sc_donut, doubling=sc_doubling, toggles=sc_toggles, scale=sc_scale, tiles=sc_tiles,
               versus=sc_versus, meters=sc_meters, recall=sc_recall, loop=sc_loop, steer=sc_steer,
               journal=sc_journal, tally=sc_tally, lock=sc_lock, chat=sc_chat, otp=sc_otp, split=sc_split,
-              freeze=sc_freeze, balance=sc_balance, timeline=sc_timeline, verdict=sc_verdict)
+              freeze=sc_freeze, balance=sc_balance, timeline=sc_timeline, verdict=sc_verdict, ytfeed=sc_ytfeed,
+              yearday=sc_yearday, bigmath=sc_bigmath, cherry=sc_cherry, receipt=sc_receipt)
 
 _SP = None
 
@@ -1372,6 +1518,26 @@ def build_audio(sp, out):
             add(stamp(), w(sc["int_word"]) + 0.6, 1.0); add(boom(0.6), w(sc["gavel_word"]), 0.5)
             for k in range(14): add(tick(), w(sc["amt_word"]) - 0.2 + k * 0.06, 0.6)
             add(ding(), w(sc["int_word"]), 0.7); add(stamp(), w(sc["appeal_word"]), 1.0)
+        if ty == "ytfeed":
+            for t_ in sc["thumbs"]: add(whoosh(0.3), t_[2], 0.5); add(ding(), t_[2] + 0.2, 0.5)
+            add(stamp(), w(sc["course_word"]), 0.9); add(boom(0.6), w(sc["why_word"]), 0.6); add(stamp(), w(sc["why_word"]), 1.0)
+        if ty == "yearday":
+            for k in range(14): add(tick(), w(sc["loss_word"]) - 0.3 + k * 0.07, 0.6)
+            add(pop(1300), w(sc["profit_word"]), 0.7); add(whoosh(0.4), w(sc["loss_word"]) + 1.5, 0.5)
+            for k in range(12): add(tick(), w(sc["avg_word"]) - 0.3 + k * 0.08, 0.6)
+            add(stamp(), w(sc["avg_word"]), 0.8)
+        if ty == "bigmath":
+            add(pop(900), w(sc["day_word"]), 0.6); add(ding(), w(sc["year_word"]), 0.8)
+            for k in range(14): add(tick(), w(sc["win_word"]) - 0.4 + k * 0.07, 0.6)
+            for k in range(14): add(tick(), w(sc["loss_word"]) - 0.4 + k * 0.07, 0.6)
+            add(stamp(), w(sc["loss_word"]) + 1.0, 1.0)
+        if ty == "cherry":
+            add(stamp(), w(sc["no_word"]) - 0.2, 0.9)
+            for k in range(20): add(pop(500 if k not in (3, 11, 16) else 1400), w(sc["shot_word"]) + 0.2 + k * 0.05, 0.4)
+            add(whoosh(0.3), w(sc["green_word"]) - 0.1, 0.6); add(ding(), w(sc["green_word"]), 0.9)
+        if ty == "receipt":
+            add(pop(700), w(sc["charges_word"]), 0.7); add(boom(0.6), w(sc["charges_word"]) + 0.8, 0.6); add(stamp(), w(sc["cost_word"]) - 0.2, 0.8)
+            for c_ in sc["chips"]: add(pop(1100), w(c_[1]) - 0.1, 0.6)
         if ty == "outro":
             for lab, wk in sc["cta"]: add(pop(1200), w(wk) - 0.1, 0.8)
     # music: 112 bpm, warm minor-ish chords + kick/hat
@@ -1424,6 +1590,14 @@ def cover(sp, out):
         for k in range(10):
             r, c = divmod(k, 5); person(img, cx - 148 + c * 74, cy - 120 + r * 150, 0.62, RED if k < 9 else GOLD, glow=(k == 9))
         ctext(img, (cx, cy + 170), "9 / 10", F(ANTON, 70), RED)
+    elif cv.get("art") == "pnl":
+        rrect(img, (cx - 210, cy - 240, cx + 210, cy + 240), 40, (24, 32, 58))
+        rrect(img, (cx + 80, cy - 215, cx + 190, cy - 170), 12, RED); ctext(img, (cx + 135, cy - 192), "LIVE", F(POPB, 26), PURE)
+        ctext(img, (cx, cy - 110), "TODAY'S P&L", F(POPB, 32), (200, 200, 210))
+        glow_text(img, (cx, cy - 20), "+₹2,43,180", F(ANTON, 84), (60, 220, 140), (60, 220, 140), 10)
+        st = Image.new("RGBA", (380, 120), (0, 0, 0, 0)); sd = ImageDraw.Draw(st)
+        sd.rounded_rectangle([5, 5, 375, 115], 24, fill=RED + (255,)); sd.text((190, 60), "SIRF 1 DIN?", font=F(ANTON, 64), fill=PURE + (255,), anchor="mm")
+        st = st.rotate(-8, expand=True, resample=Image.BICUBIC); img.alpha_composite(st, (int(cx - st.width / 2), int(cy + 120 - st.height / 2)))
     elif cv.get("art") == "crash":
         rrect(img, (cx - 210, cy - 240, cx + 210, cy + 240), 50, WHITE)
         rrect(img, (cx - 196, cy - 226, cx + 196, cy + 226), 40, CARD)
