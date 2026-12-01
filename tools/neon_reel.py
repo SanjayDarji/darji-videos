@@ -711,7 +711,7 @@ def sc_toggles(img, sp, sc, lt):
         a = int(255 * eo(prog(lt, ta - 0.6, 0.4))) if lt >= ta - 0.6 else 0
         if a <= 0: continue
         rrect(img, (90, y, 990, y + 210), 36, CARD, outline=LINE, width=3, alpha=a)
-        ctext(img, (130, y + 62), f"BRAKE {k + 1}", F(POPB, 28), GOLD, "lm", alpha=a)
+        ctext(img, (130, y + 62), f"{sc.get('label', 'BRAKE')} {k + 1}", F(POPB, 28), GOLD, "lm", alpha=a)
         ctext(img, (130, y + 120), head, F(POPB, 42), WHITE, "lm", alpha=a)
         ctext(img, (130, y + 172), body, F(POPM, 28), MUTED, "lm", alpha=a)
         on = eo(prog(lt, ta + 0.2, 0.35)) if lt >= ta + 0.2 else 0
@@ -1091,13 +1091,105 @@ def sc_freeze(img, sp, sc, lt):
     ctext(img, (W / 2, 1240), sc["foot"], F(POPM, 26), MUTED)
 
 
+
+def _inr(v):
+    n = str(v)
+    if len(n) <= 3: return n
+    head, tail, g = n[:-3], n[-3:], []
+    while len(head) > 2: g.insert(0, head[-2:]); head = head[:-2]
+    if head: g.insert(0, head)
+    return ",".join(g) + "," + tail
+
+
+def _phone(img, x0, y0, x1, y1):
+    rrect(img, (x0, y0, x1, y1), 70, WHITE)
+    rrect(img, (x0 + 16, y0 + 16, x1 - 16, y1 - 16), 56, CARD)
+    rrect(img, ((x0 + x1) / 2 - 70, y0 + 30, (x0 + x1) / 2 + 70, y0 + 56), 13, WHITE)
+
+
+def sc_balance(img, sp, sc, lt):
+    th = sp.wt(sc, sc["hi_word"]); tp = sp.wt(sc, sc["press_word"]); tc = sp.wt(sc, sc["crash_word"]); tr = sp.wt(sc, sc["real_word"])
+    jit = (math.sin(lt * 61) * 14 if tc - 0.15 <= lt <= tc + 0.5 else 0)
+    _phone(img, 190 + jit, 300, 890 + jit, 1260)
+    cx = W / 2 + jit
+    ctext(img, (cx, 420), "MY PORTFOLIO", F(POPB, 34), MUTED)
+    ctext(img, (cx, 470), "Mutual funds · SIP", F(POPM, 28), MUTED)
+    crashed = lt >= tc
+    if lt >= th - 0.3:
+        p = eo(prog(lt, th - 0.3, 1.0))
+        if not crashed:
+            txt = "₹" + _inr(int(1270404 * p))
+            glow_text(img, (cx, 600), txt, F(ANTON, 116), GREEN, GREEN, 10)
+            ctext(img, (cx, 690), "App पर दिखा · +56%", F(POPB, 36), GREEN)
+        else:
+            q = eo(prog(lt, tc, 0.5))
+            ctext(img, (cx, 560), "₹12,70,404", F(ANTON, 70), MUTED)
+            ImageDraw.Draw(img).line([(cx - 200, 560), (cx + 200, 560)], fill=RED, width=10)
+            glow_text(img, (cx, 680), "₹84,508", F(ANTON, 136), RED, RED, 16, scale=1.4 - 0.4 * q)
+    if lt >= tp - 0.1:
+        down = lt < tp + 0.25
+        bx0, by0 = 290, 820 + (8 if down else 0)
+        rrect(img, (bx0, by0, 790, by0 + 120), 60, RED if crashed else GOLD)
+        ctext(img, (W / 2 + jit, by0 + 60), "WITHDRAW ₹10 लाख", F(POPB, 42), PURE)
+        if tp <= lt < tc:
+            for j in range(3):
+                a = 0.3 + 0.7 * abs(math.sin(lt * 6 + j))
+                ImageDraw.Draw(img).ellipse([W / 2 - 60 + j * 50, 1010, W / 2 - 36 + j * 50, 1034], fill=tuple(int(c * a + 255 * (1 - a)) for c in MUTED))
+    if crashed:
+        d = ImageDraw.Draw(img); pts = []
+        for k in range(8):
+            x = 260 + k * 80; y = 1050 + (0 if k < 5 else (k - 4) * 45) + (12 if k % 2 else 0)
+            pts.append((x, y))
+        n = max(2, int(len(pts) * clamp((lt - tc) / 0.6)))
+        d.line(pts[:n], fill=RED, width=10)
+    if lt >= tr: _stampbox(img, "REAL CASE", 1180, RED, lt, tr, 64, -6, 480)
+
+
+def sc_timeline(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 46), WHITE)
+    d = ImageDraw.Draw(img); x = 170
+    n = len(sc["steps"]); last = -1
+    for k, (date, txt, wk, bad) in enumerate(sc["steps"]):
+        if lt >= sp.wt(sc, wk) - 0.2: last = k
+    if last >= 0:
+        y1 = 470 + last * 200
+        d.line([(x, 470), (x, y1)], fill=LINE, width=8)
+    for k, (date, txt, wk, bad) in enumerate(sc["steps"]):
+        tw = sp.wt(sc, wk) - 0.2
+        if lt < tw: continue
+        p = eback(prog(lt, tw, 0.35)); y = 470 + k * 200; col = RED if bad else GOLD
+        r = 26 * p; d.ellipse([x - r, y - r, x + r, y + r], fill=col)
+        rrect(img, (230, y - 70, 230 + 730 * p, y + 70), 30, CARD, outline=col if bad else LINE, width=4 if bad else 2)
+        if p > 0.6:
+            ctext(img, (260, y - 28), date, F(POPB, 28), col, "lm")
+            ctext(img, (260, y + 24), txt, F(POPB, 40), RED if bad else WHITE, "lm")
+    ctext(img, (W / 2, 1270), sc["foot"], F(POPM, 26), MUTED)
+
+
+def sc_verdict(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 46), WHITE)
+    tg = sp.wt(sc, sc["gavel_word"]); ta = sp.wt(sc, sc["amt_word"]); ti = sp.wt(sc, sc["int_word"]); tp = sp.wt(sc, sc["appeal_word"])
+    rrect(img, (110, 400, 970, 1130), 36, CARD, outline=GOLD, width=5)
+    ctext(img, (W / 2, 460), "CONSUMER COMMISSION ORDER", F(ANTON, 54), WHITE)
+    ctext(img, (W / 2, 515), "Bengaluru (Urban) · 14 Oct 2026", F(POPM, 30), MUTED)
+    ImageDraw.Draw(img).line([(170, 560), (910, 560)], fill=LINE, width=3)
+    rows = [("Written reply", "45 दिन में नहीं आया", tg - 1.0), ("Refund", "₹11,85,896", ta), ("Interest", "6% p.a. + ₹12,000 costs", ti)]
+    for k, (a_, b_, t_) in enumerate(rows):
+        if lt < t_ - 0.2: continue
+        q = eo(prog(lt, t_ - 0.2, 0.35)); y = 640 + k * 130
+        ctext(img, (170, y), a_, F(POPM, 34), MUTED, "lm", alpha=int(255 * q))
+        ctext(img, (910, y), b_, F(ANTON if k == 1 else POPB, 64 if k == 1 else 36), GREEN if k == 1 else WHITE, "rm", alpha=int(255 * q))
+    if lt >= ti + 0.6: _stampbox(img, "REFUND ORDERED", 1010, GREEN, lt, ti + 0.6, 56, 4, 600)
+    if lt >= tp: _stampbox(img, "APPEAL PENDING", 1210, RED, lt, tp, 60, -4, 640)
+
+
 SCENES = dict(hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
               lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
               donut=sc_donut, doubling=sc_doubling, toggles=sc_toggles, scale=sc_scale, tiles=sc_tiles,
               versus=sc_versus, meters=sc_meters, recall=sc_recall, loop=sc_loop, steer=sc_steer,
               journal=sc_journal, tally=sc_tally, lock=sc_lock, chat=sc_chat, otp=sc_otp, split=sc_split,
-              freeze=sc_freeze)
+              freeze=sc_freeze, balance=sc_balance, timeline=sc_timeline, verdict=sc_verdict)
 
 _SP = None
 
@@ -1269,6 +1361,17 @@ def build_audio(sp, out):
                 for r_ in c_[2]: add(pop(1000), w(r_[1]), 0.6)
         if ty == "freeze":
             add(pop(1400), w(sc["alert_word"]), 0.8); add(boom(0.6), w(sc["weird_word"]), 0.5); add(stamp(), w(sc["freeze_word"]), 1.0)
+        if ty == "balance":
+            th = w(sc["hi_word"])
+            for k in range(14): add(tick(), th - 0.3 + k * 0.07, 0.7)
+            add(ding(), th + 0.7, 0.7); add(pop(600), w(sc["press_word"]), 0.9)
+            add(boom(1.0), w(sc["crash_word"]), 0.9); add(whoosh(0.5), w(sc["crash_word"]) - 0.1, 0.6); add(stamp(), w(sc["real_word"]), 1.0)
+        if ty == "timeline":
+            for st_ in sc["steps"]: add(pop(1300 if not st_[3] else 450), w(st_[2]) - 0.2, 0.8)
+        if ty == "verdict":
+            add(stamp(), w(sc["int_word"]) + 0.6, 1.0); add(boom(0.6), w(sc["gavel_word"]), 0.5)
+            for k in range(14): add(tick(), w(sc["amt_word"]) - 0.2 + k * 0.06, 0.6)
+            add(ding(), w(sc["int_word"]), 0.7); add(stamp(), w(sc["appeal_word"]), 1.0)
         if ty == "outro":
             for lab, wk in sc["cta"]: add(pop(1200), w(wk) - 0.1, 0.8)
     # music: 112 bpm, warm minor-ish chords + kick/hat
@@ -1321,6 +1424,15 @@ def cover(sp, out):
         for k in range(10):
             r, c = divmod(k, 5); person(img, cx - 148 + c * 74, cy - 120 + r * 150, 0.62, RED if k < 9 else GOLD, glow=(k == 9))
         ctext(img, (cx, cy + 170), "9 / 10", F(ANTON, 70), RED)
+    elif cv.get("art") == "crash":
+        rrect(img, (cx - 210, cy - 240, cx + 210, cy + 240), 50, WHITE)
+        rrect(img, (cx - 196, cy - 226, cx + 196, cy + 226), 40, CARD)
+        ctext(img, (cx, cy - 170), "PORTFOLIO", F(POPB, 28), MUTED)
+        ctext(img, (cx, cy - 100), "₹12,70,404", F(ANTON, 62), MUTED)
+        ImageDraw.Draw(img).line([(cx - 150, cy - 100), (cx + 150, cy - 100)], fill=RED, width=8)
+        glow_text(img, (cx, cy + 10), "₹84,508", F(ANTON, 96), RED, RED, 12)
+        d = ImageDraw.Draw(img); pts = [(cx - 160, cy + 110), (cx - 90, cy + 95), (cx - 30, cy + 115), (cx + 20, cy + 100), (cx + 70, cy + 150), (cx + 120, cy + 140), (cx + 160, cy + 190)]
+        d.line(pts, fill=RED, width=9)
     elif cv.get("art") == "lock":
         rrect(img, (cx - 200, cy - 230, cx + 200, cy + 230), 34, CARD, outline=RED, width=5)
         _padlock(img, cx, cy - 40, 0.6, RED, 1.0)

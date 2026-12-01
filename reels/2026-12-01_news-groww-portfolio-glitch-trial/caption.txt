@@ -1,0 +1,39 @@
+App पर ₹12.7 लाख… Withdraw दबाया, और balance ₹84,508? 😳 असली case, दोनों पक्ष 👇
+
+REALITY CHECK · NEWS — Groww portfolio case
+
+📌 Investor का पक्ष (court records / media reports):
+• Bengaluru की एक investor ने Groww पर SIP से करीब ₹8.12 लाख mutual funds में लगाए
+• 26 Nov 2025: dashboard पर portfolio ₹12,70,404 दिखा
+• ₹10 लाख redeem करने की कोशिश, फिर value ₹84,508 दिखी
+• 30 Nov 2025: bank में सिर्फ़ ₹15,500 आए
+• SEBI complaint, e-Jagriti grievances, फिर consumer commission
+
+📌 Groww का पक्ष (media reports):
+• Dashboard पर वो units भी दिख रहे थे जो 2024–25 में पहले ही redeem हो चुके थे (display error)
+• उन redemptions का पैसा पहले ही bank में जा चुका था
+• Corrected dashboard में असली holding ₹84,508
+
+⚖️ Order (Bengaluru Urban District Consumer Commission, 14 Oct 2026):
+• Groww और associated company की written reply 45 दिन में file नहीं हुई, इसलिए फ़ैसला complainant के records पर
+• ₹11,85,896 refund, 6% सालाना interest, ₹10,000 compensation + ₹2,000 costs
+• Groww ने कहा है कि वो State Commission में इसे challenge करेगा। यानी case अभी final नहीं है।
+
+🛡️ आपके लिए सबक:
+1️⃣ App का number सिर्फ़ display है; असली record आपका CAS statement है (CAMS / KFintech / NSDL / CDSL)
+2️⃣ हर महीने app vs CAS match करो
+3️⃣ Mismatch हो तो date-time के साथ screenshot लो, broker को written में complain करो
+4️⃣ जवाब न मिले तो SEBI SCORES (scores.sebi.gov.in) / consumer helpline
+
+🗳️ POLL: क्या आपने कभी अपना CAS check किया है?
+A) हाँ, हर महीने
+B) कभी-कभी
+C) CAS क्या है?
+Comment में A / B / C 👇
+
+💾 Save करो, हर SIP वाले दोस्त को Send करो। ➕ Follow @thesdtrader
+
+⚠️ हम SEBI registered नहीं हैं। यह सिर्फ़ educational news explainer है। हम किसी पक्ष का समर्थन नहीं करते; order पर appeal pending है।
+Disclaimer: We are not SEBI registered. Educational purposes only; not investment, legal or financial advice. Facts as reported in the commission's order and media (Times of India, 26 Nov 2026, and others).
+
+#groww #mutualfunds #sip #investorawareness #consumercourt #stockmarketindia #CAS #sharemarket #hinglish #financialliteracy #thesdtrader #realitycheck
