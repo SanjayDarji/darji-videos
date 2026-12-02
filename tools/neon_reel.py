@@ -1328,6 +1328,63 @@ def sc_receipt(img, sp, sc, lt):
         if p > 0.6: ctext(img, (x, y), txt, F(POPB, 34), WHITE)
 
 
+
+def sc_tribute(img, sp, sc, lt):
+    tn = sp.wt(sc, sc["name_word"]); ty = sp.wt(sc, sc["years_word"])
+    a = eo(prog(lt, 0.0, 0.8))
+    ctext(img, (W / 2, 420), "IN MEMORY", F(POPB, 40), GOLD, alpha=int(255 * a))
+    d = ImageDraw.Draw(img); lw = 300 * eo(prog(lt, 0.3, 0.9))
+    d.line([(W / 2 - lw, 470), (W / 2 + lw, 470)], fill=GOLD, width=4)
+    if lt >= tn - 0.2:
+        q = eo(prog(lt, tn - 0.2, 0.6))
+        glow_text(img, (W / 2, 640 + (1 - q) * 30), "WARREN", F(ANTON, 170), WHITE, GOLD, 6)
+        glow_text(img, (W / 2, 820 + (1 - q) * 30), "BUFFETT", F(ANTON, 170), WHITE, GOLD, 6)
+    if lt >= ty - 0.2:
+        q = eo(prog(lt, ty - 0.2, 0.6))
+        ctext(img, (W / 2, 990), "1930 – 2026", F(ANTON, 96), GOLD, alpha=int(255 * q))
+        ctext(img, (W / 2, 1090), "The Oracle of Omaha", F(POPM, 46), MUTED, alpha=int(255 * q))
+        # candle
+        cx, cy = W / 2, 1250
+        rrect(img, (cx - 22, cy, cx + 22, cy + 110), 8, CARD2, outline=LINE, width=3)
+        fl = 1 + 0.08 * math.sin(lt * 9)
+        d.ellipse([cx - 16 * fl, cy - 58 * fl, cx + 16 * fl, cy - 4], fill=GOLD)
+        d.ellipse([cx - 7, cy - 34, cx + 7, cy - 8], fill=(255, 236, 190))
+
+
+def sc_growth(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 48), WHITE)
+    ta = sp.wt(sc, sc["a_word"]); tb = sp.wt(sc, sc["b_word"]); tc = sp.wt(sc, sc["c_word"])
+    if lt >= ta - 0.2:
+        q = eback(prog(lt, ta - 0.2, 0.4))
+        rrect(img, (W / 2 - 300 * q, 410, W / 2 + 300 * q, 520), 50, CARD, outline=GOLD, width=4)
+        if q > 0.6: ctext(img, (W / 2, 465), "$10,000 invested · end 1964", F(POPB, 40), WHITE)
+    base = 1200; maxh = 520
+    for k, (lab, val, t_, col, txt) in enumerate([("BERKSHIRE", 696.7, tb, GOLD, "≈ $697M"), ("S&P 500", 5.0, tc, MUTED, "≈ $5M")]):
+        if lt < t_ - 0.4: continue
+        p = eo(prog(lt, t_ - 0.4, 1.2)); x = 330 + k * 420
+        h = maxh * (val / 696.7) * p + 14
+        rrect(img, (x - 110, base - h, x + 110, base), 20, col)
+        ctext(img, (x, base + 50), lab, F(ANTON, 48), col)
+        ctext(img, (x, base - h - 50), txt.replace("≈ ", "~"), F(ANTON, 64), col, alpha=int(255 * clamp(p * 1.3)))
+    ctext(img, (W / 2, 1330), sc["foot"], F(POPM, 28), MUTED)
+
+
+def sc_giving(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 48), WHITE)
+    ts = sp.wt(sc, sc["simple_word"]); tg = sp.wt(sc, sc["give_word"])
+    d = ImageDraw.Draw(img)
+    if lt >= ts - 0.3:
+        q = eo(prog(lt, ts - 0.3, 0.6)); cx, cy = W / 2, 640
+        pts = [(cx - 160, cy), (cx, cy - 130), (cx + 160, cy)]
+        d.line(pts, fill=GOLD, width=12, joint="curve")
+        rrect(img, (cx - 130, cy, cx + 130, cy + 190), 10, CARD, outline=GOLD, width=8)
+        rrect(img, (cx - 35, cy + 80, cx + 35, cy + 190), 8, GOLD)
+        ctext(img, (cx, cy + 250), "Simple life · Same Omaha home", F(POPB, 40), WHITE, alpha=int(255 * q))
+    if lt >= tg - 0.3:
+        q = eo(prog(lt, tg - 0.3, 1.2))
+        glow_text(img, (W / 2, 1060), f"${66 * q:.0f}B+", F(ANTON, 150), GOLD, GOLD, 10)
+        ctext(img, (W / 2, 1180), "worth of stock given to charity", F(POPB, 40), WHITE, alpha=int(255 * q))
+
 SCENES = dict(hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
               lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
@@ -1335,7 +1392,8 @@ SCENES = dict(hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_cou
               versus=sc_versus, meters=sc_meters, recall=sc_recall, loop=sc_loop, steer=sc_steer,
               journal=sc_journal, tally=sc_tally, lock=sc_lock, chat=sc_chat, otp=sc_otp, split=sc_split,
               freeze=sc_freeze, balance=sc_balance, timeline=sc_timeline, verdict=sc_verdict, ytfeed=sc_ytfeed,
-              yearday=sc_yearday, bigmath=sc_bigmath, cherry=sc_cherry, receipt=sc_receipt)
+              yearday=sc_yearday, bigmath=sc_bigmath, cherry=sc_cherry, receipt=sc_receipt,
+              tribute=sc_tribute, growth=sc_growth, giving=sc_giving)
 
 _SP = None
 
@@ -1538,10 +1596,18 @@ def build_audio(sp, out):
         if ty == "receipt":
             add(pop(700), w(sc["charges_word"]), 0.7); add(boom(0.6), w(sc["charges_word"]) + 0.8, 0.6); add(stamp(), w(sc["cost_word"]) - 0.2, 0.8)
             for c_ in sc["chips"]: add(pop(1100), w(c_[1]) - 0.1, 0.6)
+        if ty == "tribute":
+            add(ding(), w(sc["name_word"]), 0.6); add(ding(), w(sc["years_word"]), 0.5)
+        if ty == "growth":
+            add(pop(900), w(sc["a_word"]), 0.6)
+            for k in range(14): add(tick(), w(sc["b_word"]) - 0.4 + k * 0.08, 0.5)
+            add(pop(600), w(sc["c_word"]), 0.6)
+        if ty == "giving":
+            add(pop(900), w(sc["simple_word"]), 0.5); add(ding(), w(sc["give_word"]) + 0.6, 0.7)
         if ty == "outro":
             for lab, wk in sc["cta"]: add(pop(1200), w(wk) - 0.1, 0.8)
     # music: 112 bpm, warm minor-ish chords + kick/hat
-    t = np.arange(N) / SR; mus = np.zeros(N); beat = 60 / 112; bar = beat * 4
+    t = np.arange(N) / SR; mus = np.zeros(N); calm = sp.s.get("music") == "calm"; beat = 60 / (68 if calm else 112); bar = beat * 4
     chords = [[220.0, 261.63, 329.63], [174.61, 220.0, 261.63], [196.0, 246.94, 293.66], [164.81, 207.65, 246.94]]
     for k in range(int(sp.total / bar) + 2):
         s0 = k * bar; m = (t >= s0) & (t < s0 + bar)
@@ -1550,7 +1616,7 @@ def build_audio(sp, out):
         y = sum(np.sin(2 * np.pi * f * lt) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.5 * lt)) for f in ch) / 3
         y += 0.5 * np.sin(2 * np.pi * ch[0] / 2 * lt)
         mus[m] += y * 0.06 * np.minimum(1, lt / 0.05)
-        for b in range(4):
+        for b in range(0 if calm else 4):
             bs = s0 + b * beat; mk = (t >= bs) & (t < bs + 0.25)
             if mk.any():
                 l = t[mk] - bs; mus[mk] += np.sin(2 * np.pi * (50 + 110 * np.exp(-l * 35)) * l) * np.exp(-l * 13) * 0.28
@@ -1590,6 +1656,20 @@ def cover(sp, out):
         for k in range(10):
             r, c = divmod(k, 5); person(img, cx - 148 + c * 74, cy - 120 + r * 150, 0.62, RED if k < 9 else GOLD, glow=(k == 9))
         ctext(img, (cx, cy + 170), "9 / 10", F(ANTON, 70), RED)
+    elif cv.get("art") == "compound":
+        rrect(img, (cx - 210, cy - 240, cx + 210, cy + 240), 34, CARD, outline=GOLD, width=5)
+        d = ImageDraw.Draw(img); pts = []
+        for i in range(41):
+            u = i / 40; x = cx - 170 + u * 340; y = cy + 150 - (math.exp(u * 4.2) - 1) / (math.exp(4.2) - 1) * 330
+            pts.append((x, y))
+        d.line([(cx - 175, cy + 160), (cx + 175, cy + 160)], fill=LINE, width=4)
+        d.line(pts, fill=GOLD, width=10)
+        x50 = cx - 170 + 0.55 * 340
+        for yy in range(int(cy - 190), int(cy + 160), 22): d.line([(x50, yy), (x50, yy + 11)], fill=MUTED, width=3)
+        ctext(img, (x50, cy + 195), "AGE 50", F(ANTON, 34), MUTED)
+        ctext(img, (cx - 150, cy + 195), "AGE 11", F(ANTON, 34), RED)
+        d.ellipse([cx - 182, cy + 138, cx - 158, cy + 162], fill=RED)
+        ctext(img, (cx + 60, cy - 205), "COMPOUNDING", F(ANTON, 40), GOLD)
     elif cv.get("art") == "pnl":
         rrect(img, (cx - 210, cy - 240, cx + 210, cy + 240), 40, (24, 32, 58))
         rrect(img, (cx + 80, cy - 215, cx + 190, cy - 170), 12, RED); ctext(img, (cx + 135, cy - 192), "LIVE", F(POPB, 26), PURE)
