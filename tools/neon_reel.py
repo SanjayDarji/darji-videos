@@ -1385,6 +1385,156 @@ def sc_giving(img, sp, sc, lt):
         glow_text(img, (W / 2, 1060), f"${66 * q:.0f}B+", F(ANTON, 150), GOLD, GOLD, 10)
         ctext(img, (W / 2, 1180), "worth of stock given to charity", F(POPB, 40), WHITE, alpha=int(255 * q))
 
+
+def _shake(lt, t0, amp=18, dur=0.45):
+    if lt < t0 or lt > t0 + dur: return 0, 0
+    k = 1 - (lt - t0) / dur
+    return math.sin(lt * 90) * amp * k, math.cos(lt * 77) * amp * 0.6 * k
+
+
+def _glitch(img, xy, txt, font, col, lt, t0, amp=14):
+    g = max(0.0, 1 - (lt - t0) / 0.35) if lt >= t0 else 1
+    dx = amp * g * math.sin(lt * 60)
+    if g > 0.05:
+        ctext(img, (xy[0] - dx, xy[1]), txt, font, RED, alpha=int(150 * g))
+        ctext(img, (xy[0] + dx, xy[1] + 3), txt, font, GOLD, alpha=int(150 * g))
+    ctext(img, xy, txt, font, col)
+
+
+def sc_candlestorm(img, sp, sc, lt):
+    tl = sp.wt(sc, sc["loss_word"]); ts = sp.wt(sc, sc["style_word"]); tg = sp.wt(sc, sc["strategy_word"])
+    sx, sy = _shake(lt, tl, 22)
+    d = ImageDraw.Draw(img)
+    rrect(img, (90 + sx, 300 + sy, 990 + sx, 1000 + sy), 34, CARD, outline=LINE, width=3)
+    ctext(img, (180 + sx, 345 + sy), "1m", F(ANTON, 40), RED, "lm")
+    rng = np.random.default_rng(5); price = 650.0; vals = []
+    for i in range(120):
+        o = price; c = o + rng.normal(0, 22); vals.append((o, c)); price = min(900, max(420, c))
+    off = (lt * 18) % 1.0; start = int(lt * 18)
+    for j in range(34):
+        i = (start + j) % 120; o, c = vals[i]; x = 130 + (j - off) * 25 + sx
+        if x > 960: continue
+        up = c < o; col = GREEN if up else RED
+        y0, y1 = sorted((o, c)); y1 = max(y1, y0 + 6)
+        d.line([(x, y0 - 18 + sy), (x, y1 + 18 + sy)], fill=col, width=3)
+        d.rectangle([x - 8, y0 + sy, x + 8, y1 + sy], fill=col)
+    # spinning clock
+    cx, cy, r = 880 + sx, 380 + sy, 46
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=WHITE, width=6)
+    a = lt * 9; d.line([(cx, cy), (cx + r * 0.8 * math.sin(a), cy - r * 0.8 * math.cos(a))], fill=RED, width=6)
+    d.line([(cx, cy), (cx + r * 0.5 * math.sin(a / 12), cy - r * 0.5 * math.cos(a / 12))], fill=WHITE, width=6)
+    if lt >= tl:
+        fl = max(0, 1 - (lt - tl) / 0.25)
+        if fl > 0: rrect(img, (90, 300, 990, 1000), 34, RED, alpha=int(90 * fl))
+        _stampbox(img, "LOSS?", 660, RED, lt, tl, 110, -8, 520)
+    if lt >= tg - 0.1:
+        q = eo(prog(lt, tg - 0.1, 0.3))
+        ctext(img, (W / 2, 1090), "Strategy?", F(POPB, 52), MUTED, alpha=int(255 * q))
+        if lt >= tg + 0.3: d.line([(380, 1092), (380 + 320 * eo(prog(lt, tg + 0.3, 0.25)), 1092)], fill=RED, width=8)
+    if lt >= ts - 0.15:
+        q = eback(prog(lt, ts - 0.15, 0.4))
+        _glitch(img, (W / 2, 1220), "TRADING STYLE!", F(ANTON, int(96 * (0.7 + 0.3 * q))), WHITE, lt, ts - 0.15, 20)
+
+
+def sc_meter80(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 46), WHITE)
+    tn = sp.wt(sc, sc["n_word"]); tp = sp.wt(sc, sc["pct_word"])
+    sx, sy = _shake(lt, tp + 0.9, 16)
+    cx, cy, R = W / 2 + sx, 860 + sy, 330
+    d = ImageDraw.Draw(img)
+    for k in range(60):
+        a0 = 180 + k * 3; col = GREEN if k < 20 else (GOLD if k < 40 else RED)
+        d.arc([cx - R, cy - R, cx + R, cy + R], a0, a0 + 2.4, fill=col, width=46)
+    if lt >= tn - 0.2:
+        q = eo(prog(lt, tn - 0.2, 0.8))
+        rrect(img, (W / 2 - 230, 420, W / 2 + 230, 520), 50, CARD2, outline=GOLD, width=4)
+        ctext(img, (W / 2, 470), f"{int(500 * q)}+ trades / साल", F(POPB, 44), WHITE)
+    v = 0.0
+    if lt >= tp - 0.5:
+        v = 0.8 * eback(prog(lt, tp - 0.5, 1.1)) + 0.01 * math.sin(lt * 30) * (lt > tp + 0.6)
+    ang = math.radians(180 + 180 * v)
+    d.line([(cx, cy), (cx + (R - 40) * math.cos(ang), cy + (R - 40) * math.sin(ang))], fill=WHITE, width=14)
+    d.ellipse([cx - 30, cy - 30, cx + 30, cy + 30], fill=WHITE)
+    if lt >= tp - 0.5:
+        glow_text(img, (W / 2 + sx, 1010 + sy), f"{int(round(100 * min(v, 0.8)))}%", F(ANTON, 170), RED, RED, 14)
+        ctext(img, (W / 2, 1150), "LOSS में (FY23 · equity cash intraday)", F(POPB, 40), WHITE, alpha=int(255 * clamp(v / 0.8)))
+    ctext(img, (W / 2, 1250), sc["foot"], F(POPM, 26), MUTED)
+
+
+def _icon_bolt(d, cx, cy, s, col):
+    d.polygon([(cx + 10 * s, cy - 60 * s), (cx - 30 * s, cy + 8 * s), (cx - 2 * s, cy + 8 * s), (cx - 12 * s, cy + 60 * s), (cx + 32 * s, cy - 10 * s), (cx + 4 * s, cy - 10 * s)], fill=col)
+def _icon_sun(d, cx, cy, s, col):
+    d.ellipse([cx - 26 * s, cy - 26 * s, cx + 26 * s, cy + 26 * s], fill=col)
+    for k in range(8):
+        a = k * math.pi / 4; d.line([(cx + 36 * s * math.cos(a), cy + 36 * s * math.sin(a)), (cx + 54 * s * math.cos(a), cy + 54 * s * math.sin(a))], fill=col, width=int(8 * s))
+def _icon_wave(d, cx, cy, s, col):
+    pts = [(cx - 60 * s + i * 4 * s, cy + 22 * s * math.sin(i / 30 * 2 * math.pi)) for i in range(31)]
+    d.line(pts, fill=col, width=int(10 * s), joint="curve")
+
+
+def sc_styles3(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 50), WHITE)
+    d = ImageDraw.Draw(img)
+    items = [("SCALPER", "seconds – minutes", _icon_bolt, RED, sc["s1"]), ("INTRADAY", "same day", _icon_sun, GOLD, sc["s2"]), ("SWING", "days – weeks", _icon_wave, GREEN, sc["s3"])]
+    for k, (name, tf, ic, col, wk) in enumerate(items):
+        ta = sp.wt(sc, wk) - 0.15
+        if lt < ta: continue
+        p = eback(prog(lt, ta, 0.35)); y = 440 + k * 270
+        x0 = 110 + (1 - clamp(p)) * (-700 if k % 2 == 0 else 700)
+        sx, sy = _shake(lt, ta + 0.3, 10, 0.3)
+        rrect(img, (x0 + sx, y + sy, x0 + 860 + sx, y + 230 + sy), 34, CARD, outline=col, width=5)
+        ic(d, x0 + 120 + sx, y + 115 + sy, 1.2, col)
+        ctext(img, (x0 + 240 + sx, y + 85 + sy), name, F(ANTON, 80), WHITE, "lm")
+        ctext(img, (x0 + 240 + sx, y + 165 + sy), tf, F(POPB, 40), col, "lm")
+        for j in range(4):  # speed lines
+            ln = (1 - clamp(p)) * 300
+            if ln > 5: d.line([(x0 + 870, y + 50 + j * 40), (x0 + 870 + ln, y + 50 + j * 40)], fill=col, width=4)
+
+
+def sc_screentime(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 50), WHITE)
+    d = ImageDraw.Draw(img)
+    rows = [("SCALPER", "पूरा दिन", 1.0, RED, sc["w1"]), ("INTRADAY", "4–5 घंटे", 0.6, GOLD, sc["w2"]), ("SWING", "कम", 0.15, GREEN, sc["w3"])]
+    for k, (name, lab, frac, col, wk) in enumerate(rows):
+        ta = sp.wt(sc, wk) - 0.3
+        y = 460 + k * 250
+        ctext(img, (110, y), name, F(ANTON, 56), WHITE, "lm")
+        rrect(img, (110, y + 50, 970, y + 130), 40, CARD2)
+        if lt >= ta:
+            p = eo(prog(lt, ta, 1.0)); w = 860 * frac * p
+            rrect(img, (110, y + 50, 110 + max(80, w), y + 130), 40, col)
+            cx, cy = 110 + max(80, w) - 40, y + 90
+            d.ellipse([cx - 28, cy - 28, cx + 28, cy + 28], fill=PURE, outline=col, width=5)
+            a = lt * 8; d.line([(cx, cy), (cx + 18 * math.sin(a), cy - 18 * math.cos(a))], fill=col, width=5)
+            ctext(img, (970, y), lab, F(POPB, 44), col, "rm", alpha=int(255 * p))
+    ctext(img, (W / 2, 1240), sc["foot"], F(POPM, 28), MUTED)
+
+
+def sc_office(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 50), WHITE)
+    tx = sp.wt(sc, sc["x_word"]); tsr = sp.wt(sc, sc["stress_word"]); tm = sp.wt(sc, sc["mist_word"])
+    d = ImageDraw.Draw(img)
+    # office laptop + meeting
+    rrect(img, (300, 420, 780, 720), 20, CARD, outline=WHITE, width=6)
+    rrect(img, (230, 720, 850, 750), 10, WHITE)
+    ctext(img, (540, 520), "MEETING", F(ANTON, 56), WHITE); ctext(img, (540, 600), "10:00 – 6:00", F(POPB, 40), MUTED)
+    for k, (name, col) in enumerate([("SCALPING", RED), ("INTRADAY", GOLD)]):
+        x = 300 + k * 480; y = 860
+        rrect(img, (x - 200, y - 60, x + 200, y + 60), 30, CARD2, outline=col, width=4)
+        ctext(img, (x, y), name, F(ANTON, 60), WHITE)
+        if lt >= tx + k * 0.15:
+            q = eback(prog(lt, tx + k * 0.15, 0.3)); s = 70 * q
+            d.line([(x - s, y - s), (x + s, y + s)], fill=RED, width=16); d.line([(x - s, y + s), (x + s, y - s)], fill=RED, width=16)
+    for k, (lab, t_) in enumerate([("STRESS", tsr), ("MISTAKES", tm)]):
+        if lt < t_ - 0.1: continue
+        q = eback(prog(lt, t_ - 0.1, 0.35)); x = 300 + k * 480; y = 1080
+        sx, sy = _shake(lt, t_, 10, 0.35)
+        rrect(img, (x - 210 * q + sx, y - 70 + sy, x + 210 * q + sx, y + 70 + sy), 35, RED)
+        if q > 0.6:
+            ctext(img, (x - 30 + sx, y + sy), lab, F(ANTON, 62), PURE)
+            ax = x + 140 + sx
+            d.polygon([(ax, y - 40 + sy), (ax - 26, y + sy), (ax + 26, y + sy)], fill=PURE); d.rectangle([ax - 9, y + sy, ax + 9, y + 40 + sy], fill=PURE)
+
 SCENES = dict(hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
               lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
@@ -1393,7 +1543,8 @@ SCENES = dict(hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_cou
               journal=sc_journal, tally=sc_tally, lock=sc_lock, chat=sc_chat, otp=sc_otp, split=sc_split,
               freeze=sc_freeze, balance=sc_balance, timeline=sc_timeline, verdict=sc_verdict, ytfeed=sc_ytfeed,
               yearday=sc_yearday, bigmath=sc_bigmath, cherry=sc_cherry, receipt=sc_receipt,
-              tribute=sc_tribute, growth=sc_growth, giving=sc_giving)
+              tribute=sc_tribute, growth=sc_growth, giving=sc_giving, candlestorm=sc_candlestorm, meter80=sc_meter80,
+              styles3=sc_styles3, screentime=sc_screentime, office=sc_office)
 
 _SP = None
 
@@ -1604,6 +1755,23 @@ def build_audio(sp, out):
             add(pop(600), w(sc["c_word"]), 0.6)
         if ty == "giving":
             add(pop(900), w(sc["simple_word"]), 0.5); add(ding(), w(sc["give_word"]) + 0.6, 0.7)
+        if ty == "candlestorm":
+            for k in range(10): add(tick(), 0.1 + k * 0.33, 0.35)
+            add(boom(1.0), w(sc["loss_word"]), 0.9); add(stamp(), w(sc["loss_word"]), 1.0)
+            add(whoosh(0.4), w(sc["strategy_word"]), 0.5); add(stamp(), w(sc["strategy_word"]) + 0.3, 0.6)
+            add(whoosh(0.6), w(sc["style_word"]) - 0.2, 0.7); add(boom(0.7), w(sc["style_word"]), 0.7)
+        if ty == "meter80":
+            for k in range(12): add(tick(), w(sc["n_word"]) - 0.2 + k * 0.07, 0.5)
+            add(whoosh(0.8), w(sc["pct_word"]) - 0.5, 0.7); add(boom(1.0), w(sc["pct_word"]) + 0.5, 0.9); add(stamp(), w(sc["pct_word"]) + 0.6, 0.8)
+        if ty == "styles3":
+            for k in ("s1", "s2", "s3"): add(whoosh(0.35), w(sc[k]) - 0.2, 0.7); add(boom(0.5), w(sc[k]) + 0.15, 0.6)
+        if ty == "screentime":
+            for k in ("w1", "w2", "w3"):
+                for j in range(8): add(tick(), w(sc[k]) - 0.3 + j * 0.12, 0.4)
+                add(ding(), w(sc[k]) + 0.7, 0.5)
+        if ty == "office":
+            add(pop(700), 0.1, 0.5); add(stamp(), w(sc["x_word"]), 1.0); add(stamp(), w(sc["x_word"]) + 0.15, 0.9)
+            add(boom(0.6), w(sc["stress_word"]), 0.7); add(boom(0.6), w(sc["mist_word"]), 0.7)
         if ty == "outro":
             for lab, wk in sc["cta"]: add(pop(1200), w(wk) - 0.1, 0.8)
     # music: 112 bpm, warm minor-ish chords + kick/hat
@@ -1656,6 +1824,12 @@ def cover(sp, out):
         for k in range(10):
             r, c = divmod(k, 5); person(img, cx - 148 + c * 74, cy - 120 + r * 150, 0.62, RED if k < 9 else GOLD, glow=(k == 9))
         ctext(img, (cx, cy + 170), "9 / 10", F(ANTON, 70), RED)
+    elif cv.get("art") == "styles":
+        rrect(img, (cx - 210, cy - 240, cx + 210, cy + 240), 34, CARD, outline=GOLD, width=5)
+        d = ImageDraw.Draw(img)
+        for k, (nm, col, ic) in enumerate([("SCALPER", RED, _icon_bolt), ("INTRADAY", GOLD, _icon_sun), ("SWING", GREEN, _icon_wave)]):
+            y = cy - 160 + k * 160
+            ic(d, cx - 120, y, 0.8, col); ctext(img, (cx + 40, y), nm, F(ANTON, 56), col)
     elif cv.get("art") == "compound":
         rrect(img, (cx - 210, cy - 240, cx + 210, cy + 240), 34, CARD, outline=GOLD, width=5)
         d = ImageDraw.Draw(img); pts = []
