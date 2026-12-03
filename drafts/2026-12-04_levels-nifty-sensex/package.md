@@ -29,8 +29,8 @@ Hindi/Gujarati retail traders. Objective: saves and follows; teach that levels a
 ## Script (voice in Hindi, Speko Cartesia Kabir, speed 1.1, no extra tempo; word timings from Speko transcription)
 | # | Time | Hindi voice | English meaning |
 |---|---|---|---|
-| 1 | 0.0–7.5 | कल, शुक्रवार चार दिसंबर के लिए, निफ़्टी और सेंसेक्स के रेफ़रेंस लेवल्स, एक नज़र में। सेव कर लीजिए। | Tomorrow, Friday 4 Dec: Nifty and Sensex reference levels at a glance. Save it. |
-| 2 | 7.5–18.1 | पहले निफ़्टी। तीन दिसंबर के हाई, लो और क्लोज़ पर पिवट फ़ॉर्मूला लगाया। ऊपर दो रेज़िस्टेंस, आर वन और आर टू। नीचे दो सपोर्ट, एस वन और एस टू। | First Nifty. Pivot formula on 3 Dec H/L/C. Two resistances above, two supports below. |
+| 1 | 0.0–7.5 | कल, शुक्रवार चार दिसंबर के लिए, निफ्टी और सेंसेक्स के रेफ़रेंस लेवल्स, एक नज़र में। सेव कर लीजिए। | Tomorrow, Friday 4 Dec: Nifty and Sensex reference levels at a glance. Save it. |
+| 2 | 7.5–18.1 | पहले निफ्टी। तीन दिसंबर के हाई, लो और क्लोज़ पर पिवट फ़ॉर्मूला लगाया। ऊपर दो रेज़िस्टेंस, आर वन और आर टू। नीचे दो सपोर्ट, एस वन और एस टू। | First Nifty. Pivot formula on 3 Dec H/L/C. Two resistances above, two supports below. |
 | 3 | 18.1–25.3 | अब सेंसेक्स। इसी फ़ॉर्मूले से, ऊपर आर वन और आर टू, नीचे एस वन और एस टू। हर लेवल स्क्रीन पर है। | Now Sensex, same formula. Every level is on screen. |
 | 4 | 25.3–33.0 | याद रखिए, ये बाय या सेल के लेवल नहीं हैं। लेवल टूट भी सकता है। लेवल पर प्राइस का रिएक्शन देखिए, और हमेशा स्टॉप लॉस रखिए। | These are not buy/sell levels. Levels can break. Watch the reaction; always use a stop loss. |
 | 5 | 33.0–42.5 | रोज़ ऐसे ही लेवल्स के लिए, द एस डी ट्रेडर को फ़ॉलो कीजिए। हम सेबी रजिस्टर्ड नहीं हैं। यह जानकारी सिर्फ़ शैक्षणिक है, निवेश सलाह नहीं। | Follow The SD Trader for daily levels. Not SEBI-registered; educational only, not advice. |
