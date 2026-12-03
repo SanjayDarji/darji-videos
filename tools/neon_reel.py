@@ -1606,7 +1606,165 @@ def sc_rules3(img, sp, sc, lt):
         ctext(img, (290 + x + sx, y + 40 + sy), t2, F(POPM, 28), MUTED, "lm")
 
 
-SCENES = dict(hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
+_BTCPTS = [(0.00, 126080), (0.06, 111000), (0.12, 104000), (0.19, 93470), (0.24, 87508), (0.34, 96000), (0.45, 84000),
+           (0.56, 90000), (0.67, 80000), (0.78, 86000), (0.88, 77004), (0.95, 59818), (1.00, 51013)]
+
+
+def _btc_xy(u, x0, x1, y0, y1, lo=45000, hi=130000):
+    for (ua, pa), (ub, pb) in zip(_BTCPTS, _BTCPTS[1:]):
+        if ua <= u <= ub:
+            q = (u - ua) / (ub - ua); p = pa + (pb - pa) * q
+            p += 1800 * math.sin(u * 140) * math.sin(u * 37) * (0 if u > 0.94 else 1)
+            break
+    else: p = _BTCPTS[-1][1]
+    return x0 + (x1 - x0) * u, y1 - (p - lo) / (hi - lo) * (y1 - y0), p
+
+
+def _btc_coin(img, cx, cy, r, alpha=255):
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=GOLD + (alpha,), outline=WHITE + (alpha,), width=max(2, r // 12))
+    d.text((cx, cy + 2), "B", font=F(ANTON, int(r * 1.3)), fill=PURE + (alpha,), anchor="mm")
+    for k in (-1, 1): d.line([(cx + k * r * 0.14, cy - r * 0.78), (cx + k * r * 0.14, cy + r * 0.78)], fill=PURE + (alpha,), width=max(2, r // 14))
+    img.alpha_composite(lay)
+
+
+def sc_btcchart(img, sp, sc, lt):
+    tp = sp.wt(sc, sc["pct_word"]); tdy = sp.wt(sc, sc["day_word"])
+    sx, sy = _shake(lt, tdy, 20); s2x, s2y = _shake(lt, tp, 12)
+    sx += s2x; sy += s2y
+    x0, x1, y0, y1 = 150, 960, 520, 1180
+    rrect(img, (80 + sx, 300 + sy, 1000 + sx, 1260 + sy), 36, CARD, outline=LINE, width=3)
+    _btc_coin(img, 160 + sx, 380 + sy, 46)
+    ctext(img, (225 + sx, 362 + sy), "BITCOIN · USD", F(POPB, 30), MUTED, "lm")
+    draw = eo(prog(lt, 0.15, 2.4))
+    _, _, pnow = _btc_xy(draw, x0, x1, y0, y1)
+    ctext(img, (225 + sx, 412 + sy), f"${pnow:,.0f}", F(ANTON, 62), RED if draw > 0.5 else WHITE, "lm")
+    d = ImageDraw.Draw(img)
+    for lv in (60000, 90000, 120000):
+        yy = y1 - (lv - 45000) / 85000 * (y1 - y0)
+        for xx in range(x0, x1, 26): d.line([(xx + sx, yy + sy), (xx + 12 + sx, yy + sy)], fill=LINE, width=2)
+        ctext(img, (x1 + 8 + sx, yy + sy), f"{lv // 1000}K", F(POPB, 22), MUTED, "lm")
+    n = max(2, int(220 * draw)); pts = [_btc_xy(i / 220, x0, x1, y0, y1)[:2] for i in range(n)]
+    pts = [(x + sx, y + sy) for x, y in pts]
+    poly = pts + [(pts[-1][0], y1 + sy), (pts[0][0], y1 + sy)]
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); ImageDraw.Draw(lay).polygon(poly, fill=RED + (40,)); img.alpha_composite(lay)
+    d = ImageDraw.Draw(img); d.line(pts, fill=RED, width=7, joint="curve")
+    hx, hy = pts[-1]; pr = 14 + 6 * math.sin(lt * 8)
+    d.ellipse([hx - pr, hy - pr, hx + pr, hy + pr], fill=RED, outline=PURE, width=3)
+    px, py = pts[0]
+    d.ellipse([px - 12, py - 12, px + 12, py + 12], fill=GOLD)
+    ctext(img, (px + 30, py - 4), "PEAK $126K · OCT 2025", F(POPB, 26), GOLD, "lm")
+    ctext(img, (x0 + sx, y1 + 38 + sy), "OCT 2025", F(POPB, 22), MUTED, "lm")
+    ctext(img, (x1 + sx, y1 + 38 + sy), "3 DEC 2026", F(POPB, 22), MUTED, "rm")
+    if lt >= tp - 0.1:
+        _stampbox(img, "-57%", 700, RED, lt, tp - 0.1, 120, -6, 380)
+    if lt >= tdy - 0.1:
+        q = eback(prog(lt, tdy - 0.1, 0.35))
+        rrect(img, (600 + sx, 860 + sy, 960 + sx, 990 + sy), 26, RED, alpha=int(255 * clamp(q)))
+        ctext(img, (780 + sx, 925 + sy), "1 DAY: ~-13%", F(ANTON, int(54 * (0.6 + 0.4 * q))), PURE)
+    ctext(img, (W / 2, 1300), "Key points: Fortune / FXStreet price data · path between them simplified", F(POPM, 22), MUTED)
+
+
+def sc_quantum(img, sp, sc, lt):
+    tq = sp.wt(sc, sc["q_word"]); tn = sp.wt(sc, sc["nsa_word"]); tpn = sp.wt(sc, sc["panic_word"]); tpr = sp.wt(sc, sc["proof_word"])
+    glow_text(img, (W / 2, 330), "धक्का 1 · QUANTUM SCARE", F(POPB, 50), WHITE, GOLD, 8)
+    sx, sy = _shake(lt, tpn, 24, 0.6)
+    cx, cy = W / 2 + sx, 800 + sy
+    if lt >= tpn and lt < tpr:
+        fl = 0.5 + 0.5 * math.sin(lt * 14)
+        rrect(img, (60, 420, 1020, 1280), 40, RED, alpha=int(40 * fl))
+    _padlock(img, cx, cy - 60, 1.0, GOLD if lt < tpn else (GREEN if lt >= tpr else RED), 0.0)
+    _btc_coin(img, cx, cy + 60, 62)
+    d = ImageDraw.Draw(img)
+    if tpn <= lt < tpr + 0.3:
+        a = int(255 * (1 - prog(lt, tpr, 0.3)))
+        lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+        for seg in ([(cx - 40, cy - 30), (cx - 10, cy + 20), (cx - 50, cy + 70), (cx - 20, cy + 140)], [(cx + 60, cy - 10), (cx + 30, cy + 50), (cx + 80, cy + 110)]):
+            ld.line(seg, fill=INK + (a,), width=7)
+        img.alpha_composite(lay)
+        for k in range(3):
+            ang = lt * 2 + k * 2.1
+            ctext(img, (cx + 300 * math.cos(ang), cy - 40 + 160 * math.sin(ang)), "?", F(ANTON, 110), RED, alpha=a)
+    if lt >= tq - 0.2 and lt < tn:
+        q = eo(prog(lt, tq - 0.2, 0.3))
+        ctext(img, (W / 2, 470), "AI + QUANTUM computer = encryption खतरा?", F(POPB, 36), MUTED, alpha=int(255 * q))
+    if lt >= tn - 0.2:
+        q = eback(prog(lt, tn - 0.2, 0.4)); y = 420 + (1 - clamp(q)) * -150
+        rrect(img, (110, y, 970, y + 120), 30, CARD, outline=LINE, width=3)
+        rrect(img, (140, y + 25, 210, y + 95), 18, INK)
+        ctext(img, (175, y + 60), "!", F(ANTON, 52), GOLD)
+        ctext(img, (240, y + 42), "US NSA · security alert", F(POPB, 28), MUTED, "lm")
+        ctext(img, (240, y + 86), "\"Post-quantum upgrade तेज़ करो\"", F(POPB, 32), WHITE, "lm")
+    if lt >= tpr - 0.1:
+        _stampbox(img, "NO PUBLIC PROOF", 1150, GREEN, lt, tpr - 0.1, 76, -4, 760)
+        ctext(img, (W / 2, 1270), "कि Bitcoin की cryptography टूटी है", F(POPB, 32), GZTXT)
+
+
+def sc_dominoes(img, sp, sc, lt):
+    glow_text(img, (W / 2, 330), sc["title"], F(POPB, 50), WHITE, GOLD, 8)
+    items = sc["items"]; base = 1060; d = ImageDraw.Draw(img)
+    d.rounded_rectangle([70, base, 1010, base + 16], 8, fill=LINE)
+    for k, (lab, val, wk) in enumerate(items):
+        ta = -1 if wk < 0 else sp.wt(sc, wk)
+        f = 1.0 if wk < 0 else (eo(prog(lt, ta, 0.45)) if lt >= ta else 0)
+        last = k == len(items) - 1
+        ang = (50 if last else 32) * f; x = 100 + k * 200; w_, h_ = 110, 330
+        rad = math.radians(ang)
+        D = Image.new("RGBA", (w_, h_), (0, 0, 0, 0)); dd = ImageDraw.Draw(D)
+        col = RED if f > 0.5 else GOLD
+        dd.rounded_rectangle([0, 0, w_ - 1, h_ - 1], 22, fill=CARD + (255,), outline=col + (255,), width=8)
+        L = Image.new("RGBA", (h_, w_), (0, 0, 0, 0)); ImageDraw.Draw(L).text((h_ / 2, w_ / 2), lab, font=F(ANTON, 44), fill=col + (255,), anchor="mm")
+        D.alpha_composite(L.rotate(90, expand=True))
+        R = D.rotate(-ang, expand=True, resample=Image.BICUBIC)
+        # bottom-right pivot: compute where the pivot lands after rotation about center
+        px, py = w_ / 2, h_ / 2
+        vx, vy = w_ / 2, h_ / 2  # pivot relative to center
+        rx = vx * math.cos(rad) - vy * math.sin(rad); ry = vx * math.sin(rad) + vy * math.cos(rad)
+        pivx, pivy = x + w_, base
+        img.alpha_composite(R, (int(pivx - rx - R.width / 2), int(pivy - ry - R.height / 2)))
+        if f > 0.6:
+            q = eback(prog(lt, max(ta, 0) + 0.25, 0.35)) if wk >= 0 else 1
+            ctext(img, (x + 60, base + 80), val, F(POPB, int(46 * (0.6 + 0.4 * clamp(q)))), RED)
+    tb = sp.wt(sc, sc["buyer_word"])
+    if lt >= tb - 0.2:
+        _stampbox(img, "ज़्यादातर BUYERS (LONGS) साफ़", 1250, RED, lt, tb - 0.2, 46, -3, 820)
+
+
+def sc_btcladder(img, sp, sc, lt):
+    glow_text(img, (W / 2, 330), "अब आगे क्या? · LEVELS", F(POPB, 50), WHITE, GOLD, 8)
+    x0, x1, y0, y1 = 150, 930, 430, 1230
+    lo, hi = 47000, 63000
+    def Y(p): return y1 - (p - lo) / (hi - lo) * (y1 - y0)
+    rrect(img, (90, 400, 990, 1260), 36, CARD, outline=LINE, width=3)
+    d = ImageDraw.Draw(img)
+    for lv, lab, col, wk in sc["levels"]:
+        ta = sp.wt(sc, wk); col = tuple(col)
+        if lt < ta - 0.3: continue
+        q = eo(prog(lt, ta - 0.3, 0.5)); y = Y(lv); xe = x0 + (x1 - x0) * q
+        d.line([(x0, y), (xe, y)], fill=col, width=8)
+        rrect(img, (x0, y - 70, x0 + 440, y - 14), 16, col, alpha=int(255 * q))
+        ctext(img, (x0 + 16, y - 42), f"${lv // 1000}K · {lab}", F(POPB, 30), PURE, "lm", alpha=int(255 * q))
+        if lt < ta + 0.5:
+            pr = 30 * (1 - prog(lt, ta, 0.5)); d.ellipse([xe - pr, y - pr, xe + pr, y + pr], outline=col, width=4)
+    # price ball bobbing near 51.4K
+    p = 51400 + 700 * math.sin(lt * 2.2) + 300 * math.sin(lt * 5.3)
+    bx, by = 800, Y(p)
+    for k in range(1, 3):
+        tx = 800 - k * 90; tp = 51400 + 700 * math.sin((lt - k * 0.25) * 2.2)
+        d.ellipse([tx - 6, Y(tp) - 6, tx + 6, Y(tp) + 6], fill=MUTED)
+    _btc_coin(img, bx, by, 40)
+    ctext(img, (bx + 52, by), "~$51K", F(ANTON, 38), WHITE, "lm")
+    tf = sp.wt(sc, sc["fed_word"])
+    if lt >= tf - 0.2:
+        q = eback(prog(lt, tf - 0.2, 0.4)); s = 0.6 + 0.4 * clamp(q) + 0.04 * math.sin(lt * 9)
+        cw, ch = 300 * s, 200 * s; cx, cy = 760, 760
+        rrect(img, (cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2), 26, PAGE, outline=RED, width=6)
+        rrect(img, (cx - cw / 2, cy - ch / 2, cx + cw / 2, cy - ch / 2 + 60 * s), 26, RED)
+        ctext(img, (cx, cy - ch / 2 + 30 * s), "FED", F(ANTON, int(40 * s)), PURE)
+        ctext(img, (cx, cy + 30 * s), "9 DEC", F(ANTON, int(78 * s)), INK)
+
+
+SCENES = dict(btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
               lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
               donut=sc_donut, doubling=sc_doubling, toggles=sc_toggles, scale=sc_scale, tiles=sc_tiles,
@@ -1851,6 +2009,23 @@ def build_audio(sp, out):
             for k_, wk in sc["words_at"].items(): add(whoosh(0.3), w(wk) - 0.2, 0.4); add(pop(1300 if k_[0] == "R" else 600 if k_[0] == "S" else 900), w(wk), 0.7)
         if ty == "rules3":
             for k_, r_ in enumerate(sc["rows"]): add(stamp() if k_ == 0 else pop(500) if k_ == 1 else ding(), w(r_[2]) - 0.1, 0.8)
+        if ty == "btcchart":
+            add(whoosh(0.8), 0.1, 0.6)
+            for k in range(16): add(tick(), 0.2 + k * 0.14, 0.35)
+            add(boom(0.8), w(sc["pct_word"]), 0.8); add(stamp(), w(sc["pct_word"]), 0.9)
+            add(boom(1.0), w(sc["day_word"]), 0.9); add(whoosh(0.4), w(sc["day_word"]) - 0.3, 0.6)
+        if ty == "quantum":
+            add(whoosh(0.5), w(sc["nsa_word"]) - 0.3, 0.6); add(ding(), w(sc["nsa_word"]), 0.6)
+            add(boom(1.0), w(sc["panic_word"]), 0.9)
+            for k in range(6): add(pop(500 + k * 90), w(sc["panic_word"]) + 0.2 + k * 0.18, 0.35)
+            add(stamp(), w(sc["proof_word"]), 1.0); add(ding(), w(sc["proof_word"]) + 0.3, 0.5)
+        if ty == "dominoes":
+            for lab, val, wk in sc["items"]:
+                if wk >= 0: add(whoosh(0.35), w(wk) - 0.1, 0.6); add(boom(0.6), w(wk) + 0.35, 0.8); add(stamp(), w(wk) + 0.4, 0.6)
+            add(stamp(), w(sc["buyer_word"]), 0.9)
+        if ty == "btcladder":
+            for lv, lab, col, wk in sc["levels"]: add(whoosh(0.35), w(wk) - 0.35, 0.5); add(pop(900), w(wk), 0.6)
+            add(stamp(), w(sc["fed_word"]), 0.9); add(ding(), w(sc["fed_word"]) + 0.3, 0.5)
         if ty == "outro":
             for lab, wk in sc["cta"]: add(pop(1200), w(wk) - 0.1, 0.8)
     # music: 112 bpm, warm minor-ish chords + kick/hat
@@ -1940,6 +2115,16 @@ def cover(sp, out):
         glow_text(img, (cx, cy + 10), "₹84,508", F(ANTON, 96), RED, RED, 12)
         d = ImageDraw.Draw(img); pts = [(cx - 160, cy + 110), (cx - 90, cy + 95), (cx - 30, cy + 115), (cx + 20, cy + 100), (cx + 70, cy + 150), (cx + 120, cy + 140), (cx + 160, cy + 190)]
         d.line(pts, fill=RED, width=9)
+    elif cv.get("art") == "btc":
+        rrect(img, (cx - 210, cy - 240, cx + 210, cy + 240), 40, CARD, outline=RED, width=5)
+        _btc_coin(img, cx - 120, cy - 165, 50)
+        ctext(img, (cx - 55, cy - 165), "BTC", F(ANTON, 54), WHITE, "lm")
+        pts = [_btc_xy(i / 80, cx - 175, cx + 175, cy - 90, cy + 170)[:2] for i in range(81)]
+        d = ImageDraw.Draw(img); d.line(pts, fill=RED, width=9, joint="curve")
+        d.ellipse([pts[-1][0] - 16, pts[-1][1] - 16, pts[-1][0] + 16, pts[-1][1] + 16], fill=RED, outline=PURE, width=3)
+        st = Image.new("RGBA", (300, 120), (0, 0, 0, 0)); sd = ImageDraw.Draw(st)
+        sd.rounded_rectangle([5, 5, 295, 115], 24, fill=RED + (255,)); sd.text((150, 60), "-57%", font=F(ANTON, 80), fill=PURE + (255,), anchor="mm")
+        st = st.rotate(-8, expand=True, resample=Image.BICUBIC); img.alpha_composite(st, (int(cx - 30 - st.width / 2), int(cy + 150 - st.height / 2)))
     elif cv.get("art") == "lock":
         rrect(img, (cx - 200, cy - 230, cx + 200, cy + 230), 34, CARD, outline=RED, width=5)
         _padlock(img, cx, cy - 40, 0.6, RED, 1.0)
