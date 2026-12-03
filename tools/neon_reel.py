@@ -1535,6 +1535,77 @@ def sc_office(img, sp, sc, lt):
             ax = x + 140 + sx
             d.polygon([(ax, y - 40 + sy), (ax - 26, y + sy), (ax + 26, y + sy)], fill=PURE); d.rectangle([ax - 9, y + sy, ax + 9, y + 40 + sy], fill=PURE)
 
+# ---------------------------------------------------------------- daily reference levels (pivot ladder)
+def _fmt_lv(v): return f"{int(v + 0.5):,}"
+
+
+def sc_lvhook(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["kick"], F(POPB, 48), GOLD)
+    a = eback(prog(lt, 0.05, 0.45))
+    glow_text(img, (W / 2, 500), sc["l1"], F(POPB, 120), WHITE, ACC, 18, scale=0.6 + 0.4 * a)
+    ti = sp.wt(sc, sc["idx_word"])
+    if lt >= ti - 0.1:
+        q = eback(prog(lt, ti - 0.1, 0.4))
+        glow_text(img, (W / 2, 660), sc["l2"], F(ANTON, 130), GOLD, GOLD, 18, scale=0.6 + 0.4 * q)
+    tr = sp.wt(sc, sc["ref_word"])
+    for k, (n, lab, col) in enumerate((("2", "RESISTANCE", RED), ("2", "SUPPORT", GREEN))):
+        if lt < tr - 0.1 + k * 0.25: continue
+        q = eback(prog(lt, tr - 0.1 + k * 0.25, 0.4)); x = 300 + k * 480; y = 920
+        rrect(img, (x - 200 * q, y - 140 * q, x + 200 * q, y + 140 * q), 36, CARD, outline=col, width=5)
+        if q > 0.6:
+            ctext(img, (x, y - 30), n, F(ANTON, 150), col)
+            ctext(img, (x, y + 90), lab, F(POPB, 40), WHITE)
+    ts = sp.wt(sc, sc["save_word"])
+    if lt >= ts - 0.1: _stampbox(img, sc["stamp"], 1200, GOLD, lt, ts - 0.1, 60, -4, 640)
+
+
+def sc_ladder(img, sp, sc, lt):
+    ctext(img, (W / 2, 320), sc["title"], F(ANTON, 88), WHITE)
+    ctext(img, (W / 2, 405), sc["sub"], F(POPB, 34), MUTED)
+    lv = sc["levels"]; order = ["R2", "R1", "P", "S1", "S2"]
+    y0, y1 = 500, 1150; vals = [lv[k] for k in order]; hi, lo = max(vals), min(vals); pad = (hi - lo) * 0.1
+    Y = lambda v: y1 - (y1 - y0) * (v - lo + pad) / (hi - lo + 2 * pad)
+    d = ImageDraw.Draw(img)
+    rrect(img, (90, y0 - 50, 990, y1 + 50), 34, CARD, outline=LINE, width=3)
+    for k in order:
+        ta = sp.wt(sc, sc["words_at"][k])
+        if lt < ta - 0.15: continue
+        q = eo(prog(lt, ta - 0.15, 0.45)); pop = eback(prog(lt, ta - 0.15, 0.35))
+        col = RED if k[0] == "R" else GREEN if k[0] == "S" else GOLD
+        y = Y(lv[k]); x_end = 130 + (950 - 130) * q
+        d.rounded_rectangle([130, y - 4, x_end, y + 4], 4, fill=col)
+        lab = "PIVOT" if k == "P" else k
+        bw = 90 if k != "P" else 120
+        rrect(img, (150, y - 34 - 30, 150 + bw * 2 * pop, y + 34 - 30), 22, col)
+        if pop > 0.6:
+            ctext(img, (150 + bw, y - 30), lab, F(POPB, 34), PILLTXT if k != "P" else PILLTXT)
+            kind = "" if k == "P" else ("Resistance" if k[0] == "R" else "Support")
+            ctext(img, (150 + bw * 2 + 22, y - 30), kind, F(POPB, 28), col, "lm")
+            glow_text(img, (800, y - 32), _fmt_lv(lv[k]), F(ANTON, 76), WHITE, col, 8, scale=0.85 + 0.15 * pop)
+    ctext(img, (W / 2, 1255), sc["foot"], F(POPM, 24), MUTED)
+
+
+def _ic_x(d, x, y, col): d.line([(x - 22, y - 22), (x + 22, y + 22)], fill=PURE, width=11); d.line([(x - 22, y + 22), (x + 22, y - 22)], fill=PURE, width=11)
+def _ic_bang(d, x, y, col): d.rounded_rectangle([x - 7, y - 30, x + 7, y + 10], 6, fill=PURE); d.ellipse([x - 8, y + 18, x + 8, y + 34], fill=PURE)
+def _ic_tick(d, x, y, col): d.line([(x - 24, y + 2), (x - 6, y + 22), (x + 26, y - 20)], fill=PURE, width=11, joint="curve")
+
+
+def sc_rules3(img, sp, sc, lt):
+    ctext(img, (W / 2, 330), sc["title"], F(POPB, 50), WHITE)
+    d = ImageDraw.Draw(img)
+    for k, (t1, t2, wk) in enumerate(sc["rows"]):
+        ta = sp.wt(sc, wk)
+        if lt < ta - 0.15: continue
+        p = eback(prog(lt, ta - 0.15, 0.4)); y = 540 + k * 250; x = (1 - p) * 900
+        col = (RED, GOLD, GREEN)[k]
+        sx, sy = _shake(lt, ta, 10, 0.3) if k == 1 else (0, 0)
+        rrect(img, (100 + x + sx, y - 100 + sy, 980 + x + sx, y + 100 + sy), 38, CARD, outline=col, width=5)
+        cx = 200 + x + sx; d.ellipse([cx - 52, y - 52 + sy, cx + 52, y + 52 + sy], fill=col)
+        (_ic_x, _ic_bang, _ic_tick)[k](d, cx, y + sy, col)
+        ctext(img, (290 + x + sx, y - 25 + sy), t1, F(POPB, 46), WHITE, "lm")
+        ctext(img, (290 + x + sx, y + 40 + sy), t2, F(POPM, 28), MUTED, "lm")
+
+
 SCENES = dict(hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
               lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
@@ -1544,7 +1615,8 @@ SCENES = dict(hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_cou
               freeze=sc_freeze, balance=sc_balance, timeline=sc_timeline, verdict=sc_verdict, ytfeed=sc_ytfeed,
               yearday=sc_yearday, bigmath=sc_bigmath, cherry=sc_cherry, receipt=sc_receipt,
               tribute=sc_tribute, growth=sc_growth, giving=sc_giving, candlestorm=sc_candlestorm, meter80=sc_meter80,
-              styles3=sc_styles3, screentime=sc_screentime, office=sc_office)
+              styles3=sc_styles3, screentime=sc_screentime, office=sc_office,
+              lvhook=sc_lvhook, ladder=sc_ladder, rules3=sc_rules3)
 
 _SP = None
 
@@ -1772,6 +1844,13 @@ def build_audio(sp, out):
         if ty == "office":
             add(pop(700), 0.1, 0.5); add(stamp(), w(sc["x_word"]), 1.0); add(stamp(), w(sc["x_word"]) + 0.15, 0.9)
             add(boom(0.6), w(sc["stress_word"]), 0.7); add(boom(0.6), w(sc["mist_word"]), 0.7)
+        if ty == "lvhook":
+            add(boom(0.8), 0.05, 0.7); add(whoosh(0.4), w(sc["idx_word"]) - 0.2, 0.6)
+            add(pop(700), w(sc["ref_word"]), 0.7); add(pop(1100), w(sc["ref_word"]) + 0.25, 0.7); add(stamp(), w(sc["save_word"]), 0.9)
+        if ty == "ladder":
+            for k_, wk in sc["words_at"].items(): add(whoosh(0.3), w(wk) - 0.2, 0.4); add(pop(1300 if k_[0] == "R" else 600 if k_[0] == "S" else 900), w(wk), 0.7)
+        if ty == "rules3":
+            for k_, r_ in enumerate(sc["rows"]): add(stamp() if k_ == 0 else pop(500) if k_ == 1 else ding(), w(r_[2]) - 0.1, 0.8)
         if ty == "outro":
             for lab, wk in sc["cta"]: add(pop(1200), w(wk) - 0.1, 0.8)
     # music: 112 bpm, warm minor-ish chords + kick/hat
@@ -1815,7 +1894,7 @@ def cover(sp, out):
     cv = sp.s["cover"]
     img = background(2.0, (60, 40, 140))
     glow_text(img, (W / 2, 300), cv["tag"], F(POPB, 40), GOLD, GOLD, 8)
-    glow_text(img, (W / 2, 470), cv["l1"], F(ANTON, 150), WHITE, ACC, 20)
+    glow_text(img, (W / 2, 470), cv["l1"], F(POPB if any(ord(ch) > 127 for ch in cv["l1"]) else ANTON, 130 if any(ord(ch) > 127 for ch in cv["l1"]) else 150), WHITE, ACC, 20)
     glow_text(img, (W / 2, 640), cv["l2"], F(ANTON, 150), GOLD, GOLD, 24)
     ctext(img, (W / 2, 790), cv["hook"], F(POPB, 54), WHITE)
     cx, cy = 300, 1220
@@ -1887,6 +1966,16 @@ def cover(sp, out):
             d.rounded_rectangle([x - 28, base - h, x + 28, base], 10, fill=RED if k == 4 else (230, 120, 90))
             ctext(img, (x, base - h - 22), f"{v}K", F(POPB, 26), RED)
         ctext(img, (cx, cy + 175), "−₹31,000", F(ANTON, 64), RED)
+    elif cv.get("art") == "levels":
+        rrect(img, (cx - 210, 990, cx + 210, 1470), 34, CARD, outline=GOLD, width=5)
+        y = 1024
+        for nm, rows in cv["levels"]:
+            ctext(img, (cx, y), nm, F(ANTON, 38), GOLD); y += 44
+            for lab, v in rows:
+                col = RED if lab[0] == "R" else GREEN
+                rrect(img, (cx - 180, y - 17, cx - 104, y + 17), 17, col); ctext(img, (cx - 142, y), lab, F(POPB, 22), PILLTXT)
+                ctext(img, (cx + 180, y), _fmt_lv(v), F(ANTON, 38), WHITE, "rm"); y += 42
+            y += 18
     else:
         rrect(img, (cx - 200, cy - 230, cx + 200, cy + 230), 34, PAGE, outline=LINE, width=4)
         rrect(img, (cx - 200, cy - 230, cx + 200, cy - 140), 34, RED)

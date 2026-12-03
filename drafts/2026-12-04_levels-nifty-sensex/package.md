@@ -1,4 +1,6 @@
-# Reel package: Nifty & Sensex reference levels for Fri 4 Dec 2026 (DRAFT, new style)
+# REFERENCE LEVELS · 4 DEC: Nifty & Sensex (DRAFT, new style)
+neon_reel ivory (same look as the Reality Check series). New scenes: lvhook, ladder, rules3; cover art: levels.
+Build: python3 -I build_spec.py && python3 -I ../../tools/neon_reel.py . render (needs Anton font).
 
 **Status:** draft, awaiting owner approval. New style (daily levels), so it is kept in drafts/, not reels/.
 **Series:** Technical Analysis Simplified (daily "reference levels" format). No DAY tag used.
@@ -24,7 +26,7 @@ Hindi/Gujarati retail traders. Objective: saves and follows; teach that levels a
   - Sensex: R2 84,691 · R1 84,029 · P 83,515 · S1 82,853 · S2 82,339
 - "Strong" is not used on screen: pivot levels have no proven strength, and calling them strong implies they will hold.
 
-## Script (voice in Hindi, Speko Cartesia Kabir, speed 1.1, then atempo 1.12)
+## Script (voice in Hindi, Speko Cartesia Kabir, speed 1.1, no extra tempo; word timings from Speko transcription)
 | # | Time | Hindi voice | English meaning |
 |---|---|---|---|
 | 1 | 0.0–7.5 | कल, शुक्रवार चार दिसंबर के लिए, निफ़्टी और सेंसेक्स के रेफ़रेंस लेवल्स, एक नज़र में। सेव कर लीजिए। | Tomorrow, Friday 4 Dec: Nifty and Sensex reference levels at a glance. Save it. |
@@ -33,7 +35,7 @@ Hindi/Gujarati retail traders. Objective: saves and follows; teach that levels a
 | 4 | 25.3–33.0 | याद रखिए, ये बाय या सेल के लेवल नहीं हैं। लेवल टूट भी सकता है। लेवल पर प्राइस का रिएक्शन देखिए, और हमेशा स्टॉप लॉस रखिए। | These are not buy/sell levels. Levels can break. Watch the reaction; always use a stop loss. |
 | 5 | 33.0–42.5 | रोज़ ऐसे ही लेवल्स के लिए, द एस डी ट्रेडर को फ़ॉलो कीजिए। हम सेबी रजिस्टर्ड नहीं हैं। यह जानकारी सिर्फ़ शैक्षणिक है, निवेश सलाह नहीं। | Follow The SD Trader for daily levels. Not SEBI-registered; educational only, not advice. |
 
-## Storyboard and visuals
+## Storyboard and visuals (timings above are for the voice clips; video is 45.7 s with 0.3 s gaps)
 1. Hook: date pill, "कल के LEVELS", "NIFTY · SENSEX", "2 Resistance / 2 Support" cards pop in.
 2. Nifty ladder: 3 Dec H/L/C line, then Pivot, R1, R2, S1, S2 draw in one by one (highlighted as named).
 3. Sensex ladder: same animation.
