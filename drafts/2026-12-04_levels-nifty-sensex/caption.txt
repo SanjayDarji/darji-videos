@@ -1,0 +1,15 @@
+📊 कल (शुक्रवार, 4 दिसंबर) के Nifty और Sensex reference levels, एक नज़र में।
+
+NIFTY 50: R2 25,989 · R1 25,819 · Pivot 25,650 · S1 25,480 · S2 25,311
+SENSEX: R2 84,691 · R1 84,029 · Pivot 83,515 · S1 82,853 · S2 82,339
+
+कैसे बने: 3 दिसंबर 2026 के High, Low, Close पर pivot formula। स्रोत: NSE/BSE index data (Yahoo Finance के ज़रिए), 3 Dec 2026 close।
+ये buy/sell के levels नहीं हैं। Level टूट भी सकता है; level पर price का reaction देखें और risk अपने हिसाब से संभालें।
+
+💾 Save करें · आप pivot के अलावा कौन-सा level देखते हैं? Comment में बताइए।
+
+⚠️ हम SEBI रजिस्टर्ड नहीं हैं। यह जानकारी सिर्फ़ शैक्षणिक है, निवेश सलाह नहीं।
+
+Disclaimer: This content is for educational and informational purposes only and does not constitute investment advice, a recommendation, or a buy/sell signal. Stock market investments are subject to market risks. Please do your own research before making any investment decisions.
+
+#TheSDTrader #Nifty50 #Sensex #PivotPoints #SupportAndResistance #StockMarketHindi #TechnicalAnalysis
