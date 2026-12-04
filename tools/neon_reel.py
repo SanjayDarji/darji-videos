@@ -1764,7 +1764,174 @@ def sc_btcladder(img, sp, sc, lt):
         ctext(img, (cx, cy + 30 * s), "9 DEC", F(ANTON, int(78 * s)), INK)
 
 
-SCENES = dict(btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
+def _rbi_bank(img, cx, cy, s, col, label):
+    d = ImageDraw.Draw(img)
+    d.polygon([(cx - 90 * s, cy - 40 * s), (cx, cy - 95 * s), (cx + 90 * s, cy - 40 * s)], fill=col)
+    for k in range(4):
+        x = cx - 60 * s + k * 40 * s; d.rectangle([x - 9 * s, cy - 32 * s, x + 9 * s, cy + 40 * s], fill=col)
+    d.rectangle([cx - 95 * s, cy + 42 * s, cx + 95 * s, cy + 58 * s], fill=col)
+    ctext(img, (cx, cy + 95 * s), label, F(POPB, int(34 * s)), WHITE)
+
+
+def sc_ratejump(img, sp, sc, lt):
+    tj = sp.wt(sc, sc["jump_word"]); t6 = sp.wt(sc, sc["six_word"]); te = sp.wt(sc, sc["exp_word"])
+    sx, sy = _shake(lt, tj, 18)
+    ctext(img, (W / 2, 330), "RBI REPO RATE", F(ANTON, 70), WHITE)
+    v = 5.50 + 0.50 * eo(prog(lt, tj, 1.0)) if lt >= tj else 5.50
+    col = RED if lt >= tj else WHITE
+    glow_text(img, (W / 2 + sx, 470 + sy), f"{v:.2f}%", F(ANTON, 170), col, RED if lt >= tj else GOLD, 10)
+    if lt >= tj:
+        q = eback(prog(lt, tj, 0.4))
+        rrect(img, (W / 2 - 150 + sx, 580 + sy, W / 2 + 150 + sx, 650 + sy), 30, RED, alpha=int(255 * clamp(q)))
+        ctext(img, (W / 2 + sx, 615 + sy), "+0.50% HIKE", F(ANTON, 46), PURE)
+    # step history
+    hist = sc["hist"]; x0, x1, y0, y1 = 140, 940, 760, 1050
+    rrect(img, (90, 690, 990, 1110), 32, CARD, outline=LINE, width=3)
+    def Y(r): return y1 - (r - 5.0) / 1.2 * (y1 - y0)
+    d = ImageDraw.Draw(img); n = len(hist); seg = (x1 - x0) / n
+    reveal = eo(prog(lt, 0.2, 2.0))
+    for i, (lab, r) in enumerate(hist):
+        if i / n > reveal: break
+        last = i == n - 1
+        if last and lt < tj: r = hist[i - 1][1]
+        xa, xb = x0 + i * seg, x0 + (i + 1) * seg
+        c = RED if last and lt >= tj else (GREEN if r < 5.5 else GOLD)
+        d.line([(xa + 6, Y(r)), (xb - 6, Y(r))], fill=c, width=12)
+        if i: d.line([(xa + 6, Y(hist[i - 1][1] if not (last and lt < tj) else r)), (xa + 6, Y(r))], fill=LINE, width=4)
+        ctext(img, ((xa + xb) / 2, Y(r) - 30), f"{r:.2f}", F(POPB, 28), c)
+        ctext(img, ((xa + xb) / 2, y1 + 30), lab, F(POPB, 24), MUTED)
+    if lt >= te - 0.2:
+        q = eo(prog(lt, te - 0.2, 0.5)); by = 1140
+        for k, (lab, val, c) in enumerate([("EXPECTED", 0.25, MUTED), ("ACTUAL", 0.50, RED)]):
+            y = by + k * 80; w_ = 560 * val / 0.5 * q
+            ctext(img, (110, y + 30), lab, F(POPB, 30), c, "lm")
+            rrect(img, (330, y + 8, 330 + max(20, w_), y + 54), 16, c)
+            ctext(img, (350 + max(20, w_), y + 31), f"+{val:.2f}%", F(ANTON, 38), c, "lm")
+
+
+def sc_pipeline(img, sp, sc, lt):
+    tc = sp.wt(sc, sc["costly_word"]); tb = sp.wt(sc, sc["bank_word"]); tl = sp.wt(sc, sc["loan_word"])
+    glow_text(img, (W / 2, 330), "REPO RATE = ?", F(ANTON, 76), WHITE, GOLD, 8)
+    hot1 = lt >= tc; hot2 = lt >= tb; hot3 = lt >= tl
+    _rbi_bank(img, 230, 560, 1.0, WHITE if not hot1 else RED, "RBI")
+    _rbi_bank(img, 850, 560, 1.0, WHITE if not hot2 else RED, "BANK")
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([330, 590, 750, 620], 15, fill=(RED if hot1 else GOLD))
+    for k in range(4):
+        u = (lt * 0.5 + k / 4) % 1; x = 340 + 400 * u
+        d.ellipse([x - 22, 583, x + 22, 627], fill=GOLD, outline=PURE, width=3)
+    ctext(img, (540, 545), "REPO 6%" if hot1 else "REPO 5.5%", F(ANTON, 44), RED if hot1 else GOLD)
+    # down pipe to you
+    d.rounded_rectangle([835, 700, 865, 960], 15, fill=(RED if hot2 else GOLD))
+    for k in range(3):
+        u = (lt * 0.5 + k / 3) % 1; y = 710 + 240 * u
+        d.ellipse([828, y - 22, 872, y + 22], fill=GOLD, outline=PURE, width=3)
+    # you + house
+    hx, hy = 540, 1080
+    d.polygon([(hx - 130, hy - 20), (hx, hy - 130), (hx + 130, hy - 20)], fill=(RED if hot3 else GREEN))
+    d.rectangle([hx - 100, hy - 20, hx + 100, hy + 120], fill=CARD, outline=(RED if hot3 else GREEN), width=6)
+    d.rectangle([hx - 25, hy + 40, hx + 25, hy + 120], fill=(RED if hot3 else GREEN))
+    d.line([(850, 960), (850, 1040), (680, 1040)], fill=(RED if hot2 else GOLD), width=12)
+    ctext(img, (hx, hy + 165), "YOU · HOME / CAR LOAN", F(POPB, 34), WHITE)
+    if hot1:
+        _stampbox(img, "महंगा पैसा", 760, RED, lt, tc, 50, -5, 360)
+    if hot3:
+        q = eback(prog(lt, tl, 0.4))
+        rrect(img, (690, 1110, 990, 1200), 26, RED, alpha=int(255 * clamp(q)))
+        ctext(img, (840, 1155), "EMI ↑", F(ANTON, int(60 * (0.6 + 0.4 * clamp(q)))), PURE)
+
+
+def sc_inflation(img, sp, sc, lt):
+    tc = sp.wt(sc, sc["cpi_word"]); tl = sp.wt(sc, sc["lim_word"]); tg = sp.wt(sc, sc["gov_word"]); tv = sp.wt(sc, sc["vote_word"])
+    glow_text(img, (W / 2, 330), "क्यों? · INFLATION", F(POPB, 54), WHITE, GOLD, 8)
+    sx, sy = _shake(lt, tl, 14)
+    cx, top, bot = 300 + sx, 450 + sy, 1150 + sy
+    def Y(v): return bot - v / 8 * (bot - top)
+    d = ImageDraw.Draw(img)
+    rrect(img, (cx - 50, top - 20, cx + 50, bot + 20), 50, CARD, outline=LINE, width=5)
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+    ld.rectangle([cx - 46, Y(6), cx + 46, Y(2)], fill=GREEN + (45,)); img.alpha_composite(lay); d = ImageDraw.Draw(img)
+    v = 6.09 * eo(prog(lt, 0.3, max(0.5, tc - 0.3))) if lt < tc else 6.09
+    c = RED if v > 6 else GOLD
+    d.rounded_rectangle([cx - 30, Y(v), cx + 30, bot + 5], 30, fill=c)
+    d.ellipse([cx - 75, bot - 30, cx + 75, bot + 120], fill=c, outline=PURE, width=6)
+    for g in range(0, 9, 2):
+        d.line([(cx + 55, Y(g)), (cx + 80, Y(g))], fill=MUTED, width=3); ctext(img, (cx + 92, Y(g)), f"{g}%", F(POPB, 24), MUTED, "lm")
+    ctext(img, (cx, Y(v) - 50), f"{v:.2f}%", F(ANTON, 56), c)
+    ctext(img, (cx + 92, Y(4)), "4% target", F(POPB, 24), GREEN, "lm")
+    if lt >= tl - 0.3:
+        q = eo(prog(lt, tl - 0.3, 0.5)); y = Y(6)
+        for xx in range(int(cx - 70), int(cx - 70 + 700 * q), 30): d.line([(xx, y), (xx + 16, y)], fill=RED, width=6)
+        ctext(img, (cx + 240, y - 40), "6% UPPER LIMIT", F(ANTON, 46), RED, "lm")
+        ctext(img, (cx + 240, y + 20), "Oct 2026 CPI: 6.09%", F(POPB, 30), WHITE, "lm")
+    if lt >= tg - 0.2:
+        q = eback(prog(lt, tg - 0.2, 0.4)); a = int(255 * clamp(q))
+        rrect(img, (470, 820, 1000, 990), 30, CARD, outline=GOLD, width=4)
+        ctext(img, (500, 860), "RBI Governor:", F(POPB, 28), MUTED, "lm", alpha=a)
+        ctext(img, (500, 920), "\"Decisive action ज़रूरी\"", F(POPB, 38), WHITE, "lm", alpha=a)
+    if lt >= tv - 0.2:
+        ctext(img, (735, 1060), "MPC VOTE", F(POPB, 30), MUTED)
+        for k in range(6):
+            q = eback(prog(lt, tv - 0.2 + k * 0.1, 0.3)); r = 30 * clamp(q)
+            x = 535 + k * 80; c = RED if k < 5 else GOLD
+            d.ellipse([x - r, 1120 - r, x + r, 1120 + r], fill=c)
+        ctext(img, (735, 1190), "5 → +0.50%   ·   1 → +0.25%", F(POPB, 28), WHITE)
+
+
+def sc_emi(img, sp, sc, lt):
+    tlo = sp.wt(sc, sc["loan_word"]); tr = sp.wt(sc, sc["rate_word"]); te = sp.wt(sc, sc["emi_word"]); tt = sp.wt(sc, sc["total_word"]); tf = sp.wt(sc, sc["fd_word"])
+    glow_text(img, (W / 2, 330), "आप पर असर · EMI", F(POPB, 54), WHITE, GOLD, 8)
+    rrect(img, (90, 410, 990, 900), 36, CARD, outline=LINE, width=3)
+    if lt >= tlo - 0.2:
+        a = int(255 * eo(prog(lt, tlo - 0.2, 0.4)))
+        ctext(img, (140, 470), "HOME LOAN ₹50 लाख · 20 YEARS", F(POPB, 36), WHITE, "lm", alpha=a)
+    r = 8.0 + 0.5 * eo(prog(lt, tr, 0.8)) if lt >= tr else 8.0
+    ctext(img, (140, 560), "Interest", F(POPB, 30), MUTED, "lm")
+    ctext(img, (140, 625), f"{r:.2f}%", F(ANTON, 80), RED if r > 8.01 else WHITE, "lm")
+    def emi(a):
+        rr = a / 1200; return 5e6 * rr * (1 + rr) ** 240 / ((1 + rr) ** 240 - 1)
+    e = emi(r)
+    ctext(img, (580, 560), "Monthly EMI", F(POPB, 30), MUTED, "lm")
+    ctext(img, (580, 625), f"₹{e:,.0f}", F(ANTON, 80), RED if r > 8.01 else WHITE, "lm")
+    if lt >= te - 0.2:
+        _stampbox(img, "+₹1,569 / महीना", 760, RED, lt, te - 0.2, 64, -3, 620)
+    ctext(img, (W / 2, 870), "Example: अगर bank पूरा 0.5% pass करे", F(POPM, 26), MUTED)
+    if lt >= tt - 0.2:
+        q = eback(prog(lt, tt - 0.2, 0.4))
+        rrect(img, (140, 940, 940, 1060), 30, RED, alpha=int(255 * clamp(q)))
+        ctext(img, (540, 1000), "20 साल में ~₹3.77 लाख ज़्यादा", F(POPB, int(46 * (0.6 + 0.4 * clamp(q)))), PURE)
+    if lt >= tf - 0.2:
+        q = eback(prog(lt, tf - 0.2, 0.4)); s = clamp(q); d = ImageDraw.Draw(img)
+        rrect(img, (140, 1100, 940, 1230), 30, CARD, outline=GREEN, width=5)
+        ctext(img, (200, 1165), "FD", F(ANTON, int(64 * (0.6 + 0.4 * s))), GREEN, "lm")
+        ctext(img, (330, 1165), "rates बढ़ सकते हैं ↑", F(POPB, 44), GREEN, "lm")
+
+
+def sc_outlook(img, sp, sc, lt):
+    ts = sp.wt(sc, sc["stance_word"]); th = sp.wt(sc, sc["hike_word"]); tg = sp.wt(sc, sc["gdp_word"])
+    glow_text(img, (W / 2, 330), "आगे क्या?", F(POPB, 60), WHITE, GOLD, 8)
+    if lt >= ts - 0.3:
+        q = eback(prog(lt, ts - 0.3, 0.4))
+        rrect(img, (90, 420, 990, 760), 36, CARD, outline=RED, width=4)
+        ctext(img, (140, 480), "RBI STANCE", F(POPB, 30), MUTED, "lm")
+        ctext(img, (140, 560), "CALIBRATED TIGHTENING", F(ANTON, int(62 * (0.6 + 0.4 * clamp(q)))), RED, "lm")
+        if lt >= th - 0.2:
+            for k in range(3):
+                a = eo(prog(lt, th - 0.2 + k * 0.15, 0.3)); x = 180 + k * 90; y = 690 - 10 * k
+                d = ImageDraw.Draw(img); d.polygon([(x, y - 40 * a), (x - 28, y), (x + 28, y)], fill=RED)
+            ctext(img, (470, 680), "आगे और hike possible", F(POPB, 40), WHITE, "lm")
+    if lt >= tg - 0.3:
+        q = eo(prog(lt, tg - 0.3, 0.8))
+        rrect(img, (90, 820, 990, 1240), 36, CARD, outline=GREEN, width=4)
+        ctext(img, (140, 880), "FY27 GDP GROWTH FORECAST", F(POPB, 30), MUTED, "lm")
+        for k, (lab, v, c) in enumerate([("पहले", 7.2, MUTED), ("अब", 7.5, GREEN)]):
+            y = 960 + k * 120; w_ = 600 * v / 7.5 * q
+            ctext(img, (140, y + 35), lab, F(POPB, 34), c, "lm")
+            rrect(img, (260, y + 5, 260 + max(20, w_), y + 65), 20, c)
+            ctext(img, (280 + max(20, w_), y + 35), f"{v}%", F(ANTON, 50), c, "lm")
+
+
+SCENES = dict(ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
               lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
               donut=sc_donut, doubling=sc_doubling, toggles=sc_toggles, scale=sc_scale, tiles=sc_tiles,
@@ -2026,6 +2193,22 @@ def build_audio(sp, out):
         if ty == "btcladder":
             for lv, lab, col, wk in sc["levels"]: add(whoosh(0.35), w(wk) - 0.35, 0.5); add(pop(900), w(wk), 0.6)
             add(stamp(), w(sc["fed_word"]), 0.9); add(ding(), w(sc["fed_word"]) + 0.3, 0.5)
+        if ty == "ratejump":
+            add(whoosh(0.6), 0.1, 0.5); add(boom(1.0), w(sc["jump_word"]), 0.9); add(stamp(), w(sc["jump_word"]) + 0.1, 0.8)
+            for k in range(10): add(tick(), w(sc["jump_word"]) + k * 0.1, 0.35)
+            add(ding(), w(sc["six_word"]), 0.6); add(whoosh(0.4), w(sc["exp_word"]) - 0.3, 0.5); add(pop(900), w(sc["exp_word"]), 0.6)
+        if ty == "pipeline":
+            add(whoosh(0.5), 0.2, 0.5); add(stamp(), w(sc["costly_word"]), 0.9); add(pop(700), w(sc["bank_word"]), 0.6); add(boom(0.6), w(sc["loan_word"]), 0.8)
+        if ty == "inflation":
+            for k in range(8): add(tick(), 0.3 + k * 0.2, 0.3)
+            add(boom(0.8), w(sc["lim_word"]), 0.8); add(ding(), w(sc["gov_word"]), 0.6)
+            for k in range(6): add(pop(600 + k * 80), w(sc["vote_word"]) - 0.2 + k * 0.1, 0.5)
+        if ty == "emi":
+            add(pop(800), w(sc["loan_word"]), 0.5)
+            for k in range(8): add(tick(), w(sc["rate_word"]) + k * 0.1, 0.35)
+            add(stamp(), w(sc["emi_word"]), 1.0); add(boom(0.7), w(sc["total_word"]), 0.8); add(ding(), w(sc["fd_word"]), 0.7)
+        if ty == "outlook":
+            add(stamp(), w(sc["stance_word"]), 0.8); add(whoosh(0.4), w(sc["hike_word"]) - 0.2, 0.5); add(pop(1100), w(sc["gdp_word"]), 0.7); add(ding(), w(sc["gdp_word"]) + 0.6, 0.5)
         if ty == "outro":
             for lab, wk in sc["cta"]: add(pop(1200), w(wk) - 0.1, 0.8)
     # music: 112 bpm, warm minor-ish chords + kick/hat
@@ -2125,6 +2308,14 @@ def cover(sp, out):
         st = Image.new("RGBA", (300, 120), (0, 0, 0, 0)); sd = ImageDraw.Draw(st)
         sd.rounded_rectangle([5, 5, 295, 115], 24, fill=RED + (255,)); sd.text((150, 60), "-57%", font=F(ANTON, 80), fill=PURE + (255,), anchor="mm")
         st = st.rotate(-8, expand=True, resample=Image.BICUBIC); img.alpha_composite(st, (int(cx - 30 - st.width / 2), int(cy + 150 - st.height / 2)))
+    elif cv.get("art") == "repo":
+        rrect(img, (cx - 210, cy - 240, cx + 210, cy + 240), 40, CARD, outline=RED, width=5)
+        ctext(img, (cx, cy - 170), "REPO RATE", F(ANTON, 52), WHITE)
+        ctext(img, (cx, cy - 75), "5.50%", F(ANTON, 70), MUTED)
+        d = ImageDraw.Draw(img); d.polygon([(cx, cy - 25), (cx - 40, cy + 15), (cx + 40, cy + 15)], fill=RED)
+        glow_text(img, (cx, cy + 95), "6.00%", F(ANTON, 120), RED, RED, 8)
+        rrect(img, (cx - 150, cy + 170, cx + 150, cy + 225), 26, RED)
+        ctext(img, (cx, cy + 198), "+0.50% HIKE", F(ANTON, 40), PURE)
     elif cv.get("art") == "lock":
         rrect(img, (cx - 200, cy - 230, cx + 200, cy + 230), 34, CARD, outline=RED, width=5)
         _padlock(img, cx, cy - 40, 0.6, RED, 1.0)
