@@ -1931,7 +1931,162 @@ def sc_outlook(img, sp, sc, lt):
             ctext(img, (280 + max(20, w_), y + 35), f"{v}%", F(ANTON, 50), c, "lm")
 
 
-SCENES = dict(ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
+def _gbar(img, cx, cy, s, col=None, alpha=255):
+    col = col or GOLD
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    w1, w2, h = 150 * s, 110 * s, 70 * s
+    d.polygon([(cx - w1, cy + h / 2), (cx + w1, cy + h / 2), (cx + w2, cy - h / 2), (cx - w2, cy - h / 2)], fill=col + (alpha,), outline=(150, 105, 30, alpha), width=max(2, int(5 * s)))
+    d.polygon([(cx - w2 + 12 * s, cy - h / 2 + 8 * s), (cx - 20 * s, cy - h / 2 + 8 * s), (cx - 40 * s, cy + h / 2 - 10 * s), (cx - w1 + 30 * s, cy + h / 2 - 10 * s)], fill=(255, 236, 170, int(alpha * 0.55)))
+    img.alpha_composite(lay)
+
+
+def _necklace(img, cx, cy, s, col):
+    d = ImageDraw.Draw(img)
+    d.arc([cx - 90 * s, cy - 80 * s, cx + 90 * s, cy + 80 * s], 10, 170, fill=col, width=int(10 * s))
+    for k in range(7):
+        a = math.radians(20 + k * 23); x = cx + 90 * s * math.cos(a); y = cy + 80 * s * math.sin(a)
+        r = (12 if k != 3 else 22) * s; d.ellipse([x - r, y - r, x + r, y + r], fill=col, outline=PURE, width=2)
+
+
+def sc_goldalert(img, sp, sc, lt):
+    ts = sp.wt(sc, sc["warn_word"]); tn = sp.wt(sc, sc["notice_word"]); td = sp.wt(sc, sc["date_word"])
+    sx, sy = _shake(lt, ts, 16); s2 = _shake(lt, td, 22); sx += s2[0]; sy += s2[1]
+    if lt >= ts and int(lt * 4) % 2 == 0 and lt < ts + 2.0:
+        rrect(img, (40, 280, 1040, 1300), 40, RED, alpha=40)
+    _necklace(img, W / 2 + sx, 450 + sy, 2.2, GOLD)
+    ctext(img, (W / 2 + sx, 680 + sy), "आपका सोना · BANK में गिरवी", F(POPB, 44), WHITE)
+    if lt >= ts - 0.1:
+        q = eback(prog(lt, ts - 0.1, 0.35))
+        glow_text(img, (W / 2 + sx, 330 + sy), "सावधान!", F(POPB, int(70 * (0.6 + 0.4 * clamp(q)))), RED, RED, 8)
+    if lt >= tn - 0.2:
+        q = eo(prog(lt, tn - 0.2, 0.5)); y = 720 + (1 - q) * 500
+        rrect(img, (150 + sx, y + sy, 930 + sx, y + 520 + sy), 20, PAGE, outline=LINE, width=4)
+        ctext(img, (W / 2 + sx, y + 60 + sy), "GOLD LOAN · AUCTION NOTICE", F(ANTON, 50), INK)
+        d = ImageDraw.Draw(img)
+        for k in range(5):
+            ww = [620, 540, 600, 420, 560][k]; d.rounded_rectangle([200 + sx, y + 120 + k * 50 + sy, 200 + ww + sx, y + 138 + k * 50 + sy], 8, fill=(205, 205, 215))
+        if lt >= td - 0.1:
+            q2 = eback(prog(lt, td - 0.1, 0.3))
+            rrect(img, (560 + sx, y + 380 + sy, 900 + sx, y + 500 + sy), 22, RED, alpha=int(255 * clamp(q2)))
+            ctext(img, (730 + sx, y + 420 + sy), "AUCTION DATE", F(POPB, 26), PURE)
+            ctext(img, (730 + sx, y + 465 + sy), "10 DEC", F(ANTON, int(56 * (0.6 + 0.4 * clamp(q2)))), PURE)
+            ctext(img, (200 + sx, y + 440 + sy), "एक lender ने", F(POPB, 32), INK, "lm")
+
+
+def sc_goldfall(img, sp, sc, lt):
+    tp = sp.wt(sc, sc["pct_word"]); tf = sp.wt(sc, sc["from_word"]); tn = sp.wt(sc, sc["now_word"])
+    glow_text(img, (W / 2, 330), "सोना गिरा · GOLD 10g", F(POPB, 54), WHITE, GOLD, 8)
+    q = eo(prog(lt, tf, max(0.6, tn - tf + 0.4))) if lt >= tf else 0
+    price = 180000 - 55000 * q
+    s = 1.6 - 0.45 * q
+    _gbar(img, W / 2, 700, s, GOLD)
+    if q > 0.05:
+        for k in range(int(10 * q)):
+            a = k * 0.9 + lt * 2; r = 260 + 40 * math.sin(k)
+            x = W / 2 + r * math.cos(a); y = 700 + 0.5 * r * math.sin(a) + (lt * 120 + k * 40) % 200
+            d = ImageDraw.Draw(img); d.ellipse([x - 8, y - 8, x + 8, y + 8], fill=GOLD)
+    sx, sy = _shake(lt, tn, 14)
+    ctext(img, (W / 2 + sx, 940 + sy), f"₹{price:,.0f}", F(ANTON, 130), RED if q > 0.5 else WHITE)
+    ctext(img, (W / 2, 1040), "JAN 2026 PEAK ~₹1.80 लाख  →  अब ~₹1.25 लाख", F(POPB, 32), MUTED)
+    if lt >= tp - 0.1:
+        _stampbox(img, "-30%", 1160, RED, lt, tp - 0.1, 110, -6, 380)
+
+
+def sc_ltvscale(img, sp, sc, lt):
+    tg = sp.wt(sc, sc["gold_word"]); tl = sp.wt(sc, sc["loan_word"]); tf = sp.wt(sc, sc["fall_word"]); tv = sp.wt(sc, sc["val_word"]); tm = sp.wt(sc, sc["more_word"]); tb = sp.wt(sc, sc["breach_word"])
+    glow_text(img, (W / 2, 330), "खेल समझो · LOAN vs GOLD", F(POPB, 50), WHITE, GOLD, 8)
+    gv = 100000 - 30000 * eo(prog(lt, tf, max(0.6, tv - tf))) if lt >= tf else 100000
+    loan = 75000
+    tilt = (loan - gv) / 100000 * 0.9  # radians-ish; positive -> loan side down
+    tilt = max(-0.3, min(0.3, tilt * 1.2 - 0.25 * (1 if gv > loan else 0) * 0))
+    sx, sy = _shake(lt, tm, 18)
+    cx, cy = W / 2 + sx, 560 + sy; L = 330
+    d = ImageDraw.Draw(img)
+    d.polygon([(cx - 40, 1000 + sy), (cx + 40, 1000 + sy), (cx, cy)], fill=LINE)
+    lx, ly = cx - L * math.cos(tilt), cy + L * math.sin(-tilt)
+    rx, ry = cx + L * math.cos(tilt), cy + L * math.sin(tilt)
+    d.line([(lx, ly), (rx, ry)], fill=WHITE, width=12); d.ellipse([cx - 16, cy - 16, cx + 16, cy + 16], fill=GOLD)
+    for (px, py, lab, val, col, ta) in ((lx, ly, "GOLD VALUE", gv, GOLD if gv > loan else RED, tg), (rx, ry, "LOAN", loan, WHITE, tl)):
+        d.line([(px, py), (px - 90, py + 150)], fill=MUTED, width=3); d.line([(px, py), (px + 90, py + 150)], fill=MUTED, width=3)
+        d.chord([px - 130, py + 90, px + 130, py + 230], 0, 180, fill=CARD, outline=col, width=5)
+        if lt >= ta - 0.2:
+            ctext(img, (px, py + 245), lab, F(POPB, 28), MUTED)
+            ctext(img, (px, py + 295), f"₹{val:,.0f}", F(ANTON, 56), col)
+            if lab == "GOLD VALUE": _necklace(img, px, py + 120, 0.6, col)
+            else: ctext(img, (px, py + 150), "₹", F(ANTON, 80), WHITE)
+    ltv = loan / gv * 100
+    c = GREEN if ltv <= 75.5 else (GOLD if ltv < 100 else RED)
+    rrect(img, (200, 1120, 880, 1220), 30, CARD, outline=c, width=5)
+    ctext(img, (240, 1170), "LTV = Loan ÷ Gold", F(POPB, 34), MUTED, "lm")
+    ctext(img, (840, 1170), f"{ltv:.0f}%", F(ANTON, 70), c, "rm")
+    if lt >= tb - 0.1:
+        _stampbox(img, "LTV BREACH", 760, RED, lt, tb - 0.1, 90, -6, 620)
+
+
+def sc_grid40(img, sp, sc, lt):
+    tp = sp.wt(sc, sc["pct_word"]); tf = sp.wt(sc, sc["four_word"])
+    glow_text(img, (W / 2, 330), "GOLD LOAN ACCOUNTS", F(ANTON, 66), WHITE, GOLD, 8)
+    d = ImageDraw.Draw(img)
+    for k in range(10):
+        x = 190 + (k % 5) * 175; y = 560 + (k // 5) * 300
+        red = k < 4 and lt >= tp + k * 0.12
+        if tf <= lt and k < 4: red = True
+        c = RED if red else GOLD
+        q = eback(prog(lt, 0.1 + k * 0.06, 0.3)); s = clamp(q)
+        if s <= 0: continue
+        r = 55 * s; d.ellipse([x - r, y - 90 * s - r, x + r, y - 90 * s + r], fill=c)
+        d.rounded_rectangle([x - 70 * s, y - 20 * s, x + 70 * s, y + 110 * s], int(40 * s), fill=c)
+        if red and lt >= tf:
+            pulse = 1 + 0.08 * math.sin(lt * 10)
+            d.ellipse([x - 95 * pulse, y - 170 * pulse, x + 95 * pulse, y + 130 * pulse], outline=RED, width=5)
+    if lt >= tp - 0.1:
+        _stampbox(img, "~40% LIMIT से बाहर", 1220, RED, lt, tp - 0.1, 70, -3, 760)
+    if lt >= tf - 0.1:
+        glow_text(img, (W / 2, 1100), "हर 10 में से 4", F(POPB, 58), RED, RED, 6)
+
+
+def sc_twopath(img, sp, sc, lt):
+    tp = sp.wt(sc, sc["pay_word"]); tg = sp.wt(sc, sc["gold_word"]); ti = sp.wt(sc, sc["ignore_word"]); ts = sp.wt(sc, sc["sell_word"])
+    glow_text(img, (W / 2, 330), "BANK का MARGIN CALL", F(POPB, 54), WHITE, GOLD, 8)
+    for k, (lab, sub, ta) in enumerate((("PART PAYMENT", "कुछ पैसा चुकाओ", tp), ("MORE GOLD", "और सोना जमा करो", tg))):
+        if lt < ta - 0.2: continue
+        q = eback(prog(lt, ta - 0.2, 0.4)); x0 = 90 + k * 470; s = clamp(q)
+        rrect(img, (x0, 430, x0 + 430, 700), 30, CARD, outline=GREEN, width=5)
+        ctext(img, (x0 + 215, 520), lab, F(ANTON, int(54 * (0.6 + 0.4 * s))), GREEN)
+        ctext(img, (x0 + 215, 600), sub, F(POPB, 32), WHITE)
+        ctext(img, (x0 + 215, 660), "SAFE", F(POPB, 30), GREEN)
+    if lt >= ti - 0.2:
+        q = eback(prog(lt, ti - 0.2, 0.4)); s = clamp(q)
+        sx, sy = _shake(lt, ts, 22)
+        rrect(img, (90 + sx, 770 + sy, 990 + sx, 1240 + sy), 30, CARD, outline=RED, width=6)
+        ctext(img, (W / 2 + sx, 840 + sy), "NOTICE IGNORE किया?", F(POPB, int(46 * (0.6 + 0.4 * s))), RED)
+        if lt >= ts - 0.4:
+            a = clamp(prog(lt, ts - 0.4, 0.4)); ang = -60 + 70 * eo(a)
+            hx, hy = W / 2 + sx - 40, 1010 + sy
+            H = Image.new("RGBA", (360, 120), (0, 0, 0, 0)); hd = ImageDraw.Draw(H)
+            hd.rounded_rectangle([0, 50, 260, 74], 10, fill=(120, 80, 40, 255)); hd.rounded_rectangle([240, 0, 340, 120], 18, fill=(90, 60, 30, 255))
+            R = H.rotate(ang, expand=True, resample=Image.BICUBIC); img.alpha_composite(R, (int(hx - R.width / 2), int(hy - R.height / 2)))
+            d = ImageDraw.Draw(img); d.rounded_rectangle([W / 2 + sx + 80, 1080 + sy, W / 2 + sx + 260, 1110 + sy], 8, fill=(90, 60, 30))
+            if lt >= ts:
+                _stampbox(img, "AUCTION में बिक्री", 1180, RED, lt, ts, 56, -4, 600)
+
+
+def sc_rights(img, sp, sc, lt):
+    glow_text(img, (W / 2, 330), "आपके RIGHTS · RBI RULES", F(POPB, 52), WHITE, GOLD, 8)
+    d = ImageDraw.Draw(img); cx, cy = 200, 760
+    d.polygon([(cx, cy - 190), (cx + 140, cy - 130), (cx + 120, cy + 90), (cx, cy + 190), (cx - 120, cy + 90), (cx - 140, cy - 130)], fill=GREEN)
+    ctext(img, (cx, cy - 10), "RBI", F(ANTON, 70), PURE)
+    for k, (big, sub, wk) in enumerate(sc["rules"]):
+        ta = sp.wt(sc, wk)
+        if lt < ta - 0.3: continue
+        q = eback(prog(lt, ta - 0.3, 0.4)); y = 470 + k * 230; s = clamp(q)
+        rrect(img, (380, y, 1000, y + 190), 28, CARD, outline=GREEN, width=4)
+        ctext(img, (420, y + 70), big, F(ANTON, int(58 * (0.6 + 0.4 * s))), GREEN, "lm")
+        ctext(img, (420, y + 140), sub, F(POPB, 30), WHITE, "lm")
+    ctext(img, (W / 2, 1250), "Source: RBI gold & silver collateral directions (from 1 Apr 2026)", F(POPM, 22), MUTED)
+
+
+SCENES = dict(goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
               lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
               donut=sc_donut, doubling=sc_doubling, toggles=sc_toggles, scale=sc_scale, tiles=sc_tiles,
@@ -2209,6 +2364,27 @@ def build_audio(sp, out):
             add(stamp(), w(sc["emi_word"]), 1.0); add(boom(0.7), w(sc["total_word"]), 0.8); add(ding(), w(sc["fd_word"]), 0.7)
         if ty == "outlook":
             add(stamp(), w(sc["stance_word"]), 0.8); add(whoosh(0.4), w(sc["hike_word"]) - 0.2, 0.5); add(pop(1100), w(sc["gdp_word"]), 0.7); add(ding(), w(sc["gdp_word"]) + 0.6, 0.5)
+        if ty == "goldalert":
+            for k in range(3): add(boom(0.5), w(sc["warn_word"]) + k * 0.45, 0.6)
+            add(whoosh(0.5), w(sc["notice_word"]) - 0.3, 0.6); add(stamp(), w(sc["notice_word"]), 0.7)
+            add(boom(1.0), w(sc["date_word"]), 0.9); add(stamp(), w(sc["date_word"]), 0.9)
+        if ty == "goldfall":
+            for k in range(14): add(tick(), w(sc["from_word"]) + k * 0.15, 0.3)
+            add(boom(0.9), w(sc["pct_word"]), 0.9); add(stamp(), w(sc["pct_word"]), 0.9); add(boom(0.6), w(sc["now_word"]), 0.7)
+        if ty == "ltvscale":
+            add(pop(800), w(sc["gold_word"]), 0.6); add(pop(600), w(sc["loan_word"]), 0.6)
+            for k in range(10): add(tick(), w(sc["fall_word"]) + k * 0.12, 0.3)
+            add(boom(0.9), w(sc["more_word"]), 0.9); add(stamp(), w(sc["breach_word"]), 1.0)
+        if ty == "grid40":
+            for k in range(10): add(pop(700 + k * 40), 0.1 + k * 0.06, 0.35)
+            add(stamp(), w(sc["pct_word"]), 0.9)
+            for k in range(4): add(boom(0.3), w(sc["pct_word"]) + k * 0.12, 0.5)
+            add(ding(), w(sc["four_word"]), 0.5)
+        if ty == "twopath":
+            add(pop(900), w(sc["pay_word"]), 0.6); add(pop(1000), w(sc["gold_word"]), 0.6)
+            add(whoosh(0.4), w(sc["ignore_word"]) - 0.2, 0.6); add(boom(1.0), w(sc["sell_word"]), 1.0); add(stamp(), w(sc["sell_word"]), 0.9)
+        if ty == "rights":
+            for big, sub, wk in sc["rules"]: add(whoosh(0.35), w(wk) - 0.3, 0.5); add(ding(), w(wk), 0.6)
         if ty == "outro":
             for lab, wk in sc["cta"]: add(pop(1200), w(wk) - 0.1, 0.8)
     # music: 112 bpm, warm minor-ish chords + kick/hat
@@ -2316,6 +2492,16 @@ def cover(sp, out):
         glow_text(img, (cx, cy + 95), "6.00%", F(ANTON, 120), RED, RED, 8)
         rrect(img, (cx - 150, cy + 170, cx + 150, cy + 225), 26, RED)
         ctext(img, (cx, cy + 198), "+0.50% HIKE", F(ANTON, 40), PURE)
+    elif cv.get("art") == "goldloan":
+        rrect(img, (cx - 210, cy - 240, cx + 210, cy + 240), 40, CARD, outline=RED, width=5)
+        _necklace(img, cx, cy - 150, 1.0, GOLD)
+        rrect(img, (cx - 170, cy - 20, cx + 170, cy + 200), 16, PAGE, outline=LINE, width=3)
+        ctext(img, (cx, cy + 20), "AUCTION NOTICE", F(ANTON, 40), INK)
+        d = ImageDraw.Draw(img)
+        for k in range(3): d.rounded_rectangle([cx - 140, cy + 60 + k * 30, cx + 100 - k * 40, cy + 72 + k * 30], 6, fill=(205, 205, 215))
+        st = Image.new("RGBA", (320, 110), (0, 0, 0, 0)); sd = ImageDraw.Draw(st)
+        sd.rounded_rectangle([5, 5, 315, 105], 22, fill=RED + (255,)); sd.text((160, 55), "-30% GOLD", font=F(ANTON, 60), fill=PURE + (255,), anchor="mm")
+        st = st.rotate(-8, expand=True, resample=Image.BICUBIC); img.alpha_composite(st, (int(cx + 20 - st.width / 2), int(cy + 175 - st.height / 2)))
     elif cv.get("art") == "lock":
         rrect(img, (cx - 200, cy - 230, cx + 200, cy + 230), 34, CARD, outline=RED, width=5)
         _padlock(img, cx, cy - 40, 0.6, RED, 1.0)
