@@ -2086,7 +2086,95 @@ def sc_rights(img, sp, sc, lt):
     ctext(img, (W / 2, 1250), "Source: RBI gold & silver collateral directions (from 1 Apr 2026)", F(POPM, 22), MUTED)
 
 
-SCENES = dict(goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
+def sc_levelopen(img, sp, sc, lt):
+    tc = sp.wt(sc, sc["close_word"]); to = sp.wt(sc, sc["open_word"])
+    q0 = eback(prog(lt, 0.05, 0.4))
+    rrect(img, (W / 2 - 230, 290, W / 2 + 230, 380), 40, GOLD, alpha=int(255 * clamp(q0)))
+    ctext(img, (W / 2, 335), "MONDAY · 7 DEC", F(ANTON, int(50 * (0.6 + 0.4 * clamp(q0)))), PURE)
+    glow_text(img, (W / 2, 480), "आज के LEVELS", F(POPB, 84), WHITE, GOLD, 10)
+    rrect(img, (110, 600, 970, 1220), 40, CARD, outline=LINE, width=3)
+    ctext(img, (160, 670), "NIFTY 50", F(ANTON, 56), WHITE, "lm")
+    if lt >= tc - 0.2:
+        q = eo(prog(lt, tc - 0.2, 0.9)); v = 25000 + 698.90 * q
+        ctext(img, (160, 760), "FRIDAY CLOSE", F(POPB, 28), MUTED, "lm")
+        ctext(img, (160, 840), f"{v:,.2f}", F(ANTON, 96), WHITE, "lm")
+    if lt >= to - 0.2:
+        q = eback(prog(lt, to - 0.2, 0.4)); s = clamp(q)
+        rrect(img, (160, 930, 920, 1170), 30, GREEN, alpha=int(40 * s))
+        ctext(img, (200, 990), "MONDAY OPEN", F(POPB, 28), GREEN, "lm")
+        ctext(img, (200, 1075), "~25,727", F(ANTON, int(90 * (0.6 + 0.4 * s))), GREEN, "lm")
+        d = ImageDraw.Draw(img); x, y = 800, 1050 - 12 * math.sin(lt * 4)
+        d.polygon([(x, y - 60), (x - 55, y + 10), (x + 55, y + 10)], fill=GREEN); d.rectangle([x - 20, y + 10, x + 20, y + 70], fill=GREEN)
+        ctext(img, (200, 1140), "+0.11% at 9:24 am", F(POPB, 26), MUTED, "lm")
+
+
+def sc_idxladder(img, sp, sc, lt):
+    glow_text(img, (W / 2, 330), sc["title"], F(ANTON, 72), WHITE, GOLD, 8)
+    lo, hi = sc["lo"], sc["hi"]; y0, y1 = 430, 1230; x0, x1 = 120, 960
+    def Y(p): return y1 - (p - lo) / (hi - lo) * (y1 - y0)
+    rrect(img, (90, 400, 990, 1260), 36, CARD, outline=LINE, width=3)
+    d = ImageDraw.Draw(img)
+    cl = sc["close"]
+    for lv, kind, wk in sc["levels"]:
+        ta = sp.wt(sc, wk)
+        if lt < ta - 0.3: continue
+        q = eo(prog(lt, ta - 0.3, 0.5)); y = Y(lv); col = RED if kind == "R" else GREEN
+        lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+        ld.rectangle([x0, y - 18, x0 + (x1 - x0) * q, y + 18], fill=col + (50,)); img.alpha_composite(lay); d = ImageDraw.Draw(img)
+        d.line([(x0, y), (x0 + (x1 - x0) * q, y)], fill=col, width=6)
+        lab = ("RESISTANCE " if kind == "R" else "SUPPORT ") + f"{lv:,}"
+        rrect(img, (x0 + 10, y - 72, x0 + 430, y - 22), 16, col, alpha=int(255 * q))
+        ctext(img, (x0 + 26, y - 47), lab, F(ANTON, 34), PURE, "lm", alpha=int(255 * q))
+        if lt < ta + 0.5:
+            pr = 40 * (1 - prog(lt, ta, 0.5)); d.ellipse([x1 - 80 - pr, y - pr, x1 - 80 + pr, y + pr], outline=col, width=4)
+    # price marker
+    p = cl + sc.get("wob", 15) * math.sin(lt * 2.3)
+    y = Y(p); d = ImageDraw.Draw(img)
+    d.polygon([(x1 - 40, y), (x1 - 10, y - 22), (x1 - 10, y + 22)], fill=GOLD)
+    rrect(img, (x1 - 300, y - 30, x1 - 45, y + 30), 16, INK)
+    ctext(img, (x1 - 172, y), f"{cl:,.0f}", F(ANTON, 40), PURE)
+    ctext(img, (W / 2, 1290), sc["src"], F(POPM, 22), MUTED)
+
+
+def sc_ifthen(img, sp, sc, lt):
+    tu = sp.wt(sc, sc["up_word"]); tut = sp.wt(sc, sc["upt_word"]); td = sp.wt(sc, sc["dn_word"]); tdt = sp.wt(sc, sc["dnt_word"])
+    glow_text(img, (W / 2, 330), "IF → THEN · NIFTY", F(ANTON, 72), WHITE, GOLD, 8)
+    d = ImageDraw.Draw(img); cx, cy = 230, 800
+    d.ellipse([cx - 90, cy - 90, cx + 90, cy + 90], fill=INK)
+    ctext(img, (cx, cy - 18), "NOW", F(POPB, 26), GOLD); ctext(img, (cx, cy + 22), "~25.7K", F(ANTON, 44), PURE)
+    for (ta, tt, col, ty, cond, tgt) in ((tu, tut, GREEN, 640, "25,800 के ऊपर टिका", "तो 26,000 की तरफ़"), (td, tdt, RED, 990, "25,500 टूटा", "तो 25,300 तक")):
+        if lt < ta - 0.3: continue
+        q = eo(prog(lt, ta - 0.3, 0.6))
+        ex, ey = cx + 90 + (700 - cx) * q, cy + (ty - cy) * q
+        d.line([(cx + 80, cy), (ex, ey)], fill=col, width=10)
+        d.ellipse([ex - 14, ey - 14, ex + 14, ey + 14], fill=col)
+        rrect(img, (420, ty - 170 if ty < cy else ty + 40, 1000, ty - 50 if ty < cy else ty + 160), 26, CARD, outline=col, width=5)
+        yy = ty - 110 if ty < cy else ty + 100
+        ctext(img, (450, yy - 25), "IF " + cond, F(POPB, 32), WHITE, "lm")
+        if lt >= tt - 0.2:
+            q2 = eback(prog(lt, tt - 0.2, 0.4))
+            ctext(img, (450, yy + 25), tgt, F(POPB, int(40 * (0.6 + 0.4 * clamp(q2)))), col, "lm")
+    ctext(img, (W / 2, 1290), "Analysts' views (CNBC-TV18, SBI Securities, Samco) · not a call", F(POPM, 22), MUTED)
+
+
+def sc_watchout(img, sp, sc, lt):
+    tf = sp.wt(sc, sc["fii_word"]); tfe = sp.wt(sc, sc["fed_word"]); ts = sp.wt(sc, sc["shock_word"])
+    glow_text(img, (W / 2, 330), "आज ध्यान रखो", F(POPB, 66), WHITE, GOLD, 8)
+    sx, sy = _shake(lt, ts, 22)
+    for k, (big, sub, ta, col) in enumerate((("FII SELLING", "Foreign investors बेच रहे", tf, RED), ("US FED", "इसी हफ़्ते rate फ़ैसला", tfe, GOLD))):
+        if lt < ta - 0.3: continue
+        q = eback(prog(lt, ta - 0.3, 0.4)); s = clamp(q); y = 440 + k * 300
+        rrect(img, (110 + sx, y + sy, 970 + sx, y + 250 + sy), 32, CARD, outline=col, width=6)
+        ctext(img, (160 + sx, y + 95 + sy), big, F(ANTON, int(80 * (0.6 + 0.4 * s))), col, "lm")
+        ctext(img, (160 + sx, y + 185 + sy), sub, F(POPB, 36), WHITE, "lm")
+    if lt >= ts - 0.1:
+        q = eback(prog(lt, ts - 0.1, 0.3)); d = ImageDraw.Draw(img)
+        bx, by = W / 2 + sx, 1130 + sy; s = 1.2 * clamp(q)
+        d.polygon([(bx + 20 * s, by - 90 * s), (bx - 50 * s, by + 10 * s), (bx - 5 * s, by + 10 * s), (bx - 25 * s, by + 90 * s), (bx + 50 * s, by - 15 * s), (bx + 5 * s, by - 15 * s)], fill=RED)
+        ctext(img, (W / 2 + sx, 1250 + sy), "NEWS = VOLATILITY", F(ANTON, 50), RED)
+
+
+SCENES = dict(levelopen=sc_levelopen, idxladder=sc_idxladder, ifthen=sc_ifthen, watchout=sc_watchout, goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
               lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
               donut=sc_donut, doubling=sc_doubling, toggles=sc_toggles, scale=sc_scale, tiles=sc_tiles,
@@ -2385,6 +2473,17 @@ def build_audio(sp, out):
             add(whoosh(0.4), w(sc["ignore_word"]) - 0.2, 0.6); add(boom(1.0), w(sc["sell_word"]), 1.0); add(stamp(), w(sc["sell_word"]), 0.9)
         if ty == "rights":
             for big, sub, wk in sc["rules"]: add(whoosh(0.35), w(wk) - 0.3, 0.5); add(ding(), w(wk), 0.6)
+        if ty == "levelopen":
+            add(stamp(), 0.05, 0.7); add(whoosh(0.5), 0.3, 0.5)
+            for k in range(9): add(tick(), w(sc["close_word"]) + k * 0.1, 0.3)
+            add(ding(), w(sc["open_word"]), 0.7); add(pop(1000), w(sc["open_word"]) + 0.1, 0.5)
+        if ty == "idxladder":
+            for lv, kind, wk in sc["levels"]: add(whoosh(0.35), w(wk) - 0.35, 0.5); add(pop(1100 if kind == "R" else 650), w(wk), 0.7)
+        if ty == "ifthen":
+            add(whoosh(0.5), w(sc["up_word"]) - 0.3, 0.6); add(ding(), w(sc["upt_word"]), 0.6)
+            add(whoosh(0.5), w(sc["dn_word"]) - 0.3, 0.6); add(boom(0.6), w(sc["dnt_word"]), 0.7)
+        if ty == "watchout":
+            add(stamp(), w(sc["fii_word"]), 0.8); add(stamp(), w(sc["fed_word"]), 0.8); add(boom(1.0), w(sc["shock_word"]), 0.9)
         if ty == "outro":
             for lab, wk in sc["cta"]: add(pop(1200), w(wk) - 0.1, 0.8)
     # music: 112 bpm, warm minor-ish chords + kick/hat
@@ -2502,6 +2601,13 @@ def cover(sp, out):
         st = Image.new("RGBA", (320, 110), (0, 0, 0, 0)); sd = ImageDraw.Draw(st)
         sd.rounded_rectangle([5, 5, 315, 105], 22, fill=RED + (255,)); sd.text((160, 55), "-30% GOLD", font=F(ANTON, 60), fill=PURE + (255,), anchor="mm")
         st = st.rotate(-8, expand=True, resample=Image.BICUBIC); img.alpha_composite(st, (int(cx + 20 - st.width / 2), int(cy + 175 - st.height / 2)))
+    elif cv.get("art") == "levels":
+        rrect(img, (cx - 210, cy - 240, cx + 210, cy + 240), 40, CARD, outline=GOLD, width=5)
+        ctext(img, (cx, cy - 190), "NIFTY 50", F(ANTON, 46), WHITE)
+        for k, (lab, col) in enumerate((("R 26,000", RED), ("R 25,800", RED), ("25,699", INK), ("S 25,500", GREEN), ("S 25,300", GREEN))):
+            y = cy - 110 + k * 75
+            rrect(img, (cx - 170, y - 28, cx + 170, y + 28), 14, col)
+            ctext(img, (cx, y), lab, F(ANTON, 38), PURE)
     elif cv.get("art") == "lock":
         rrect(img, (cx - 200, cy - 230, cx + 200, cy + 230), 34, CARD, outline=RED, width=5)
         _padlock(img, cx, cy - 40, 0.6, RED, 1.0)
