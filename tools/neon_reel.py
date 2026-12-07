@@ -2090,22 +2090,22 @@ def sc_levelopen(img, sp, sc, lt):
     tc = sp.wt(sc, sc["close_word"]); to = sp.wt(sc, sc["open_word"])
     q0 = eback(prog(lt, 0.05, 0.4))
     rrect(img, (W / 2 - 230, 290, W / 2 + 230, 380), 40, GOLD, alpha=int(255 * clamp(q0)))
-    ctext(img, (W / 2, 335), "MONDAY · 7 DEC", F(ANTON, int(50 * (0.6 + 0.4 * clamp(q0)))), PURE)
+    ctext(img, (W / 2, 335), sc.get("tag", "MONDAY · 7 DEC"), F(ANTON, int(50 * (0.6 + 0.4 * clamp(q0)))), PURE)
     glow_text(img, (W / 2, 480), "आज के LEVELS", F(POPB, 84), WHITE, GOLD, 10)
     rrect(img, (110, 600, 970, 1220), 40, CARD, outline=LINE, width=3)
     ctext(img, (160, 670), "NIFTY 50", F(ANTON, 56), WHITE, "lm")
     if lt >= tc - 0.2:
-        q = eo(prog(lt, tc - 0.2, 0.9)); v = 25000 + 698.90 * q
-        ctext(img, (160, 760), "FRIDAY CLOSE", F(POPB, 28), MUTED, "lm")
+        cv_ = sc.get("close_val", 25698.90); q = eo(prog(lt, tc - 0.2, 0.9)); v = (cv_ - 700) + 700 * q
+        ctext(img, (160, 760), sc.get("close_lab", "FRIDAY CLOSE"), F(POPB, 28), MUTED, "lm")
         ctext(img, (160, 840), f"{v:,.2f}", F(ANTON, 96), WHITE, "lm")
     if lt >= to - 0.2:
         q = eback(prog(lt, to - 0.2, 0.4)); s = clamp(q)
         rrect(img, (160, 930, 920, 1170), 30, GREEN, alpha=int(40 * s))
-        ctext(img, (200, 990), "MONDAY OPEN", F(POPB, 28), GREEN, "lm")
-        ctext(img, (200, 1075), "~25,727", F(ANTON, int(90 * (0.6 + 0.4 * s))), GREEN, "lm")
+        ctext(img, (200, 990), sc.get("box_lab", "MONDAY OPEN"), F(POPB, 28), GREEN, "lm")
+        ctext(img, (200, 1075), sc.get("box_val", "~25,727"), F(ANTON, int(90 * (0.6 + 0.4 * s))), GREEN, "lm")
         d = ImageDraw.Draw(img); x, y = 800, 1050 - 12 * math.sin(lt * 4)
         d.polygon([(x, y - 60), (x - 55, y + 10), (x + 55, y + 10)], fill=GREEN); d.rectangle([x - 20, y + 10, x + 20, y + 70], fill=GREEN)
-        ctext(img, (200, 1140), "+0.11% at 9:24 am", F(POPB, 26), MUTED, "lm")
+        ctext(img, (200, 1140), sc.get("box_sub", "+0.11% at 9:24 am"), F(POPB, 26), MUTED, "lm")
 
 
 def sc_idxladder(img, sp, sc, lt):
@@ -2141,8 +2141,9 @@ def sc_ifthen(img, sp, sc, lt):
     glow_text(img, (W / 2, 330), "IF → THEN · NIFTY", F(ANTON, 72), WHITE, GOLD, 8)
     d = ImageDraw.Draw(img); cx, cy = 230, 800
     d.ellipse([cx - 90, cy - 90, cx + 90, cy + 90], fill=INK)
-    ctext(img, (cx, cy - 18), "NOW", F(POPB, 26), GOLD); ctext(img, (cx, cy + 22), "~25.7K", F(ANTON, 44), PURE)
-    for (ta, tt, col, ty, cond, tgt) in ((tu, tut, GREEN, 640, "25,800 के ऊपर टिका", "तो 26,000 की तरफ़"), (td, tdt, RED, 990, "25,500 टूटा", "तो 25,300 तक")):
+    ctext(img, (cx, cy - 18), "NOW", F(POPB, 26), GOLD); ctext(img, (cx, cy + 22), sc.get("now", "~25.7K"), F(ANTON, 44), PURE)
+    tx = sc.get("texts", ["25,800 के ऊपर टिका", "तो 26,000 की तरफ़", "25,500 टूटा", "तो 25,300 तक"])
+    for (ta, tt, col, ty, cond, tgt) in ((tu, tut, GREEN, 640, tx[0], tx[1]), (td, tdt, RED, 990, tx[2], tx[3])):
         if lt < ta - 0.3: continue
         q = eo(prog(lt, ta - 0.3, 0.6))
         ex, ey = cx + 90 + (700 - cx) * q, cy + (ty - cy) * q
@@ -2154,14 +2155,16 @@ def sc_ifthen(img, sp, sc, lt):
         if lt >= tt - 0.2:
             q2 = eback(prog(lt, tt - 0.2, 0.4))
             ctext(img, (450, yy + 25), tgt, F(POPB, int(40 * (0.6 + 0.4 * clamp(q2)))), col, "lm")
-    ctext(img, (W / 2, 1290), "Analysts' views (CNBC-TV18, SBI Securities, Samco) · not a call", F(POPM, 22), MUTED)
+    ctext(img, (W / 2, 1290), sc.get("src", "Analysts' views (CNBC-TV18, SBI Securities, Samco) · not a call"), F(POPM, 22), MUTED)
 
 
 def sc_watchout(img, sp, sc, lt):
     tf = sp.wt(sc, sc["fii_word"]); tfe = sp.wt(sc, sc["fed_word"]); ts = sp.wt(sc, sc["shock_word"])
-    glow_text(img, (W / 2, 330), "आज ध्यान रखो", F(POPB, 66), WHITE, GOLD, 8)
+    glow_text(img, (W / 2, 330), sc.get("title", "आज ध्यान रखो"), F(POPB, 66), WHITE, GOLD, 8)
     sx, sy = _shake(lt, ts, 22)
-    for k, (big, sub, ta, col) in enumerate((("FII SELLING", "Foreign investors बेच रहे", tf, RED), ("US FED", "इसी हफ़्ते rate फ़ैसला", tfe, GOLD))):
+    ch = sc.get("chips", [["FII SELLING", "Foreign investors बेच रहे", "R"], ["US FED", "इसी हफ़्ते rate फ़ैसला", "G"]])
+    cmap = {"R": RED, "G": GOLD, "N": GREEN}
+    for k, (big, sub, ta, col) in enumerate(((ch[0][0], ch[0][1], tf, cmap[ch[0][2]]), (ch[1][0], ch[1][1], tfe, cmap[ch[1][2]]))):
         if lt < ta - 0.3: continue
         q = eback(prog(lt, ta - 0.3, 0.4)); s = clamp(q); y = 440 + k * 300
         rrect(img, (110 + sx, y + sy, 970 + sx, y + 250 + sy), 32, CARD, outline=col, width=6)
@@ -2171,10 +2174,48 @@ def sc_watchout(img, sp, sc, lt):
         q = eback(prog(lt, ts - 0.1, 0.3)); d = ImageDraw.Draw(img)
         bx, by = W / 2 + sx, 1130 + sy; s = 1.2 * clamp(q)
         d.polygon([(bx + 20 * s, by - 90 * s), (bx - 50 * s, by + 10 * s), (bx - 5 * s, by + 10 * s), (bx - 25 * s, by + 90 * s), (bx + 50 * s, by - 15 * s), (bx + 5 * s, by - 15 * s)], fill=RED)
-        ctext(img, (W / 2 + sx, 1250 + sy), "NEWS = VOLATILITY", F(ANTON, 50), RED)
+        ctext(img, (W / 2 + sx, 1250 + sy), sc.get("shock_lab", "NEWS = VOLATILITY"), F(ANTON, 50), RED)
 
 
-SCENES = dict(levelopen=sc_levelopen, idxladder=sc_idxladder, ifthen=sc_ifthen, watchout=sc_watchout, goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
+def sc_flip(img, sp, sc, lt):
+    tb = sp.wt(sc, sc["break_word"]); tf = sp.wt(sc, sc["flip_word"]); tk = sp.wt(sc, sc["key_word"])
+    glow_text(img, (W / 2, 330), "RESISTANCE → SUPPORT", F(ANTON, 66), WHITE, GOLD, 8)
+    rrect(img, (90, 420, 990, 1180), 36, CARD, outline=LINE, width=3)
+    ly = 780; flipped = lt >= tf; col = GREEN if flipped else RED
+    d = ImageDraw.Draw(img)
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+    ld.rectangle([120, ly - 22, 960, ly + 22], fill=col + (50,)); img.alpha_composite(lay); d = ImageDraw.Draw(img)
+    d.line([(120, ly), (960, ly)], fill=col, width=8)
+    rrect(img, (130, ly - 80, 520, ly - 30), 16, col)
+    ctext(img, (150, ly - 55), ("SUPPORT " if flipped else "RESISTANCE ") + sc.get("lvl", "25,800"), F(ANTON, 34), PURE, "lm")
+    # candle path: rise, break, retest, bounce
+    path = [(0.0, 1060), (0.12, 960), (0.22, 880), (0.30, 830), (0.40, 800), (0.50, 700), (0.60, 640), (0.70, 720), (0.78, 770), (0.86, 690), (0.95, 600), (1.0, 560)]
+    prog_ = clamp(prog(lt, 0.2, max(1.0, tk - 0.2)))
+    n = int(prog_ * 26)
+    for i in range(n):
+        u = i / 26
+        for (ua, ya), (ub, yb) in zip(path, path[1:]):
+            if ua <= u <= ub: y = ya + (yb - ya) * (u - ua) / (ub - ua); break
+        u2 = (i + 1) / 26
+        for (ua, ya), (ub, yb) in zip(path, path[1:]):
+            if ua <= u2 <= ub: y2 = ya + (yb - ya) * (u2 - ua) / (ub - ua); break
+        x = 150 + i * 30; up = y2 < y; c = GREEN if up else RED
+        o, cl = y, y2
+        d.line([(x + 10, min(o, cl) - 18), (x + 10, max(o, cl) + 18)], fill=c, width=3)
+        d.rectangle([x, min(o, cl), x + 20, max(o, cl) + 2], fill=c)
+    if lt >= tb - 0.1:
+        q = eback(prog(lt, tb - 0.1, 0.3)); a = clamp(q)
+        for k in range(8):
+            ang = k * math.pi / 4; r1, r2 = 30, 30 + 40 * a
+            d.line([(420 + r1 * math.cos(ang), ly + r1 * math.sin(ang)), (420 + r2 * math.cos(ang), ly + r2 * math.sin(ang))], fill=GOLD, width=6)
+        ctext(img, (440, ly - 130), "BREAK!", F(ANTON, int(56 * (0.6 + 0.4 * a))), GOLD)
+    if flipped and lt < tf + 2.5:
+        ctext(img, (680, ly + 70), "RETEST → BOUNCE", F(ANTON, 40), GREEN)
+    if lt >= tk - 0.2:
+        _stampbox(img, "कल का KEY LEVEL: " + sc.get("lvl", "25,800"), 1250, GOLD, lt, tk - 0.2, 50, -3, 760)
+
+
+SCENES = dict(flip=sc_flip, levelopen=sc_levelopen, idxladder=sc_idxladder, ifthen=sc_ifthen, watchout=sc_watchout, goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
               lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
               donut=sc_donut, doubling=sc_doubling, toggles=sc_toggles, scale=sc_scale, tiles=sc_tiles,
@@ -2473,6 +2514,9 @@ def build_audio(sp, out):
             add(whoosh(0.4), w(sc["ignore_word"]) - 0.2, 0.6); add(boom(1.0), w(sc["sell_word"]), 1.0); add(stamp(), w(sc["sell_word"]), 0.9)
         if ty == "rights":
             for big, sub, wk in sc["rules"]: add(whoosh(0.35), w(wk) - 0.3, 0.5); add(ding(), w(wk), 0.6)
+        if ty == "flip":
+            for k in range(12): add(tick(), 0.3 + k * 0.12, 0.25)
+            add(boom(0.8), w(sc["break_word"]), 0.8); add(stamp(), w(sc["flip_word"]), 0.9); add(ding(), w(sc["flip_word"]) + 0.3, 0.5); add(stamp(), w(sc["key_word"]), 0.9)
         if ty == "levelopen":
             add(stamp(), 0.05, 0.7); add(whoosh(0.5), 0.3, 0.5)
             for k in range(9): add(tick(), w(sc["close_word"]) + k * 0.1, 0.3)
@@ -2604,7 +2648,7 @@ def cover(sp, out):
     elif cv.get("art") == "levels":
         rrect(img, (cx - 210, cy - 240, cx + 210, cy + 240), 40, CARD, outline=GOLD, width=5)
         ctext(img, (cx, cy - 190), "NIFTY 50", F(ANTON, 46), WHITE)
-        for k, (lab, col) in enumerate((("R 26,000", RED), ("R 25,800", RED), ("25,699", INK), ("S 25,500", GREEN), ("S 25,300", GREEN))):
+        for k, (lab, col) in enumerate([(a, {"R": RED, "S": GREEN, "C": INK}[b]) for a, b in cv.get("ladder", [["R 26,000", "R"], ["R 25,800", "R"], ["25,699", "C"], ["S 25,500", "S"], ["S 25,300", "S"]])]):
             y = cy - 110 + k * 75
             rrect(img, (cx - 170, y - 28, cx + 170, y + 28), 14, col)
             ctext(img, (cx, y), lab, F(ANTON, 38), PURE)
