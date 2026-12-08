@@ -2215,7 +2215,40 @@ def sc_flip(img, sp, sc, lt):
         _stampbox(img, "कल का KEY LEVEL: " + sc.get("lvl", "25,800"), 1250, GOLD, lt, tk - 0.2, 50, -3, 760)
 
 
-SCENES = dict(flip=sc_flip, levelopen=sc_levelopen, idxladder=sc_idxladder, ifthen=sc_ifthen, watchout=sc_watchout, goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
+def sc_wallbounce(img, sp, sc, lt):
+    tn = sp.wt(sc, sc["nifty_word"]); ts = sp.wt(sc, sc["sensex_word"]); tw = sp.wt(sc, sc["wall_word"]); tf = sp.wt(sc, sc["fail_word"])
+    q0 = eback(prog(lt, 0.05, 0.4))
+    rrect(img, (W / 2 - 250, 290, W / 2 + 250, 380), 40, GOLD, alpha=int(255 * clamp(q0)))
+    ctext(img, (W / 2, 335), sc.get("tag", "WEDNESDAY · 9 DEC"), F(ANTON, int(50 * (0.6 + 0.4 * clamp(q0)))), PURE)
+    for k, (lab, val, chg, col, ta) in enumerate(sc["cards"]):
+        ta = tn if k == 0 else ts
+        if lt < ta - 0.2: continue
+        q = eback(prog(lt, ta - 0.2, 0.4)); s = clamp(q); x0 = 90 + k * 460
+        rrect(img, (x0, 420, x0 + 440, 620), 30, CARD, outline=GREEN if col == "G" else RED, width=5)
+        ctext(img, (x0 + 30, 465), lab, F(POPB, 30), MUTED, "lm")
+        ctext(img, (x0 + 30, 535), val, F(ANTON, int(64 * (0.6 + 0.4 * s))), WHITE, "lm")
+        ctext(img, (x0 + 30, 590), chg, F(POPB, 28), GREEN if col == "G" else RED, "lm")
+    if lt >= tw - 0.3:
+        q = eo(prog(lt, tw - 0.3, 0.4)); wy = 760; d = ImageDraw.Draw(img)
+        for k in range(int(14 * q)):
+            x = 110 + k * 62; d.rectangle([x, wy - 28, x + 56, wy], fill=RED); d.rectangle([x + 28, wy, x + 84 if k < 13 else x + 56, wy + 28], fill=(190, 40, 40))
+        ctext(img, (W / 2, wy - 70), sc.get("wall_lab", "NIFTY 26,000 WALL"), F(ANTON, 50), RED)
+        # bouncing ball
+        tt = lt - tw; floor = 1160
+        if tt > 0:
+            ph = (tt % 1.3) / 1.3; h = 4 * ph * (1 - ph)
+            y = floor - (floor - (wy + 60)) * h; x = 300 + 480 * ((tt / 3.0) % 1)
+            d.ellipse([x - 34, y - 34, x + 34, y + 34], fill=GREEN, outline=PURE, width=4)
+            if h > 0.96:
+                for a in range(6):
+                    ang = math.pi + a * math.pi / 5
+                    d.line([(x + 40 * math.cos(ang), wy + 40 - 10 * math.sin(ang)), (x + 70 * math.cos(ang), wy + 40 - 30 * math.sin(ang))], fill=GOLD, width=5)
+        d.line([(110, floor + 40), (970, floor + 40)], fill=LINE, width=4)
+    if lt >= tf - 0.1:
+        _stampbox(img, sc.get("fail_lab", "फिर REJECT!"), 1250, RED, lt, tf - 0.1, 70, -5, 520)
+
+
+SCENES = dict(wallbounce=sc_wallbounce, flip=sc_flip, levelopen=sc_levelopen, idxladder=sc_idxladder, ifthen=sc_ifthen, watchout=sc_watchout, goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
               lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
               donut=sc_donut, doubling=sc_doubling, toggles=sc_toggles, scale=sc_scale, tiles=sc_tiles,
@@ -2514,6 +2547,10 @@ def build_audio(sp, out):
             add(whoosh(0.4), w(sc["ignore_word"]) - 0.2, 0.6); add(boom(1.0), w(sc["sell_word"]), 1.0); add(stamp(), w(sc["sell_word"]), 0.9)
         if ty == "rights":
             for big, sub, wk in sc["rules"]: add(whoosh(0.35), w(wk) - 0.3, 0.5); add(ding(), w(wk), 0.6)
+        if ty == "wallbounce":
+            add(stamp(), 0.05, 0.7); add(pop(900), w(sc["nifty_word"]), 0.6); add(pop(700), w(sc["sensex_word"]), 0.6)
+            for k in range(6): add(boom(0.25), w(sc["wall_word"]) + 0.65 + k * 1.3, 0.45)
+            add(stamp(), w(sc["fail_word"]), 1.0)
         if ty == "flip":
             for k in range(12): add(tick(), 0.3 + k * 0.12, 0.25)
             add(boom(0.8), w(sc["break_word"]), 0.8); add(stamp(), w(sc["flip_word"]), 0.9); add(ding(), w(sc["flip_word"]) + 0.3, 0.5); add(stamp(), w(sc["key_word"]), 0.9)
