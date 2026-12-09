@@ -2248,7 +2248,148 @@ def sc_wallbounce(img, sp, sc, lt):
         _stampbox(img, sc.get("fail_lab", "फिर REJECT!"), 1250, RED, lt, tf - 0.1, 70, -5, 520)
 
 
-SCENES = dict(wallbounce=sc_wallbounce, flip=sc_flip, levelopen=sc_levelopen, idxladder=sc_idxladder, ifthen=sc_ifthen, watchout=sc_watchout, goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
+def sc_fedclock(img, sp, sc, lt):
+    tf = sp.wt(sc, sc["fed_word"]); tp = sp.wt(sc, sc["port_word"]); tg = sp.wt(sc, sc["gold_word"]); ts = sp.wt(sc, sc["shake_word"])
+    sx, sy = _shake(lt, ts, 26, 0.7)
+    q0 = eback(prog(lt, 0.0, 0.4))
+    glow_text(img, (W / 2 + sx, 330 + sy), "आज रात · TONIGHT", F(POPB, 56), RED, RED, 8)
+    cx, cy, R = W / 2 + sx, 640 + sy, 210 * (0.6 + 0.4 * clamp(q0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - R - 14, cy - R - 14, cx + R + 14, cy + R + 14], fill=GOLD)
+    d.ellipse([cx - R, cy - R, cx + R, cy + R], fill=CARD)
+    for k in range(12):
+        a = k * math.pi / 6; d.line([(cx + (R - 30) * math.sin(a), cy - (R - 30) * math.cos(a)), (cx + (R - 8) * math.sin(a), cy - (R - 8) * math.cos(a))], fill=INK, width=6 if k % 3 == 0 else 3)
+    ma = math.radians(180 + 6 * (lt * 20 % 60)); ha = math.radians(15)
+    d.line([(cx, cy), (cx + 0.55 * R * math.sin(ha), cy - 0.55 * R * math.cos(ha))], fill=INK, width=12)
+    d.line([(cx, cy), (cx + 0.82 * R * math.sin(ma), cy - 0.82 * R * math.cos(ma))], fill=RED, width=6)
+    d.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=RED)
+    rrect(img, (cx - 190, cy + R + 30, cx + 190, cy + R + 120), 30, INK)
+    ctext(img, (cx, cy + R + 75), "12:30 AM IST", F(ANTON, 58), PURE)
+    if lt >= tf - 0.2:
+        _stampbox(img, "US FED DECISION", 1060 + sy, RED, lt, tf - 0.2, 60, -4, 620)
+    for k, (lab, ta, col) in enumerate((("PORTFOLIO", tp, INK), ("GOLD", tg, GOLD))):
+        if lt < ta - 0.2: continue
+        q = eback(prog(lt, ta - 0.2, 0.4)); x = 290 + k * 500
+        wob = 8 * math.sin(lt * 30) if lt >= ts else 0
+        rrect(img, (x - 180 + sx + wob, 1150 + sy, x + 180 + sx + wob, 1250 + sy), 28, col, alpha=int(255 * clamp(q)))
+        ctext(img, (x + sx + wob, 1200 + sy), lab, F(ANTON, 52), PURE)
+
+
+def sc_probmeter(img, sp, sc, lt):
+    tp = sp.wt(sc, sc["pct_word"]); ti = sp.wt(sc, sc["infl_word"]); tt = sp.wt(sc, sc["tgt_word"])
+    glow_text(img, (W / 2, 330), "FED: RATE HIKE?", F(ANTON, 76), WHITE, GOLD, 8)
+    cx, cy, R = W / 2, 760, 300; d = ImageDraw.Draw(img)
+    d.arc([cx - R, cy - R, cx + R, cy + R], 180, 360, fill=LINE, width=60)
+    v = 95 * eo(prog(lt, tp - 0.4, 1.0)) if lt >= tp - 0.4 else 0
+    if v > 0: d.arc([cx - R, cy - R, cx + R, cy + R], 180, 180 + 180 * v / 100, fill=RED, width=60)
+    a = math.radians(180 + 180 * v / 100)
+    d.line([(cx, cy), (cx + (R - 70) * math.cos(a), cy + (R - 70) * math.sin(a))], fill=INK, width=12); d.ellipse([cx - 22, cy - 22, cx + 22, cy + 22], fill=INK)
+    ctext(img, (cx, cy + 70), f"{v:.0f}%", F(ANTON, 110), RED)
+    ctext(img, (cx, cy + 150), "chance of +0.25% hike (futures)", F(POPB, 30), MUTED)
+    if lt >= ti - 0.3:
+        q = eo(prog(lt, ti - 0.3, 0.6))
+        for k, (lab, val, col) in enumerate((("US महंगाई", 3.8, RED), ("Fed target", 2.0, GREEN))):
+            y = 1010 + k * 110; w_ = 600 * val / 3.8 * q
+            ctext(img, (110, y + 35), lab, F(POPB, 32), col, "lm")
+            rrect(img, (330, y + 8, 330 + max(20, w_), y + 62), 18, col)
+            ctext(img, (350 + max(20, w_), y + 35), f"{val}%", F(ANTON, 48), col, "lm")
+    if lt >= tt - 0.1:
+        _stampbox(img, "~2x TARGET", 1250, RED, lt, tt - 0.1, 50, -4, 360)
+
+
+def sc_realgame(img, sp, sc, lt):
+    tp = sp.wt(sc, sc["priced_word"]); tw = sp.wt(sc, sc["warsh_word"]); td = sp.wt(sc, sc["dots_word"])
+    glow_text(img, (W / 2, 330), "असली खेल क्या है?", F(POPB, 60), WHITE, GOLD, 8)
+    rrect(img, (140, 430, 940, 640), 30, CARD, outline=LINE, width=4)
+    ctext(img, (W / 2, 535), "+0.25% HIKE", F(ANTON, 90), MUTED)
+    if lt >= tp - 0.1:
+        q = eo(prog(lt, tp - 0.1, 0.4)); d = ImageDraw.Draw(img)
+        d.line([(170, 535), (170 + 740 * q, 535)], fill=RED, width=14)
+        _stampbox(img, "ALREADY PRICED IN", 690, GOLD, lt, tp, 44, -4, 560)
+    if lt >= tw - 0.3:
+        q = eback(prog(lt, tw - 0.3, 0.4)); s = clamp(q); d = ImageDraw.Draw(img)
+        mx, my = 260, 930
+        d.rounded_rectangle([mx - 40 * s, my - 110 * s, mx + 40 * s, my + 10 * s], int(40 * s), fill=INK)
+        d.arc([mx - 70 * s, my - 60 * s, mx + 70 * s, my + 40 * s], 0, 180, fill=INK, width=8)
+        d.line([(mx, my + 40 * s), (mx, my + 100 * s)], fill=INK, width=8); d.line([(mx - 50 * s, my + 100 * s), (mx + 50 * s, my + 100 * s)], fill=INK, width=8)
+        rrect(img, (380, 820, 980, 1000), 40, RED, alpha=int(255 * s))
+        ctext(img, (680, 885), "FED CHAIR का बयान", F(POPB, 44), PURE)
+        ctext(img, (680, 950), "Press conference · 1:00 AM IST", F(POPM, 28), PURE)
+    if lt >= td - 0.2:
+        q = eback(prog(lt, td - 0.2, 0.4)); d = ImageDraw.Draw(img)
+        rrect(img, (140, 1060, 940, 1240), 30, CARD, outline=GOLD, width=5)
+        ctext(img, (180, 1110), "2027 के संकेत (DOT PLOT)", F(POPB, 36), WHITE, "lm")
+        for k in range(14):
+            x = 200 + k * 50; y = 1190 - (k % 5) * 12 * clamp(q)
+            d.ellipse([x - 10, y - 10, x + 10, y + 10], fill=GOLD)
+
+
+def sc_twoscen(img, sp, sc, lt):
+    glow_text(img, (W / 2, 330), "भारत पर असर", F(POPB, 62), WHITE, GOLD, 8)
+    for k, (title, col, items, ta_w) in enumerate((("सख़्त (HAWKISH)", RED, sc["hawk"], sc["hawk_word"]), ("नरम (DOVISH)", GREEN, sc["dove"], sc["dove_word"]))):
+        ta = sp.wt(sc, ta_w)
+        if lt < ta - 0.3: continue
+        x0 = 80 + k * 470; q = eback(prog(lt, ta - 0.3, 0.4)); s = clamp(q)
+        rrect(img, (x0, 430, x0 + 450, 1240), 34, CARD, outline=col, width=6)
+        rrect(img, (x0, 430, x0 + 450, 530), 34, col)
+        ctext(img, (x0 + 225, 480), title, F(POPB, 36), PURE)
+        for j, (lab, arrow, wk) in enumerate(items):
+            tj = sp.wt(sc, wk)
+            if lt < tj - 0.2: continue
+            qq = eback(prog(lt, tj - 0.2, 0.4)); y = 620 + j * 200; d = ImageDraw.Draw(img)
+            ax = x0 + 70; up = arrow == "U"
+            ac = GREEN if (up and lab != "DOLLAR") else RED
+            if lab == "DOLLAR": ac = RED
+            sz = 40 * clamp(qq)
+            if up: d.polygon([(ax, y - sz), (ax - sz, y + sz * 0.6), (ax + sz, y + sz * 0.6)], fill=ac)
+            else: d.polygon([(ax, y + sz), (ax - sz, y - sz * 0.6), (ax + sz, y - sz * 0.6)], fill=ac)
+            ctext(img, (x0 + 130, y), lab, F(ANTON, int(56 * (0.6 + 0.4 * clamp(qq)))), WHITE, "lm")
+
+
+def sc_ratevsgold(img, sp, sc, lt):
+    tg = sp.wt(sc, sc["press_word"]); ty = sp.wt(sc, sc["ytd_word"]); tb = sp.wt(sc, sc["bounce_word"])
+    glow_text(img, (W / 2, 330), "RATE ↑ = GOLD ↓ ?", F(ANTON, 76), WHITE, GOLD, 8)
+    x0, x1, y0, y1 = 140, 940, 470, 1060
+    rrect(img, (90, 430, 990, 1110), 34, CARD, outline=LINE, width=3)
+    q = eo(prog(lt, 0.3, max(1.0, tg - 0.3))); n = max(2, int(60 * q)); d = ImageDraw.Draw(img)
+    rp = [(x0 + (x1 - x0) * i / 59, y1 - 60 - 380 * (i / 59) ** 1.2 + 10 * math.sin(i * 0.7)) for i in range(n)]
+    gp = [(x0 + (x1 - x0) * i / 59, y0 + 80 + 300 * (i / 59) ** 1.1 + 18 * math.sin(i * 0.9)) for i in range(n)]
+    d.line(rp, fill=RED, width=8, joint="curve"); d.line(gp, fill=GOLD, width=8, joint="curve")
+    ctext(img, (x0 + 10, y1 + 25), "— Rates", F(POPB, 28), RED, "lm"); ctext(img, (x0 + 220, y1 + 25), "— Gold", F(POPB, 28), GOLD, "lm")
+    ctext(img, (x1, y1 + 25), "illustration · अक्सर, हमेशा नहीं", F(POPM, 22), MUTED, "rm")
+    if lt >= ty - 0.1:
+        _stampbox(img, "GOLD 2026: -13%", 1170, RED, lt, ty - 0.1, 60, -4, 520)
+    if lt >= tb - 0.2:
+        qq = eback(prog(lt, tb - 0.2, 0.4)); s = clamp(qq); d = ImageDraw.Draw(img)
+        bx, by = 820, 700 - 60 * s
+        d.polygon([(bx, by - 80 * s), (bx - 60 * s, by), (bx + 60 * s, by)], fill=GREEN); d.rectangle([bx - 22 * s, by, bx + 22 * s, by + 70 * s], fill=GREEN)
+        ctext(img, (bx, by + 110 * s), "नरम बयान?", F(POPB, int(34 * (0.6 + 0.4 * s))), GREEN)
+
+
+def sc_dualladder(img, sp, sc, lt):
+    glow_text(img, (W / 2, 330), sc.get("title", "LEVELS · FED के बाद"), F(ANTON, 66), WHITE, GOLD, 8)
+    for k, (name, cl, lo, hi, levels, cw) in enumerate(sc["cols"]):
+        x0 = 80 + k * 470; xw = 450; y0, y1 = 520, 1200
+        rrect(img, (x0, 420, x0 + xw, 1240), 34, CARD, outline=LINE, width=3)
+        ctext(img, (x0 + xw / 2, 470), name, F(ANTON, 52), WHITE)
+        def Y(p): return y1 - (p - lo) / (hi - lo) * (y1 - y0)
+        d = ImageDraw.Draw(img)
+        for lv, kind, wk in levels:
+            ta = sp.wt(sc, wk)
+            if lt < ta - 0.3: continue
+            q = eo(prog(lt, ta - 0.3, 0.5)); y = Y(lv); col = RED if kind == "R" else GREEN
+            d.line([(x0 + 20, y), (x0 + 20 + (xw - 40) * q, y)], fill=col, width=7)
+            rrect(img, (x0 + 20, y - 58, x0 + 300, y - 12), 14, col, alpha=int(255 * q))
+            ctext(img, (x0 + 34, y - 35), ("R " if kind == "R" else "S ") + f"{lv:,}", F(ANTON, 34), PURE, "lm", alpha=int(255 * q))
+        tc = sp.wt(sc, cw)
+        if lt >= tc - 0.2:
+            y = Y(cl + (hi - lo) * 0.01 * math.sin(lt * 2.5))
+            rrect(img, (x0 + xw - 230, y - 28, x0 + xw - 20, y + 28), 14, INK)
+            ctext(img, (x0 + xw - 125, y), f"{cl:,}", F(ANTON, 36), PURE)
+    ctext(img, (W / 2, 1290), sc.get("src", ""), F(POPM, 22), MUTED)
+
+
+SCENES = dict(fedclock=sc_fedclock, probmeter=sc_probmeter, realgame=sc_realgame, twoscen=sc_twoscen, ratevsgold=sc_ratevsgold, dualladder=sc_dualladder, wallbounce=sc_wallbounce, flip=sc_flip, levelopen=sc_levelopen, idxladder=sc_idxladder, ifthen=sc_ifthen, watchout=sc_watchout, goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
               lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
               donut=sc_donut, doubling=sc_doubling, toggles=sc_toggles, scale=sc_scale, tiles=sc_tiles,
@@ -2547,6 +2688,23 @@ def build_audio(sp, out):
             add(whoosh(0.4), w(sc["ignore_word"]) - 0.2, 0.6); add(boom(1.0), w(sc["sell_word"]), 1.0); add(stamp(), w(sc["sell_word"]), 0.9)
         if ty == "rights":
             for big, sub, wk in sc["rules"]: add(whoosh(0.35), w(wk) - 0.3, 0.5); add(ding(), w(wk), 0.6)
+        if ty == "fedclock":
+            for k in range(12): add(tick(), 0.1 + k * 0.5, 0.4)
+            add(stamp(), w(sc["fed_word"]), 0.9); add(pop(800), w(sc["port_word"]), 0.6); add(pop(1000), w(sc["gold_word"]), 0.6); add(boom(1.0), w(sc["shake_word"]), 0.9)
+        if ty == "probmeter":
+            for k in range(10): add(tick(), w(sc["pct_word"]) - 0.4 + k * 0.1, 0.35)
+            add(ding(), w(sc["pct_word"]) + 0.6, 0.6); add(whoosh(0.4), w(sc["infl_word"]) - 0.3, 0.5); add(stamp(), w(sc["tgt_word"]), 0.9)
+        if ty == "realgame":
+            add(whoosh(0.4), w(sc["priced_word"]) - 0.1, 0.6); add(stamp(), w(sc["priced_word"]), 0.9); add(boom(0.6), w(sc["warsh_word"]), 0.7); add(ding(), w(sc["dots_word"]), 0.6)
+        if ty == "twoscen":
+            add(stamp(), w(sc["hawk_word"]), 0.8); add(stamp(), w(sc["dove_word"]), 0.8)
+            for lab, arrow, wk in sc["hawk"] + sc["dove"]: add(pop(600 if arrow == "D" else 1000), w(wk), 0.55)
+        if ty == "ratevsgold":
+            add(whoosh(0.6), 0.3, 0.5); add(boom(0.6), w(sc["press_word"]), 0.6); add(stamp(), w(sc["ytd_word"]), 0.9); add(ding(), w(sc["bounce_word"]), 0.7)
+        if ty == "dualladder":
+            for name, cl, lo, hi, levels, cw in sc["cols"]:
+                add(pop(900), w(cw), 0.5)
+                for lv, kind, wk in levels: add(whoosh(0.3), w(wk) - 0.3, 0.4); add(pop(1100 if kind == "R" else 650), w(wk), 0.6)
         if ty == "wallbounce":
             add(stamp(), 0.05, 0.7); add(pop(900), w(sc["nifty_word"]), 0.6); add(pop(700), w(sc["sensex_word"]), 0.6)
             for k in range(6): add(boom(0.25), w(sc["wall_word"]) + 0.65 + k * 1.3, 0.45)
@@ -2689,6 +2847,17 @@ def cover(sp, out):
             y = cy - 110 + k * 75
             rrect(img, (cx - 170, y - 28, cx + 170, y + 28), 14, col)
             ctext(img, (cx, y), lab, F(ANTON, 38), PURE)
+    elif cv.get("art") == "fedgold":
+        rrect(img, (cx - 210, cy - 240, cx + 210, cy + 240), 40, CARD, outline=RED, width=5)
+        ctext(img, (cx, cy - 185), "US FED", F(ANTON, 60), RED)
+        ctext(img, (cx, cy - 120), "12:30 AM IST", F(POPB, 34), WHITE)
+        for k, (lab, col, up) in enumerate((("NIFTY", INK, None), ("SENSEX", INK, None), ("GOLD", GOLD, None))):
+            y = cy - 40 + k * 85
+            rrect(img, (cx - 170, y - 32, cx + 170, y + 32), 16, col)
+            ctext(img, (cx - 20, y), lab, F(ANTON, 40), PURE)
+            ctext(img, (cx + 120, y), "?", F(ANTON, 48), GOLD if col == INK else PURE)
+        rrect(img, (cx - 150, cy + 190, cx + 150, cy + 232), 20, RED)
+        ctext(img, (cx, cy + 211), "+0.25% HIKE?", F(ANTON, 30), PURE)
     elif cv.get("art") == "lock":
         rrect(img, (cx - 200, cy - 230, cx + 200, cy + 230), 34, CARD, outline=RED, width=5)
         _padlock(img, cx, cy - 40, 0.6, RED, 1.0)
