@@ -2100,11 +2100,15 @@ def sc_levelopen(img, sp, sc, lt):
         ctext(img, (160, 840), f"{v:,.2f}", F(ANTON, 96), WHITE, "lm")
     if lt >= to - 0.2:
         q = eback(prog(lt, to - 0.2, 0.4)); s = clamp(q)
-        rrect(img, (160, 930, 920, 1170), 30, GREEN, alpha=int(40 * s))
-        ctext(img, (200, 990), sc.get("box_lab", "MONDAY OPEN"), F(POPB, 28), GREEN, "lm")
-        ctext(img, (200, 1075), sc.get("box_val", "~25,727"), F(ANTON, int(90 * (0.6 + 0.4 * s))), GREEN, "lm")
+        bc = RED if sc.get("box_red") else GREEN
+        rrect(img, (160, 930, 920, 1170), 30, bc, alpha=int(40 * s))
+        ctext(img, (200, 990), sc.get("box_lab", "MONDAY OPEN"), F(POPB, 28), bc, "lm")
+        ctext(img, (200, 1075), sc.get("box_val", "~25,727"), F(ANTON, int(90 * (0.6 + 0.4 * s))), bc, "lm")
         d = ImageDraw.Draw(img); x, y = 800, 1050 - 12 * math.sin(lt * 4)
-        d.polygon([(x, y - 60), (x - 55, y + 10), (x + 55, y + 10)], fill=GREEN); d.rectangle([x - 20, y + 10, x + 20, y + 70], fill=GREEN)
+        if sc.get("box_red"):
+            d.polygon([(x, y + 70), (x - 55, y), (x + 55, y)], fill=bc); d.rectangle([x - 20, y - 60, x + 20, y], fill=bc)
+        else:
+            d.polygon([(x, y - 60), (x - 55, y + 10), (x + 55, y + 10)], fill=bc); d.rectangle([x - 20, y + 10, x + 20, y + 70], fill=bc)
         ctext(img, (200, 1140), sc.get("box_sub", "+0.11% at 9:24 am"), F(POPB, 26), MUTED, "lm")
 
 
@@ -2389,7 +2393,32 @@ def sc_dualladder(img, sp, sc, lt):
     ctext(img, (W / 2, 1290), sc.get("src", ""), F(POPM, 22), MUTED)
 
 
-SCENES = dict(fedclock=sc_fedclock, probmeter=sc_probmeter, realgame=sc_realgame, twoscen=sc_twoscen, ratevsgold=sc_ratevsgold, dualladder=sc_dualladder, wallbounce=sc_wallbounce, flip=sc_flip, levelopen=sc_levelopen, idxladder=sc_idxladder, ifthen=sc_ifthen, watchout=sc_watchout, goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
+def sc_fedhike(img, sp, sc, lt):
+    th = sp.wt(sc, sc["hike_word"]); tn = sp.wt(sc, sc["new_word"]); td = sp.wt(sc, sc["dots_word"])
+    glow_text(img, (W / 2, 330), "US FED · RESULT", F(ANTON, 76), WHITE, GOLD, 8)
+    rrect(img, (110, 420, 970, 760), 36, CARD, outline=RED, width=5)
+    ctext(img, (W / 2, 480), "FED FUNDS RATE", F(POPB, 34), MUTED)
+    q = eo(prog(lt, tn - 0.3, 0.8)) if lt >= tn - 0.3 else 0
+    lo_ = 3.75 + 0.25 * q; hi_ = 4.00 + 0.25 * q
+    ctext(img, (W / 2, 600), f"{lo_:.2f}–{hi_:.2f}%", F(ANTON, 120), RED if q > 0.5 else WHITE)
+    if lt >= th - 0.1:
+        _stampbox(img, "+0.25% HIKE", 720, RED, lt, th - 0.1, 50, -4, 360)
+    if lt >= td - 0.4:
+        qq = eo(prog(lt, td - 0.4, 0.8)); d = ImageDraw.Draw(img)
+        rrect(img, (110, 830, 970, 1240), 36, CARD, outline=GOLD, width=5)
+        ctext(img, (150, 880), "2027 DOT PLOT (median)", F(POPB, 34), WHITE, "lm")
+        x0, x1, ybase = 200, 880, 1180
+        for k, (lab, v) in enumerate((("NOW", 4.125), ("2027", 4.6))):
+            x = x0 + k * (x1 - x0); y = ybase - (v - 3.8) * 300 * (qq if k else 1)
+            d.ellipse([x - 22, y - 22, x + 22, y + 22], fill=GOLD if k else RED)
+            ctext(img, (x, y - 50), f"{v if k else 4.1}%", F(ANTON, 44), GOLD if k else RED)
+            ctext(img, (x, ybase + 35), lab, F(POPB, 28), MUTED)
+        y2 = ybase - (4.6 - 3.8) * 300 * qq; y1 = ybase - (4.125 - 3.8) * 300
+        d.line([(x0, y1), (x1, y2)], fill=GOLD, width=6)
+        if qq > 0.6: ctext(img, ((x0 + x1) / 2, (y1 + y2) / 2 - 60), "+2 HIKES?", F(ANTON, 60), RED)
+
+
+SCENES = dict(fedhike=sc_fedhike, fedclock=sc_fedclock, probmeter=sc_probmeter, realgame=sc_realgame, twoscen=sc_twoscen, ratevsgold=sc_ratevsgold, dualladder=sc_dualladder, wallbounce=sc_wallbounce, flip=sc_flip, levelopen=sc_levelopen, idxladder=sc_idxladder, ifthen=sc_ifthen, watchout=sc_watchout, goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
               lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
               donut=sc_donut, doubling=sc_doubling, toggles=sc_toggles, scale=sc_scale, tiles=sc_tiles,
@@ -2688,6 +2717,10 @@ def build_audio(sp, out):
             add(whoosh(0.4), w(sc["ignore_word"]) - 0.2, 0.6); add(boom(1.0), w(sc["sell_word"]), 1.0); add(stamp(), w(sc["sell_word"]), 0.9)
         if ty == "rights":
             for big, sub, wk in sc["rules"]: add(whoosh(0.35), w(wk) - 0.3, 0.5); add(ding(), w(wk), 0.6)
+        if ty == "fedhike":
+            add(stamp(), w(sc["hike_word"]), 0.9)
+            for k in range(8): add(tick(), w(sc["new_word"]) - 0.3 + k * 0.1, 0.3)
+            add(boom(0.9), w(sc["dots_word"]), 0.9)
         if ty == "fedclock":
             for k in range(12): add(tick(), 0.1 + k * 0.5, 0.4)
             add(stamp(), w(sc["fed_word"]), 0.9); add(pop(800), w(sc["port_word"]), 0.6); add(pop(1000), w(sc["gold_word"]), 0.6); add(boom(1.0), w(sc["shake_word"]), 0.9)
