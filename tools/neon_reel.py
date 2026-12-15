@@ -2950,7 +2950,135 @@ def sc_subsmeter(img, sp, sc, lt):
 
 
 
-SCENES = dict(ipoticket=sc_ipoticket, ipodetails=sc_ipodetails, moneysplit=sc_moneysplit, valdrop=sc_valdrop, profitbars=sc_profitbars, risks=sc_risks, subsmeter=sc_subsmeter, fromto=sc_fromto, journey=sc_journey, jobs=sc_jobs, stairs=sc_stairs, replace=sc_replace, spotlight=sc_spotlight, casefile=sc_casefile, bullrun=sc_bullrun, fakebr=sc_fakebr, newspaper=sc_newspaper, bubble=sc_bubble, dossier=sc_dossier, fedhike=sc_fedhike, fedclock=sc_fedclock, probmeter=sc_probmeter, realgame=sc_realgame, twoscen=sc_twoscen, ratevsgold=sc_ratevsgold, dualladder=sc_dualladder, wallbounce=sc_wallbounce, flip=sc_flip, levelopen=sc_levelopen, idxladder=sc_idxladder, ifthen=sc_ifthen, watchout=sc_watchout, goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
+def _flag_in(img, x, y, w, h):
+    rrect(img, (x, y, x + w, y + h / 3), 8, (240, 140, 50)); rrect(img, (x, y + h / 3, x + w, y + 2 * h / 3), 0, PURE)
+    rrect(img, (x, y + 2 * h / 3, x + w, y + h), 8, (40, 150, 70))
+    d = ImageDraw.Draw(img); r = h / 7; d.ellipse([x + w / 2 - r, y + h / 2 - r, x + w / 2 + r, y + h / 2 + r], outline=(20, 40, 140), width=4)
+
+
+def _flag_us(img, x, y, w, h):
+    d = ImageDraw.Draw(img)
+    for k in range(7): d.rectangle([x, y + k * h / 7, x + w, y + (k + 0.5) * h / 7], fill=(190, 40, 50))
+    d.rectangle([x, y + 3.5 * h / 7, x + w, y + h], fill=None)
+    for k in range(7):
+        d.rectangle([x, y + (k + 0.5) * h / 7, x + w, y + (k + 1) * h / 7], fill=PURE)
+    d.rectangle([x, y, x + w * 0.42, y + h * 0.55], fill=(40, 50, 120))
+    for i in range(4):
+        for j in range(3): d.ellipse([x + 14 + i * w * 0.09, y + 14 + j * h * 0.15, x + 22 + i * w * 0.09, y + 22 + j * h * 0.15], fill=PURE)
+
+
+def sc_handshake(img, sp, sc, lt):
+    ts = sp.wt(sc, sc["shake_word"]); tg = sp.wt(sc, sc["sign_word"]); tq = sp.wt(sc, sc["q_word"])
+    q = eo(prog(lt, 0, ts + 0.2)) if ts > 0 else 1
+    xi = -300 + 380 * q; xu = W + 40 - 380 * q
+    _flag_in(img, xi, 470, 260, 175); _flag_us(img, xu, 470, 260, 175)
+    ctext(img, (xi + 130, 690), "INDIA", F(ANTON, 54), WHITE); ctext(img, (xu + 130, 690), "USA", F(ANTON, 54), WHITE)
+    if q > 0.95:
+        d = ImageDraw.Draw(img); cx, cy = W / 2, 560; bob = 8 * math.sin(lt * 9) * max(0, 1 - (lt - ts) * 1.5)
+        d.rounded_rectangle([cx - 120, cy - 35 + bob, cx, cy + 35 + bob], 30, fill=(214, 160, 120))
+        d.rounded_rectangle([cx, cy - 35 - bob, cx + 120, cy + 35 - bob], 30, fill=(240, 200, 170))
+    if lt >= tg - 0.1: _redstamp(img, "DEAL SIGNED", (W / 2, 860), lt, tg - 0.1, 76, -5, GREEN)
+    if lt >= tg + 0.5: ctext(img, (W / 2, 990), "Interim trade agreement · 14 Dec 2026", F(POPB, 34), MUTED)
+    if lt >= tq - 0.2:
+        p = eback(prog(lt, tq - 0.2, 0.4))
+        for k, (lab, col) in enumerate((("KISKA FAYDA?", GREEN), ("KAHAN NAZAR?", GOLD))):
+            x = 140 + k * 420
+            rrect(img, (x, 1080, x + 380 * p, 1180), 26, col)
+            if p > 0.8: ctext(img, (x + 190, 1130), lab, F(ANTON, 46), PURE)
+
+
+def sc_target500(img, sp, sc, lt):
+    tg = sp.wt(sc, sc["g20_word"]); ts = sp.wt(sc, sc["sign_word"]); tt_ = sp.wt(sc, sc["tgt_word"]); tv = sp.wt(sc, sc["val_word"])
+    glow_text(img, (W / 2, 330), "G20 SUMMIT · USA", F(ANTON, 76), WHITE, GOLD, 8)
+    for k, (nm, role) in enumerate((("PIYUSH GOYAL", "Commerce Minister, India"), ("JAMIESON GREER", "US Trade Representative"))):
+        ta = tg + 0.6 + k * 0.6
+        if lt < ta: continue
+        p = eback(prog(lt, ta, 0.4)); y = 430 + k * 150
+        rrect(img, (140 + (1 - p) * 600, y, 940, y + 125), 26, CARD, outline=LINE, width=3)
+        if p > 0.7: ctext(img, (180, y + 45), nm, F(ANTON, 46), WHITE, "lm"); ctext(img, (180, y + 95), role, F(POPM, 28), MUTED, "lm")
+    if lt >= ts: _redstamp(img, "SIGNED", (820, 520), lt, ts, 44, 10, GREEN)
+    if lt >= tt_ - 0.3:
+        d = ImageDraw.Draw(img); cx, cy, r = W / 2, 1060, 210
+        q = eo(prog(lt, tv - 0.2, 1.2)) if lt >= tv - 0.2 else 0
+        d.arc([cx - r, cy - r, cx + r, cy + r], 135, 405, fill=LINE, width=34)
+        if q > 0: d.arc([cx - r, cy - r, cx + r, cy + r], 135, 135 + 270 * q, fill=GOLD, width=34)
+        ctext(img, (cx, cy - 20), f"${500 * q:.0f} BN", F(ANTON, 88), GOLD)
+        ctext(img, (cx, cy + 60), "Trade target · 2030", F(POPB, 32), WHITE)
+
+
+def sc_tariffgate(img, sp, sc, lt):
+    tp = sp.wt(sc, sc["pct_word"]); te = sp.wt(sc, sc["exempt_word"]); tu = sp.wt(sc, sc["usd_word"])
+    glow_text(img, (W / 2, 330), "TARIFF KA HISAAB", F(ANTON, 80), WHITE, GOLD, 8)
+    d = ImageDraw.Draw(img)
+    if lt >= tp - 0.3:
+        q = eo(prog(lt, tp - 0.3, 0.8))
+        rrect(img, (140, 420, 940, 700), 34, CARD, outline=GOLD, width=5)
+        ctext(img, (W / 2, 475), "Eligible Indian goods par US tariff", F(POPB, 32), MUTED)
+        ctext(img, (W / 2, 600), f"{17 * q:.0f}%", F(ANTON, 160), GOLD)
+    if lt >= te - 0.3:
+        n = int(1850 * eo(prog(lt, te - 0.3, 1.2)))
+        rrect(img, (140, 760, 940, 1040), 34, CARD, outline=GREEN, width=5)
+        ctext(img, (W / 2, 830), f"{n:,}+ PRODUCTS", F(ANTON, 80), GREEN)
+        ctext(img, (W / 2, 910), "Extra tariff se BAHAR", F(POPB, 38), WHITE)
+        for k in range(12):
+            x = 200 + k * 58; ok = n >= (k + 1) * 150
+            d.rounded_rectangle([x, 960, x + 44, 1004], 8, fill=GREEN if ok else LINE)
+    if lt >= tu - 0.1: _stampbox(img, "≈ $16 BN exports exempt", 1120, GREEN, lt, tu - 0.1, 50, -2, 760)
+
+
+def sc_sectorgrid(img, sp, sc, lt):
+    glow_text(img, (W / 2, 330), "WINNER SECTORS", F(ANTON, 80), WHITE, GREEN, 8)
+    for k, (lab, wk) in enumerate(sc["tiles"]):
+        ta = sp.wt(sc, wk) - 0.2; r_, c = divmod(k, 2); x = 120 + c * 430; y = 420 + r_ * 168
+        lit = lt >= ta
+        p = eback(prog(lt, ta, 0.35)) if lit else 0
+        rrect(img, (x, y, x + 410, y + 145), 26, GREEN if lit else CARD, outline=GREEN if lit else LINE, width=3, alpha=255 if lit else 120)
+        ctext(img, (x + 205, y + 72), lab, F(ANTON, int(44 * (0.8 + 0.2 * p)) if lit else 44), PURE if lit else MUTED)
+
+
+def sc_farmshield(img, sp, sc, lt):
+    ts = sp.wt(sc, sc["shield_word"]); to = sp.wt(sc, sc["out_word"])
+    glow_text(img, (W / 2, 330), "KISAN SURAKSHIT", F(ANTON, 80), WHITE, GOLD, 8)
+    d = ImageDraw.Draw(img); cx, cy = W / 2, 820
+    p = eback(prog(lt, ts, 0.5)); s = 1.0 * p
+    pts = [(cx, cy - 360 * s), (cx + 300 * s, cy - 250 * s), (cx + 270 * s, cy + 120 * s), (cx, cy + 360 * s), (cx - 270 * s, cy + 120 * s), (cx - 300 * s, cy - 250 * s)]
+    if p > 0.05:
+        lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); ImageDraw.Draw(lay).polygon(pts, fill=GOLD + (60,), outline=GOLD + (255,), width=10); img.alpha_composite(lay)
+    for k, (lab, wk) in enumerate(sc["items"]):
+        ta = sp.wt(sc, wk) - 0.2
+        if lt < ta: continue
+        q = eback(prog(lt, ta, 0.35)); y = 560 + k * 105
+        rrect(img, (cx - 200, y, cx - 200 + 400 * q, y + 85), 22, CARD, outline=GOLD, width=3)
+        if q > 0.8: ctext(img, (cx, y + 43), lab, F(ANTON, 44), WHITE)
+    if lt >= to - 0.1: _stampbox(img, "DEAL SE BAHAR", 1270, RED, lt, to - 0.1, 54, -3, 620)
+
+
+def sc_cartflow(img, sp, sc, lt):
+    tv = sp.wt(sc, sc["val_word"])
+    glow_text(img, (W / 2, 330), "INDIA KYA KHAREEDEGA?", F(ANTON, 72), WHITE, GOLD, 8)
+    if lt >= tv - 0.3:
+        v = 500 * eo(prog(lt, tv - 0.3, 1.0))
+        ctext(img, (W / 2, 460), f"${v:.0f} BN", F(ANTON, 120), GOLD)
+        ctext(img, (W / 2, 545), "Agle 5 saal me US products (plan)", F(POPB, 34), MUTED)
+    d = ImageDraw.Draw(img)
+    for k, (lab, wk) in enumerate(sc["items"]):
+        ta = sp.wt(sc, wk) - 0.3
+        if lt < ta: continue
+        q = eo(prog(lt, ta, 0.6)); r_, c = divmod(k, 2)
+        tx = 120 + c * 430; ty = 640 + r_ * 200
+        y = ty - 250 * (1 - q)
+        rrect(img, (tx, y, tx + 410, y + 170), 28, CARD, outline=GOLD, width=4, alpha=int(255 * clamp(q)))
+        if q > 0.6: ctext(img, (tx + 205, y + 85), lab, F(ANTON, 48), WHITE)
+    if lt >= sp.wt(sc, sc["items"][-1][1]) + 0.4:
+        cx, cy = W / 2, 1150
+        d.rounded_rectangle([cx - 150, cy - 40, cx + 150, cy + 60], 20, outline=GOLD, width=8)
+        d.line([(cx - 190, cy - 70), (cx - 150, cy - 40)], fill=GOLD, width=8)
+        for wx in (cx - 100, cx + 100): d.ellipse([wx - 22, cy + 70, wx + 22, cy + 114], fill=GOLD)
+        ctext(img, (cx, cy + 10), "USA → INDIA", F(ANTON, 40), GOLD)
+
+
+
+SCENES = dict(handshake=sc_handshake, target500=sc_target500, tariffgate=sc_tariffgate, sectorgrid=sc_sectorgrid, farmshield=sc_farmshield, cartflow=sc_cartflow, ipoticket=sc_ipoticket, ipodetails=sc_ipodetails, moneysplit=sc_moneysplit, valdrop=sc_valdrop, profitbars=sc_profitbars, risks=sc_risks, subsmeter=sc_subsmeter, fromto=sc_fromto, journey=sc_journey, jobs=sc_jobs, stairs=sc_stairs, replace=sc_replace, spotlight=sc_spotlight, casefile=sc_casefile, bullrun=sc_bullrun, fakebr=sc_fakebr, newspaper=sc_newspaper, bubble=sc_bubble, dossier=sc_dossier, fedhike=sc_fedhike, fedclock=sc_fedclock, probmeter=sc_probmeter, realgame=sc_realgame, twoscen=sc_twoscen, ratevsgold=sc_ratevsgold, dualladder=sc_dualladder, wallbounce=sc_wallbounce, flip=sc_flip, levelopen=sc_levelopen, idxladder=sc_idxladder, ifthen=sc_ifthen, watchout=sc_watchout, goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
               lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
               donut=sc_donut, doubling=sc_doubling, toggles=sc_toggles, scale=sc_scale, tiles=sc_tiles,
@@ -3249,6 +3377,25 @@ def build_audio(sp, out):
             add(whoosh(0.4), w(sc["ignore_word"]) - 0.2, 0.6); add(boom(1.0), w(sc["sell_word"]), 1.0); add(stamp(), w(sc["sell_word"]), 0.9)
         if ty == "rights":
             for big, sub, wk in sc["rules"]: add(whoosh(0.35), w(wk) - 0.3, 0.5); add(ding(), w(wk), 0.6)
+        if ty == "handshake":
+            add(whoosh(0.7), T0, 0.7); add(boom(0.6), w(sc["shake_word"]) + 0.2, 0.7); add(stamp(), w(sc["sign_word"]), 1.0); add(pop(800), w(sc["q_word"]) - 0.2, 0.6)
+        if ty == "target500":
+            add(whoosh(0.4), w(sc["g20_word"]) + 0.6, 0.5); add(whoosh(0.4), w(sc["g20_word"]) + 1.2, 0.5); add(stamp(), w(sc["sign_word"]), 0.8)
+            for k in range(10): add(tick(), w(sc["val_word"]) - 0.2 + k * 0.12, 0.4)
+            add(ding(), w(sc["val_word"]) + 1.0, 0.8)
+        if ty == "tariffgate":
+            for k in range(8): add(tick(), w(sc["pct_word"]) - 0.3 + k * 0.1, 0.4)
+            for k in range(12): add(pop(700 + 40 * k), w(sc["exempt_word"]) - 0.3 + k * 0.1, 0.3)
+            add(stamp(), w(sc["usd_word"]), 0.8)
+        if ty == "sectorgrid":
+            for lab, wk in sc["tiles"]: add(pop(900), w(wk) - 0.2, 0.55)
+        if ty == "farmshield":
+            add(whoosh(0.6), w(sc["shield_word"]), 0.6)
+            for lab, wk in sc["items"]: add(click(), w(wk) - 0.2, 0.6)
+            add(stamp(), w(sc["out_word"]), 0.9)
+        if ty == "cartflow":
+            for k in range(10): add(tick(), w(sc["val_word"]) - 0.3 + k * 0.1, 0.4)
+            for lab, wk in sc["items"]: add(whoosh(0.3), w(wk) - 0.3, 0.5); add(clink(), w(wk) + 0.2, 0.5)
         if ty == "ipoticket":
             add(whoosh(0.6), T0, 0.7); add(stamp(), T0 + 0.8, 0.8); add(ding(), w(sc["price_word"]), 0.9); add(stamp(), w(sc["wait_word"]), 0.9)
             for k in range(5): add(pop(700 + 100 * k), w(sc["five_word"]) - 0.2 + k * 0.08, 0.5)
@@ -3468,6 +3615,13 @@ def cover(sp, out):
             y = cy - 110 + k * 75
             rrect(img, (cx - 170, y - 28, cx + 170, y + 28), 14, col)
             ctext(img, (cx, y), lab, F(ANTON, 38), PURE)
+    elif cv.get("art") == "trade":
+        rrect(img, (cx - 210, cy - 240, cx + 210, cy + 240), 34, CARD, outline=GOLD, width=6)
+        _flag_in(img, cx - 180, cy - 200, 160, 108); _flag_us(img, cx + 20, cy - 200, 160, 108)
+        ctext(img, (cx, cy - 20), "17%", F(ANTON, 130), GOLD)
+        ctext(img, (cx, cy + 80), "US TARIFF", F(ANTON, 44), WHITE)
+        rrect(img, (cx - 180, cy + 140, cx + 180, cy + 200), 18, GREEN)
+        ctext(img, (cx, cy + 170), "DEAL SIGNED", F(ANTON, 40), PURE)
     elif cv.get("art") == "ipo":
         rrect(img, (cx - 210, cy - 240, cx + 210, cy + 240), 34, PAPER, outline=GOLD, width=6)
         ctext(img, (cx, cy - 150), "IPO", F(ANTON, 110), (20, 22, 34))
