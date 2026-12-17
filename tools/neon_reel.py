@@ -3078,7 +3078,57 @@ def sc_cartflow(img, sp, sc, lt):
 
 
 
-SCENES = dict(handshake=sc_handshake, target500=sc_target500, tariffgate=sc_tariffgate, sectorgrid=sc_sectorgrid, farmshield=sc_farmshield, cartflow=sc_cartflow, ipoticket=sc_ipoticket, ipodetails=sc_ipodetails, moneysplit=sc_moneysplit, valdrop=sc_valdrop, profitbars=sc_profitbars, risks=sc_risks, subsmeter=sc_subsmeter, fromto=sc_fromto, journey=sc_journey, jobs=sc_jobs, stairs=sc_stairs, replace=sc_replace, spotlight=sc_spotlight, casefile=sc_casefile, bullrun=sc_bullrun, fakebr=sc_fakebr, newspaper=sc_newspaper, bubble=sc_bubble, dossier=sc_dossier, fedhike=sc_fedhike, fedclock=sc_fedclock, probmeter=sc_probmeter, realgame=sc_realgame, twoscen=sc_twoscen, ratevsgold=sc_ratevsgold, dualladder=sc_dualladder, wallbounce=sc_wallbounce, flip=sc_flip, levelopen=sc_levelopen, idxladder=sc_idxladder, ifthen=sc_ifthen, watchout=sc_watchout, goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
+def _grid30(img, lt, t0, y0, lit_all=False, hi=None):
+    for k in range(30):
+        r_, c = divmod(k, 6); x = 140 + c * 135; y = y0 + r_ * 110
+        ta = t0 + k * 0.05; q = eback(prog(lt, ta, 0.3)) if lt >= ta else 0
+        if q <= 0: continue
+        col = GOLD if (hi is not None and k == hi) else (GREEN if lit_all else CARD2)
+        s = 50 * q
+        rrect(img, (x + 55 - s, y + 45 - s * 0.8, x + 55 + s, y + 45 + s * 0.8), 18, col, outline=LINE, width=2)
+        if q > 0.7: ctext(img, (x + 55, y + 45), str(k + 1), F(ANTON, 40), PURE if (lit_all or hi == k) else WHITE)
+
+
+def sc_toolhook(img, sp, sc, lt):
+    tf = sp.wt(sc, sc["free_word"]); ts = sp.wt(sc, sc["save_word"])
+    q = eo(prog(lt, 0, 0.9))
+    glow_text(img, (W / 2, 420), f"{int(30 * q)}", F(ANTON, 230), GOLD, GOLD, 14)
+    ctext(img, (W / 2, 570), "TRADING TOOLS", F(ANTON, 80), WHITE)
+    if lt >= tf - 0.1: _redstamp(img, "FREE", (840, 360), lt, tf - 0.1, 70, 12, GREEN)
+    _grid30(img, lt, 0.6, 660, lit_all=lt >= sp.wt(sc, sc["unknown_word"]))
+    if lt >= ts - 0.1:
+        _stampbox(img, "SAVE KARO · baad me kaam aayega", 1290, GOLD, lt, ts - 0.1, 46, -2, 860)
+
+
+def sc_toolstack(img, sp, sc, lt):
+    col = {"G": GREEN, "R": RED, "Y": GOLD, "N": WHITE}[sc.get("col", "Y")]
+    glow_text(img, (W / 2, 330), sc["title"], F(ANTON, 76), WHITE, col, 8)
+    tools = sc["tools"]; n = len(tools); h = min(165, 820 // max(n, 1)); y0 = 410
+    for k, (num, dom, use, wk) in enumerate(tools):
+        ta = sp.wt(sc, wk) - 0.2
+        if lt < ta: continue
+        p = eback(prog(lt, ta, 0.35)); y = y0 + k * h; xo = (1 - p) * 700
+        active = (k == n - 1) or lt < sp.wt(sc, tools[k + 1][3]) - 0.2
+        rrect(img, (100 + xo, y, 980 + xo, y + h - 18), 26, CARD, outline=col if active else LINE, width=5 if active else 2)
+        d = ImageDraw.Draw(img); cx = 165 + xo; cy = y + (h - 18) / 2
+        d.ellipse([cx - 42, cy - 42, cx + 42, cy + 42], fill=col)
+        ctext(img, (cx, cy), str(num), F(ANTON, 44), PURE)
+        ctext(img, (230 + xo, cy - 24), dom, F(POPB, 40 if len(dom) < 24 else 34), WHITE, "lm")
+        ctext(img, (230 + xo, cy + 26), use, F(POPM, 28), MUTED, "lm")
+
+
+def sc_toolcta(img, sp, sc, lt):
+    glow_text(img, (W / 2, 330), "KAUNSA PEHLE?", F(ANTON, 84), WHITE, GOLD, 8)
+    hi = int((lt * 6) % 30) if lt < sp.wt(sc, sc["num_word"]) else None
+    _grid30(img, lt, 0.0, 430, lit_all=False, hi=hi)
+    if lt >= sp.wt(sc, sc["num_word"]) - 0.1:
+        _stampbox(img, "Comment: tool NUMBER", 1050, GREEN, lt, sp.wt(sc, sc["num_word"]) - 0.1, 56, -2, 800)
+    if lt >= sp.wt(sc, sc["cap_word"]) - 0.2:
+        ctext(img, (W / 2, 1200), "Poori list + links caption me", F(POPB, 40), WHITE)
+
+
+
+SCENES = dict(toolhook=sc_toolhook, toolstack=sc_toolstack, toolcta=sc_toolcta, handshake=sc_handshake, target500=sc_target500, tariffgate=sc_tariffgate, sectorgrid=sc_sectorgrid, farmshield=sc_farmshield, cartflow=sc_cartflow, ipoticket=sc_ipoticket, ipodetails=sc_ipodetails, moneysplit=sc_moneysplit, valdrop=sc_valdrop, profitbars=sc_profitbars, risks=sc_risks, subsmeter=sc_subsmeter, fromto=sc_fromto, journey=sc_journey, jobs=sc_jobs, stairs=sc_stairs, replace=sc_replace, spotlight=sc_spotlight, casefile=sc_casefile, bullrun=sc_bullrun, fakebr=sc_fakebr, newspaper=sc_newspaper, bubble=sc_bubble, dossier=sc_dossier, fedhike=sc_fedhike, fedclock=sc_fedclock, probmeter=sc_probmeter, realgame=sc_realgame, twoscen=sc_twoscen, ratevsgold=sc_ratevsgold, dualladder=sc_dualladder, wallbounce=sc_wallbounce, flip=sc_flip, levelopen=sc_levelopen, idxladder=sc_idxladder, ifthen=sc_ifthen, watchout=sc_watchout, goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
               lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
               donut=sc_donut, doubling=sc_doubling, toggles=sc_toggles, scale=sc_scale, tiles=sc_tiles,
@@ -3377,6 +3427,16 @@ def build_audio(sp, out):
             add(whoosh(0.4), w(sc["ignore_word"]) - 0.2, 0.6); add(boom(1.0), w(sc["sell_word"]), 1.0); add(stamp(), w(sc["sell_word"]), 0.9)
         if ty == "rights":
             for big, sub, wk in sc["rules"]: add(whoosh(0.35), w(wk) - 0.3, 0.5); add(ding(), w(wk), 0.6)
+        if ty == "toolhook":
+            for k in range(10): add(tick(), T0 + k * 0.09, 0.4)
+            for k in range(0, 30, 3): add(pop(700 + 30 * k), T0 + 0.6 + k * 0.05, 0.3)
+            add(stamp(), w(sc["free_word"]), 0.9); add(ding(), w(sc["unknown_word"]), 0.7); add(stamp(), w(sc["save_word"]), 0.9)
+        if ty == "toolstack":
+            add(whoosh(0.4), T0, 0.5)
+            for t_ in sc["tools"]: add(whoosh(0.25), w(t_[3]) - 0.25, 0.45); add(pop(900), w(t_[3]) - 0.1, 0.5)
+        if ty == "toolcta":
+            for k in range(0, 30, 3): add(pop(700 + 30 * k), T0 + k * 0.05, 0.3)
+            add(stamp(), w(sc["num_word"]), 0.9)
         if ty == "handshake":
             add(whoosh(0.7), T0, 0.7); add(boom(0.6), w(sc["shake_word"]) + 0.2, 0.7); add(stamp(), w(sc["sign_word"]), 1.0); add(pop(800), w(sc["q_word"]) - 0.2, 0.6)
         if ty == "target500":
@@ -3615,6 +3675,13 @@ def cover(sp, out):
             y = cy - 110 + k * 75
             rrect(img, (cx - 170, y - 28, cx + 170, y + 28), 14, col)
             ctext(img, (cx, y), lab, F(ANTON, 38), PURE)
+    elif cv.get("art") == "tools30":
+        rrect(img, (cx - 210, cy - 240, cx + 210, cy + 240), 34, CARD, outline=GOLD, width=6)
+        ctext(img, (cx, cy - 120), "30", F(ANTON, 200), GOLD)
+        ctext(img, (cx, cy + 20), "FREE TOOLS", F(ANTON, 56), WHITE)
+        for k in range(12):
+            r_, c = divmod(k, 4); x = cx - 170 + c * 88; y = cy + 75 + r_ * 50
+            rrect(img, (x, y, x + 76, y + 40), 10, GREEN if (k % 3 == 0) else CARD2)
     elif cv.get("art") == "trade":
         rrect(img, (cx - 210, cy - 240, cx + 210, cy + 240), 34, CARD, outline=GOLD, width=6)
         _flag_in(img, cx - 180, cy - 200, 160, 108); _flag_us(img, cx + 20, cy - 200, 160, 108)
