@@ -4208,7 +4208,68 @@ def sc_matrix2x2(img, sp, sc, lt):
 
 
 
-SCENES = dict(vsscale=sc_vsscale, combolock=sc_combolock, matrix2x2=sc_matrix2x2, angrymeter=sc_angrymeter, marketwall=sc_marketwall, doubledown=sc_doubledown, cooloff=sc_cooloff, tenk=sc_tenk, lotmath=sc_lotmath, capitalpie=sc_capitalpie, learnfees=sc_learnfees, weekzero=sc_weekzero, setupfilter=sc_setupfilter, sideways=sc_sideways, fishwait=sc_fishwait, tradecounter=sc_tradecounter, triggers=sc_triggers, chargemeter=sc_chargemeter, fatigue=sc_fatigue, rulecard=sc_rulecard, jackpot=sc_jackpot, habitloop=sc_habitloop, drawdown=sc_drawdown, processvs=sc_processvs, slhit=sc_slhit, stopcluster=sc_stopcluster, noiseband=sc_noiseband, lateentry=sc_lateentry, atrcalc=sc_atrcalc, sellhold=sc_sellhold, disposition=sc_disposition, painscale=sc_painscale, winrate=sc_winrate, planchart=sc_planchart, nineoften=sc_nineoften, lossbars=sc_lossbars, thetamelt=sc_thetamelt, lottery=sc_lottery, chargeleak=sc_chargeleak, tipphone=sc_tipphone, orderfile=sc_orderfile, pumpdump=sc_pumpdump, reachstats=sc_reachstats, chatleak=sc_chatleak, sebiaction=sc_sebiaction, toolhook=sc_toolhook, toolstack=sc_toolstack, toolcta=sc_toolcta, handshake=sc_handshake, target500=sc_target500, tariffgate=sc_tariffgate, sectorgrid=sc_sectorgrid, farmshield=sc_farmshield, cartflow=sc_cartflow, ipoticket=sc_ipoticket, ipodetails=sc_ipodetails, moneysplit=sc_moneysplit, valdrop=sc_valdrop, profitbars=sc_profitbars, risks=sc_risks, subsmeter=sc_subsmeter, fromto=sc_fromto, journey=sc_journey, jobs=sc_jobs, stairs=sc_stairs, replace=sc_replace, spotlight=sc_spotlight, casefile=sc_casefile, bullrun=sc_bullrun, fakebr=sc_fakebr, newspaper=sc_newspaper, bubble=sc_bubble, dossier=sc_dossier, fedhike=sc_fedhike, fedclock=sc_fedclock, probmeter=sc_probmeter, realgame=sc_realgame, twoscen=sc_twoscen, ratevsgold=sc_ratevsgold, dualladder=sc_dualladder, wallbounce=sc_wallbounce, flip=sc_flip, levelopen=sc_levelopen, idxladder=sc_idxladder, ifthen=sc_ifthen, watchout=sc_watchout, goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
+def _phone(img, x, y, w, h, title, col):
+    rrect(img, (x, y, x + w, y + h), 40, (25, 28, 40))
+    rrect(img, (x + 14, y + 50, x + w - 14, y + h - 30), 24, (232, 240, 246))
+    rrect(img, (x + 14, y + 50, x + w - 14, y + 120), 0, col); ctext(img, (x + w / 2, y + 85), title, F(ANTON, 34), PURE)
+
+
+def sc_copyhook(img, sp, sc, lt):
+    tc = sp.wt(sc, sc["copy_word"]); tk = sp.wt(sc, sc["risk_word"])
+    glow_text(img, (W / 2, 330), "COPY TRADING?", F(ANTON, 96), WHITE, RED, 8)
+    _phone(img, 90, 430, 380, 640, "EXPERT", GOLD)
+    rrect(img, (130, 560, 430, 650), 20, PURE); ctext(img, (280, 605), "BUY XYZ", F(ANTON, 46), GREEN)
+    if lt >= tc - 0.3:
+        q = eo(prog(lt, tc - 0.3, 0.5)); d = ImageDraw.Draw(img)
+        d.line([(480, 750), (480 + 120 * q, 750)], fill=GOLD, width=10)
+        if q > 0.9: d.polygon([(600, 730), (630, 750), (600, 770)], fill=GOLD)
+        ctext(img, (540, 700), "COPY", F(ANTON, 30), GOLD)
+        _phone(img, 610, 430, 380, 640, "AAP", (42, 120, 214))
+        rrect(img, (650, 560, 950, 650), 20, PURE); ctext(img, (800, 605), "BUY XYZ", F(ANTON, int(46 * q) + 1), GREEN)
+    if lt >= tk - 0.1: _redstamp(img, "KHATARNAAK", (W / 2, 1180), lt, tk - 0.1, 70, -5)
+
+
+def sc_blindspots(img, sp, sc, lt):
+    ks = sc["q_words"]; ts = sp.wt(sc, sc["sell_word"]); tf = sp.wt(sc, sc["stuck_word"])
+    glow_text(img, (W / 2, 330), "AAPKO NAHI PATA", F(ANTON, 90), WHITE, GOLD, 8)
+    labs = ["Uska STOP-LOSS", "Uski QUANTITY", "Uska EXIT"]
+    for k in range(3):
+        ta = sp.wt(sc, ks[k])
+        if lt < ta - 0.2: continue
+        p = eback(prog(lt, ta - 0.2, 0.35)); y = 450 + k * 125; x = (1 - p) * 900
+        rrect(img, (110 + x, y, 970 + x, y + 105), 26, CARD, outline=LINE, width=3)
+        ctext(img, (150 + x, y + 52), labs[k], F(POPB, 38), WHITE, "lm"); ctext(img, (930 + x, y + 52), "???", F(ANTON, 56), RED, "rm")
+    if lt >= ts - 0.3:
+        q = eo(prog(lt, ts - 0.3, 0.8))
+        rrect(img, (110, 860, 520, 1130), 30, CARD, outline=GREEN, width=5)
+        ctext(img, (315, 920), "EXPERT", F(ANTON, 40), GREEN); ctext(img, (315, 1010), "BECH KE", F(ANTON, 48), GREEN); ctext(img, (315, 1075), "NIKAL GAYA", F(ANTON, 40), GREEN)
+        person(img, 315 + 200 * q, 1200, 0.7, GREEN)
+    if lt >= tf - 0.3:
+        sx = math.sin(lt * 40) * 5
+        rrect(img, (560 + sx, 860, 970 + sx, 1130), 30, CARD, outline=RED, width=5)
+        ctext(img, (765 + sx, 920), "AAP", F(ANTON, 40), RED); ctext(img, (765 + sx, 1030), "FANSE", F(ANTON, 76), RED)
+
+
+def sc_ownplan(img, sp, sc, lt):
+    tp = sp.wt(sc, sc["proc_word"]); tl = sp.wt(sc, sc["plan_word"]); tr = sp.wt(sc, sc["risk_word"])
+    glow_text(img, (W / 2, 330), "SAHI RAASTA", F(ANTON, 100), WHITE, GREEN, 8)
+    d = ImageDraw.Draw(img)
+    rrect(img, (380, 440, 560, 620), 20, CARD, outline=MUTED, width=6); rrect(img, (430, 490, 610, 670), 20, CARD, outline=MUTED, width=6)
+    ctext(img, (520, 580), "COPY", F(ANTON, 36), MUTED)
+    q = eo(prog(lt, 0.3, 0.4)); d.line([(360, 690 - 270 * q), (360 + 280 * q, 690 - 270 * q * 0 + -270 * q * 0)], fill=RED, width=0)
+    d.line([(360, 420), (360 + 280 * q, 420 + 280 * q)], fill=RED, width=14)
+    if lt >= tp - 0.3:
+        p = eback(prog(lt, tp - 0.3, 0.4))
+        rrect(img, (160, 760, 920, 880), 34, GOLD); ctext(img, (540, 820), "PROCESS SEEKHO", F(ANTON, int(60 * p) + 1), PURE)
+    for k, (ta, txt) in enumerate(((tl, "APNA PLAN"), (tr, "APNA RISK"))):
+        if lt < ta - 0.2: continue
+        p = eback(prog(lt, ta - 0.2, 0.4)); x = 130 + k * 430
+        rrect(img, (x, 960, x + 390, 1100), 30, CARD, outline=GREEN, width=6)
+        ctext(img, (x + 195, 1030), txt, F(ANTON, int(56 * p) + 1), GREEN)
+
+
+
+SCENES = dict(copyhook=sc_copyhook, blindspots=sc_blindspots, ownplan=sc_ownplan, vsscale=sc_vsscale, combolock=sc_combolock, matrix2x2=sc_matrix2x2, angrymeter=sc_angrymeter, marketwall=sc_marketwall, doubledown=sc_doubledown, cooloff=sc_cooloff, tenk=sc_tenk, lotmath=sc_lotmath, capitalpie=sc_capitalpie, learnfees=sc_learnfees, weekzero=sc_weekzero, setupfilter=sc_setupfilter, sideways=sc_sideways, fishwait=sc_fishwait, tradecounter=sc_tradecounter, triggers=sc_triggers, chargemeter=sc_chargemeter, fatigue=sc_fatigue, rulecard=sc_rulecard, jackpot=sc_jackpot, habitloop=sc_habitloop, drawdown=sc_drawdown, processvs=sc_processvs, slhit=sc_slhit, stopcluster=sc_stopcluster, noiseband=sc_noiseband, lateentry=sc_lateentry, atrcalc=sc_atrcalc, sellhold=sc_sellhold, disposition=sc_disposition, painscale=sc_painscale, winrate=sc_winrate, planchart=sc_planchart, nineoften=sc_nineoften, lossbars=sc_lossbars, thetamelt=sc_thetamelt, lottery=sc_lottery, chargeleak=sc_chargeleak, tipphone=sc_tipphone, orderfile=sc_orderfile, pumpdump=sc_pumpdump, reachstats=sc_reachstats, chatleak=sc_chatleak, sebiaction=sc_sebiaction, toolhook=sc_toolhook, toolstack=sc_toolstack, toolcta=sc_toolcta, handshake=sc_handshake, target500=sc_target500, tariffgate=sc_tariffgate, sectorgrid=sc_sectorgrid, farmshield=sc_farmshield, cartflow=sc_cartflow, ipoticket=sc_ipoticket, ipodetails=sc_ipodetails, moneysplit=sc_moneysplit, valdrop=sc_valdrop, profitbars=sc_profitbars, risks=sc_risks, subsmeter=sc_subsmeter, fromto=sc_fromto, journey=sc_journey, jobs=sc_jobs, stairs=sc_stairs, replace=sc_replace, spotlight=sc_spotlight, casefile=sc_casefile, bullrun=sc_bullrun, fakebr=sc_fakebr, newspaper=sc_newspaper, bubble=sc_bubble, dossier=sc_dossier, fedhike=sc_fedhike, fedclock=sc_fedclock, probmeter=sc_probmeter, realgame=sc_realgame, twoscen=sc_twoscen, ratevsgold=sc_ratevsgold, dualladder=sc_dualladder, wallbounce=sc_wallbounce, flip=sc_flip, levelopen=sc_levelopen, idxladder=sc_idxladder, ifthen=sc_ifthen, watchout=sc_watchout, goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
               lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
               donut=sc_donut, doubling=sc_doubling, toggles=sc_toggles, scale=sc_scale, tiles=sc_tiles,
@@ -4507,6 +4568,13 @@ def build_audio(sp, out):
             add(whoosh(0.4), w(sc["ignore_word"]) - 0.2, 0.6); add(boom(1.0), w(sc["sell_word"]), 1.0); add(stamp(), w(sc["sell_word"]), 0.9)
         if ty == "rights":
             for big, sub, wk in sc["rules"]: add(whoosh(0.35), w(wk) - 0.3, 0.5); add(ding(), w(wk), 0.6)
+        if ty == "copyhook":
+            add(pop(700), T0 + 0.1, 0.5); add(whoosh(0.4), w(sc["copy_word"]) - 0.3, 0.6); add(stamp(), w(sc["risk_word"]), 0.9)
+        if ty == "blindspots":
+            for wk in sc["q_words"]: add(pop(500), w(wk) - 0.2, 0.55)
+            add(whoosh(0.6), w(sc["sell_word"]) - 0.3, 0.6); add(boom(0.6), w(sc["stuck_word"]) - 0.3, 0.7)
+        if ty == "ownplan":
+            add(clink(), T0 + 0.3, 0.6); add(ding(), w(sc["proc_word"]) - 0.3, 0.6); add(pop(600), w(sc["plan_word"]) - 0.2, 0.5); add(pop(800), w(sc["risk_word"]) - 0.2, 0.5)
         if ty == "vsscale":
             add(pop(600), T0 + 0.2, 0.5); add(pop(800), T0 + 0.8, 0.5); add(whoosh(0.6), w(sc["both_word"]) - 0.2, 0.6); add(ding(), w(sc["both_word"]) + 0.3, 0.6)
             add(clink(), w(sc["half_word"]) - 0.2, 0.5)
@@ -4910,6 +4978,12 @@ def cover(sp, out):
             y = cy - 110 + k * 75
             rrect(img, (cx - 170, y - 28, cx + 170, y + 28), 14, col)
             ctext(img, (cx, y), lab, F(ANTON, 38), PURE)
+    elif cv.get("art") == "copytrade":
+        rrect(img, (cx - 210, cy - 200, cx - 20, cy + 20), 26, CARD, outline=GOLD, width=6)
+        ctext(img, (cx - 115, cy - 130), "EXPERT", F(ANTON, 34), GOLD); ctext(img, (cx - 115, cy - 60), "BUY", F(ANTON, 50), GREEN)
+        rrect(img, (cx + 20, cy - 200, cx + 210, cy + 20), 26, CARD, outline=(42, 120, 214), width=6)
+        ctext(img, (cx + 115, cy - 130), "AAP", F(ANTON, 34), (42, 120, 214)); ctext(img, (cx + 115, cy - 60), "COPY", F(ANTON, 50), GOLD)
+        ctext(img, (cx, cy + 110), "KHATRA!", F(ANTON, 80), RED)
     elif cv.get("art") == "patstrat":
         rrect(img, (cx - 210, cy - 190, cx - 10, cy + 10), 26, CARD, outline=GOLD, width=6)
         ctext(img, (cx - 110, cy - 90), "PATIENCE", F(ANTON, 34), GOLD)

@@ -1,0 +1,27 @@
+₹10,000 se trading shuru karna kitna practical hai? 🤔 Sachchai suno 👇 (Trader Psychology #7)
+
+📏 Nifty lot math:
+• NSE ne Jan 2026 series se Nifty lot size 65 units kar diya
+• 65 x ~25,000 = ~₹16 lakh ka contract
+• Futures ke liye margin lakhon me (approx ₹1.5–2 lakh, level aur volatility par depend)
+👉 ₹10,000 me Nifty futures possible nahi
+
+🎟️ Option buying (example):
+• Premium ₹100 x 65 = ₹6,500 / lot
+• Yaani ek hi trade me 65% capital daav par
+• 1-2% risk rule se ₹10,000 par sirf ₹100–200 risk per trade
+
+✅ Sahi soch:
+1️⃣ ₹10,000 = seekhne ki fees, kamai ka target nahi
+2️⃣ Cash market me chhoti quantity + journal
+3️⃣ Capital apni kamai/saving se badhao, trading se jaldi double karne ki koshish mat karo
+
+🗳️ Aapne kitne capital se shuru kiya? A) ₹10,000 se kam B) Zyada, comment karo 👇
+
+💾 Save | 📤 Send | ➕ Follow @thesdtrader
+
+Source: NSE lot size revision (Nifty 75 → 65, from Jan 2026 contracts). Premium aur margin numbers sirf example/approx hain.
+
+⚠️ Disclaimer: हम SEBI registered नहीं हैं, यह सिर्फ़ educational है। Not investment advice. F&O high risk hai.
+
+#smallcapital #tradingforbeginners #niftylotsize #optionsbuying #riskmanagement #stockmarketindia #thesdtrader #hinglish #trading #traderpsychology
