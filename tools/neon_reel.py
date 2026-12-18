@@ -3294,7 +3294,123 @@ def sc_sebiaction(img, sp, sc, lt):
 
 
 
-SCENES = dict(tipphone=sc_tipphone, orderfile=sc_orderfile, pumpdump=sc_pumpdump, reachstats=sc_reachstats, chatleak=sc_chatleak, sebiaction=sc_sebiaction, toolhook=sc_toolhook, toolstack=sc_toolstack, toolcta=sc_toolcta, handshake=sc_handshake, target500=sc_target500, tariffgate=sc_tariffgate, sectorgrid=sc_sectorgrid, farmshield=sc_farmshield, cartflow=sc_cartflow, ipoticket=sc_ipoticket, ipodetails=sc_ipodetails, moneysplit=sc_moneysplit, valdrop=sc_valdrop, profitbars=sc_profitbars, risks=sc_risks, subsmeter=sc_subsmeter, fromto=sc_fromto, journey=sc_journey, jobs=sc_jobs, stairs=sc_stairs, replace=sc_replace, spotlight=sc_spotlight, casefile=sc_casefile, bullrun=sc_bullrun, fakebr=sc_fakebr, newspaper=sc_newspaper, bubble=sc_bubble, dossier=sc_dossier, fedhike=sc_fedhike, fedclock=sc_fedclock, probmeter=sc_probmeter, realgame=sc_realgame, twoscen=sc_twoscen, ratevsgold=sc_ratevsgold, dualladder=sc_dualladder, wallbounce=sc_wallbounce, flip=sc_flip, levelopen=sc_levelopen, idxladder=sc_idxladder, ifthen=sc_ifthen, watchout=sc_watchout, goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
+def sc_nineoften(img, sp, sc, lt):
+    t9 = sp.wt(sc, sc["nine_word"]); ts = sp.wt(sc, sc["sebi_word"]); tq = sp.wt(sc, sc["why_word"])
+    glow_text(img, (W / 2, 330), "OPTIONS TRADERS", F(ANTON, 84), WHITE, GOLD, 8)
+    for k in range(10):
+        q = eback(prog(lt, 0.1 + k * 0.07, 0.3)); x = 150 + (k % 5) * 195; y = 560 + (k // 5) * 270
+        red = k < 9 and lt >= t9 - 0.2 + k * 0.08
+        person(img, x, y, 1.15 * q, RED if red else GREEN)
+        if red and q > 0.9: ctext(img, (x, y + 120), "LOSS", F(ANTON, 34), RED)
+        elif k == 9 and lt >= t9 + 0.6: ctext(img, (x, y + 120), "PROFIT", F(ANTON, 34), GREEN)
+    if lt >= t9:
+        p = eback(prog(lt, t9, 0.4))
+        glow_text(img, (W / 2, 1140), "9 / 10", F(ANTON, int(150 * p) + 1), RED, RED, 10)
+    if lt >= ts - 0.1: _redstamp(img, "SEBI STUDY", (830, 1300), lt, ts - 0.1, 56, -6)
+    if lt >= tq - 0.1:
+        p = eback(prog(lt, tq - 0.1, 0.4)); ctext(img, (300, 1260), "KYUN?", F(ANTON, int(80 * p) + 1), GOLD)
+
+
+def sc_lossbars(img, sp, sc, lt):
+    t1 = sp.wt(sc, sc["b1_word"]); t2 = sp.wt(sc, sc["b2_word"]); tl = sp.wt(sc, sc["loss_word"])
+    glow_text(img, (W / 2, 330), "SEBI KE NUMBERS", F(ANTON, 84), WHITE, GOLD, 8)
+    rrect(img, (110, 420, 970, 1000), 30, CARD, outline=LINE, width=3)
+    d = ImageDraw.Draw(img); yb = 920
+    d.line([(160, yb), (920, yb)], fill=LINE, width=4)
+    for k, (tt, val, lab, sub) in enumerate(((t1, 91.0, "FY25", "~₹1.06 L Cr loss"), (t2, 87.7, "FY26", "₹91,685 Cr loss"))):
+        if lt < tt - 0.3: continue
+        q = eo(prog(lt, tt - 0.3, 0.9)); x = 260 + k * 340; h = 420 * val / 100 * q
+        rrect(img, (x, yb - h, x + 220, yb), 4, RED if k == 0 else (225, 110, 60))
+        ctext(img, (x + 110, yb - h - 50), f"{val * q:.1f}%" if k else f"{val * q:.0f}%", F(ANTON, 64), RED)
+        ctext(img, (x + 110, yb + 40), lab, F(ANTON, 40), WHITE)
+        ctext(img, (x + 110, yb + 85), sub, F(POPB, 24), MUTED)
+    if lt >= tl - 0.3:
+        q = eo(prog(lt, tl - 0.3, 1.0))
+        rrect(img, (140, 1090, 940, 1270), 30, CARD2, outline=RED, width=5)
+        ctext(img, (W / 2, 1160), f"₹{int(91685 * q):,} CR", F(ANTON, 86), RED)
+        ctext(img, (W / 2, 1235), "FY26 · individual traders ka net loss", F(POPB, 28), WHITE)
+    ctext(img, (W / 2, 1310), "% = individual F&O traders jo loss me rahe", F(POPM, 24), MUTED)
+
+
+def sc_thetamelt(img, sp, sc, lt):
+    tt = sp.wt(sc, sc["theta_word"]); tm = sp.wt(sc, sc["mkt_word"]); tp = sp.wt(sc, sc["melt_word"])
+    glow_text(img, (W / 2, 330), "THETA = TIME DECAY", F(ANTON, 80), WHITE, GOLD, 8)
+    days = ["MON", "TUE", "WED", "THU", "EXPIRY"]; vals = [100, 82, 61, 37, 6]
+    u = clamp((lt - 1.5) / max(1, sp.wt(sc, len(sc["words"]) - 1) - 1.5)) * 4.0
+    i = min(4, int(u)); f = u - i; v = vals[i] + (vals[min(4, i + 1)] - vals[i]) * f
+    rrect(img, (120, 430, 560, 1150), 30, CARD, outline=LINE, width=3)
+    ctext(img, (340, 480), "PREMIUM", F(ANTON, 40), MUTED)
+    h = 560 * v / 100; rrect(img, (210, 1110 - h, 470, 1110), 20, GOLD)
+    for k in range(int(5 - v / 25)):
+        dx = 230 + (k * 53) % 220; dy = 1110 - h + ((lt * 260 + k * 90) % 200)
+        if dy < 1120: ImageDraw.Draw(img).ellipse([dx - 9, dy - 12, dx + 9, dy + 12], fill=GOLD)
+    ctext(img, (340, 1110 - h - 40), f"₹{v:.0f}", F(ANTON, 60), WHITE)
+    rrect(img, (600, 430, 960, 1150), 30, CARD, outline=LINE, width=3)
+    ctext(img, (780, 480), "DIN", F(ANTON, 40), MUTED)
+    for k, dname in enumerate(days):
+        on = k <= i; y = 560 + k * 110
+        rrect(img, (640, y - 40, 920, y + 40), 20, (RED if k == 4 else GOLD) if on else CARD2)
+        ctext(img, (780, y), dname, F(ANTON, 38), PURE if on else MUTED)
+    if lt >= tm - 0.2:
+        q = eo(prog(lt, tm - 0.2, 0.6)); d = ImageDraw.Draw(img)
+        d.line([(140, 1230), (140 + 800 * q, 1230)], fill=WHITE, width=6)
+        ctext(img, (W / 2, 1280), "Nifty flat... phir bhi premium ghata", F(POPB, 32), RED)
+    ctext(img, (W / 2, 1340), "Illustrative numbers", F(POPM, 24), MUTED)
+
+
+def sc_lottery(img, sp, sc, lt):
+    tl = sp.wt(sc, sc["lot_word"]); tz = sp.wt(sc, sc["zero_word"]); tf = sp.wt(sc, sc["far_word"])
+    glow_text(img, (W / 2, 330), "SASTA = SAFE?", F(ANTON, 90), WHITE, RED, 8)
+    p = eback(prog(lt, 0.8, 0.5)); y0 = 480 + (1 - p) * 300
+    rot_s = math.sin(lt * 3) * 2
+    rrect(img, (150, y0, 930, y0 + 360), 30, (255, 236, 170), outline=GOLD, width=8)
+    d = ImageDraw.Draw(img)
+    for k in range(9): d.ellipse([140 - 14, y0 + 30 + k * 38, 140 + 14, y0 + 58 + k * 38], fill=PAPER)
+    ctext(img, (540, y0 + 70), "OTM CALL TICKET", F(ANTON, 50), (120, 80, 10))
+    v = 2.0 if lt < tz - 0.3 else max(0.0, 2.0 * (1 - prog(lt, tz - 0.3, 0.8)))
+    ctext(img, (540, y0 + 190), f"₹{v:.2f}", F(ANTON, 140), RED if lt >= tz - 0.3 else (20, 22, 34))
+    if lt >= tl - 0.2 and lt < tz - 0.3:
+        b = 1 + 0.06 * math.sin(lt * 12); ctext(img, (540, y0 + 310), "JACKPOT?!", F(ANTON, int(56 * b)), GREEN)
+    if lt >= tf - 0.2:
+        q = eo(prog(lt, tf - 0.2, 0.8)); d.line([(150, 1000), (930, 1000)], fill=LINE, width=4)
+        for k, (lab, x) in enumerate((("SPOT", 220), ("ATM", 400), ("OTM", 640), ("FAR OTM", 860))):
+            ctext(img, (x, 1050), lab, F(POPB, 28), WHITE if k < 3 else RED)
+        d.ellipse([220 - 14, 986, 220 + 14, 1014], fill=GOLD)
+        xx = 220 + (860 - 220) * q; d.line([(220, 960), (xx, 960)], fill=RED, width=6)
+        ctext(img, (W / 2, 1120), "Market ko bahut door jaana padega", F(POPB, 32), MUTED)
+    if lt >= tz - 0.1: _redstamp(img, "EXPIRY PE ₹0", (W / 2, 1250), lt, tz - 0.1, 72, -6)
+
+
+def sc_chargeleak(img, sp, sc, lt):
+    tsl = sp.wt(sc, sc["sl_word"]); tt = sp.wt(sc, sc["trade_word"]); cks = sc["chg_words"]
+    glow_text(img, (W / 2, 330), "PAISA KAHAN LEAK HOTA HAI?", F(ANTON, 64), WHITE, RED, 8)
+    n = 0 if lt < tt else min(40, int((lt - tt) * 6))
+    lvl = 1 - 0.012 * n
+    d = ImageDraw.Draw(img); x0, x1, y0, y1 = 330, 750, 470, 1000
+    d.polygon([(x0, y0), (x1, y0), (x1 - 40, y1), (x0 + 40, y1)], outline=WHITE, width=8)
+    h = (y1 - y0 - 20) * lvl; yt = y1 - 10 - h
+    d.polygon([(x0 + 40 - 40 * (y1 - yt) / (y1 - y0) + 8, yt), (x1 - 40 + 40 * (y1 - yt) / (y1 - y0) - 8, yt), (x1 - 48, y1 - 10), (x0 + 48, y1 - 10)], fill=(240, 205, 120))
+    ctext(img, (540, (yt + y1) / 2), f"CAPITAL {lvl * 100:.0f}%", F(ANTON, 52), (20, 22, 34))
+    labs = ["BROKERAGE", "STT", "CHARGES"]
+    for k, wk in enumerate(cks):
+        ta = sp.wt(sc, wk)
+        if lt < ta - 0.2: continue
+        q = eback(prog(lt, ta - 0.2, 0.35)); y = 620 + k * 150; side = -1 if k % 2 == 0 else 1
+        xh = (x0 + 30) if side < 0 else (x1 - 30)
+        for j in range(4):
+            yy = y + ((lt * 300 + j * 40) % 140); xx = xh + side * (20 + j * 8)
+            d.ellipse([xx - 8, yy - 8, xx + 8, yy + 8], fill=RED)
+        rrect(img, (xh + side * 40 - (230 if side < 0 else 0), y - 35, xh + side * 40 + (230 if side > 0 else 0), y + 35), 18, RED)
+        ctext(img, (xh + side * 155, y), labs[k], F(ANTON, int(34 * q) + 1), PURE)
+    if lt >= tsl - 0.2:
+        rrect(img, (140, 1060, 940, 1150), 26, CARD, outline=RED, width=4)
+        ctext(img, (W / 2, 1105), "NO STOP-LOSS", F(ANTON, 50), RED)
+    if lt >= tt:
+        ctext(img, (W / 2, 1220), f"Aaj ke trades: {n}", F(ANTON, 58), WHITE)
+
+
+
+SCENES = dict(nineoften=sc_nineoften, lossbars=sc_lossbars, thetamelt=sc_thetamelt, lottery=sc_lottery, chargeleak=sc_chargeleak, tipphone=sc_tipphone, orderfile=sc_orderfile, pumpdump=sc_pumpdump, reachstats=sc_reachstats, chatleak=sc_chatleak, sebiaction=sc_sebiaction, toolhook=sc_toolhook, toolstack=sc_toolstack, toolcta=sc_toolcta, handshake=sc_handshake, target500=sc_target500, tariffgate=sc_tariffgate, sectorgrid=sc_sectorgrid, farmshield=sc_farmshield, cartflow=sc_cartflow, ipoticket=sc_ipoticket, ipodetails=sc_ipodetails, moneysplit=sc_moneysplit, valdrop=sc_valdrop, profitbars=sc_profitbars, risks=sc_risks, subsmeter=sc_subsmeter, fromto=sc_fromto, journey=sc_journey, jobs=sc_jobs, stairs=sc_stairs, replace=sc_replace, spotlight=sc_spotlight, casefile=sc_casefile, bullrun=sc_bullrun, fakebr=sc_fakebr, newspaper=sc_newspaper, bubble=sc_bubble, dossier=sc_dossier, fedhike=sc_fedhike, fedclock=sc_fedclock, probmeter=sc_probmeter, realgame=sc_realgame, twoscen=sc_twoscen, ratevsgold=sc_ratevsgold, dualladder=sc_dualladder, wallbounce=sc_wallbounce, flip=sc_flip, levelopen=sc_levelopen, idxladder=sc_idxladder, ifthen=sc_ifthen, watchout=sc_watchout, goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
               lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
               donut=sc_donut, doubling=sc_doubling, toggles=sc_toggles, scale=sc_scale, tiles=sc_tiles,
@@ -3593,6 +3709,25 @@ def build_audio(sp, out):
             add(whoosh(0.4), w(sc["ignore_word"]) - 0.2, 0.6); add(boom(1.0), w(sc["sell_word"]), 1.0); add(stamp(), w(sc["sell_word"]), 0.9)
         if ty == "rights":
             for big, sub, wk in sc["rules"]: add(whoosh(0.35), w(wk) - 0.3, 0.5); add(ding(), w(wk), 0.6)
+        if ty == "nineoften":
+            for k in range(10): add(pop(700 + 40 * k), T0 + 0.1 + k * 0.07, 0.35)
+            for k in range(9): add(click(), w(sc["nine_word"]) - 0.2 + k * 0.08, 0.4)
+            add(boom(0.6), w(sc["nine_word"]), 0.7); add(stamp(), w(sc["sebi_word"]), 0.9); add(ding(), w(sc["why_word"]), 0.5)
+        if ty == "lossbars":
+            add(whoosh(0.6), w(sc["b1_word"]) - 0.3, 0.6); add(whoosh(0.6), w(sc["b2_word"]) - 0.3, 0.6)
+            for k in range(10): add(tick(), w(sc["loss_word"]) - 0.3 + k * 0.1, 0.4)
+            add(boom(0.6), w(sc["loss_word"]) + 0.7, 0.6)
+        if ty == "thetamelt":
+            add(ding(), w(sc["theta_word"]), 0.5)
+            for k in range(5): add(tick(), T0 + 1.5 + k * 1.6, 0.5)
+            add(whoosh(0.6), w(sc["mkt_word"]) - 0.2, 0.5)
+        if ty == "lottery":
+            add(whoosh(0.5), T0 + 0.8, 0.6); add(ding(), w(sc["lot_word"]), 0.6)
+            add(whoosh(0.8), w(sc["far_word"]) - 0.2, 0.5); add(boom(0.8), w(sc["zero_word"]) - 0.3, 0.8); add(stamp(), w(sc["zero_word"]), 0.9)
+        if ty == "chargeleak":
+            add(stamp(), w(sc["sl_word"]), 0.7)
+            for k in range(14): add(click(), w(sc["trade_word"]) + k * 0.17, 0.3)
+            for wk in sc["chg_words"]: add(pop(500), w(wk), 0.6)
         if ty == "tipphone":
             add(whoosh(0.5), T0, 0.6)
             for k in range(3): add(pop(1000), T0 + 0.5 + k * 0.4, 0.6)
@@ -3865,6 +4000,11 @@ def cover(sp, out):
             y = cy - 110 + k * 75
             rrect(img, (cx - 170, y - 28, cx + 170, y + 28), 14, col)
             ctext(img, (cx, y), lab, F(ANTON, 38), PURE)
+    elif cv.get("art") == "nineten":
+        for k in range(10):
+            x = cx - 180 + (k % 5) * 90; y = cy - 110 + (k // 5) * 160
+            person(img, x, y, 0.62, RED if k < 9 else GREEN)
+        ctext(img, (cx, cy + 210), "9/10 LOSS", F(ANTON, 64), RED)
     elif cv.get("art") == "tgtip":
         rrect(img, (cx - 200, cy - 250, cx + 200, cy + 250), 46, (25, 28, 40))
         rrect(img, (cx - 182, cy - 200, cx + 182, cy + 230), 26, (232, 240, 246))

@@ -1,0 +1,25 @@
+Options me 10 me se 9 traders paisa kyun ganwate hain? 😳 Ye meri raay nahi, SEBI ka data hai 👇 (Trader Psychology #1)
+
+📊 SEBI studies ke mutabik:
+• FY25: 91% individual F&O traders loss me (net loss ~₹1.06 lakh crore)
+• FY26: 87.7% loss me, aggregate net loss ₹91,685 crore
+
+❓ 3 badi wajah:
+1️⃣ Theta (time decay): option kharidte hi har din premium ghatta hai, market flat rahe tab bhi
+2️⃣ Saste far-OTM options: ₹2 ka option lottery jaisa lagta hai, par aksar expiry pe zero
+3️⃣ No stop-loss + overtrading: har trade pe brokerage, STT aur charges katte hain
+
+✅ Kya karein:
+• Pehle paper trading
+• Ek trade me capital ka 1-2% se zyada risk nahi
+• Option buying ko lottery mat samjho
+
+🗳️ Aap kis wajah se sabse zyada fanse? A) Theta B) Saste options C) Overtrading, comment karo 👇
+
+💾 Save | 📤 Send | ➕ Follow @thesdtrader
+
+Sources: SEBI study on profitability of individual traders in equity derivatives (FY25, released Jul 2025; FY25–FY26, released Aug 2026). Theta chart illustrative.
+
+⚠️ Disclaimer: हम SEBI registered नहीं हैं, यह सिर्फ़ educational है। Not investment advice. F&O trading is high risk.
+
+#optionstrading #fno #sebi #theta #traderpsychology #stockmarketindia #niftyoptions #thesdtrader #hinglish #tradingtips
