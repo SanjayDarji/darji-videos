@@ -1,0 +1,22 @@
+Stop-loss hit hua... aur turant market aapki direction me bhaag gaya? 😤 Ye baar-baar kyun hota hai? 👇 (Trader Psychology #3)
+
+❓ 3 wajah:
+1️⃣ Sabka SL ek hi jagah: support ke theek neeche ya round number par dher saare stop-loss jama hote hain. Price wahan aata hai, stops trigger hote hain, phir wapas mud jaata hai.
+2️⃣ Bahut tight SL: stock roz ~50 points hilta hai aur aapka SL 20 points ka? Normal noise hi use hit kar dega.
+3️⃣ Late entry: move nikal jaane ke baad entry li, to chhota pullback bhi SL le jaata hai.
+
+✅ Fix:
+• SL chart ke logic par rakho, apne darr par nahi
+• Volatility (ATR) dekh ke doori tay karo
+• SL bada ho to quantity chhoti karo, risk same rakho
+Example: max risk ₹1,200, SL 60 pts → quantity 20
+
+🗳️ Aapka SL kahan hota hai? A) Support ke theek neeche B) Round number par, comment karo 👇
+
+💾 Save | 📤 Send | ➕ Follow @thesdtrader
+
+Charts aur numbers sirf illustration/example ke liye hain.
+
+⚠️ Disclaimer: हम SEBI registered नहीं हैं, यह सिर्फ़ educational है। Not investment advice.
+
+#stoploss #traderpsychology #riskmanagement #positionsizing #atr #stockmarketindia #priceaction #thesdtrader #hinglish #trading
