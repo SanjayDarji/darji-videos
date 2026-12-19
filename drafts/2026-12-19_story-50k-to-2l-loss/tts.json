@@ -1,6 +1,6 @@
 {
  "voice": "hi-IN-SwaraNeural",
- "rate": "+8%",
+ "rate": "+2%",
  "lines": [
   "पचास हज़ार का profit, screen पर चमक रहा था। एक घंटे बाद, वही trade दो लाख का loss बन गया। कैसे?",
   "ये कहानी है अमित की, एक काल्पनिक trader की। उसने एक stock future में सुबह buy किया, और दोपहर तक पचास हज़ार का profit.",
@@ -11,5 +11,6 @@
   "सबक: target पर कुछ profit book करो, और trailing stop-loss लगाओ। Profit को loss में बदलने देना, सबसे महंगी गलती है।",
   "आपने कभी profit को loss में बदलते देखा है? A: हाँ। B: नहीं। Comment करो!",
   "Save करो, और दोस्त को Send करो। Follow करो TheSDTrader. हम SEBI registered नहीं हैं, यह सिर्फ़ educational है।"
- ]
+ ],
+ "pitch": "-2Hz"
 }
