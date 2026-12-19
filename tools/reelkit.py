@@ -41,7 +41,7 @@ def build_auto(here, lines, S, day_tag, cover, notice_en="Educational only · No
             print("  voice:", " ".join(x[0] for x in ew))
             print("  disp :", " ".join(toks))
             raise SystemExit(1)
-        words = [[t, a / 1000, max(b, a + 80) / 1000] for t, (_, a, b) in zip(toks, ew)]
+        words = [["" if t == "_" else t, a / 1000, max(b, a + 80) / 1000] for t, (_, a, b) in zip(toks, ew)]
         if k < len(S):
             S[k]["words"] = words
         else:
