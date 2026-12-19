@@ -8,7 +8,7 @@ cp $D/video.mp4 $D/cover.jpg $D/caption.txt reels/$N/
 cp reels/$N/* reels/$N-trial/
 cp reels/2026-12-11_friday-levels-trial/trial.json reels/$N-trial/
 rm -f $D/_f_*.png
-git add -A tools/ $D/build_spec.py $D/spec.json $D/caption.txt $D/voice reels/$N reels/$N-trial
+git add -A tools/ $D/build_spec.py $D/spec.json $D/caption.txt $D/voice $D/tts.json reels/$N reels/$N-trial
 git commit -qm "Reel $N (normal + trial)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

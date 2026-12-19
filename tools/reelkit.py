@@ -26,3 +26,33 @@ def build(here, R, Wd, HL, S, day_tag, cover, notice_en="Educational only · Not
     spec = dict(brand="TheSDTrader", face="assets/face_original.png", day_tag=day_tag, gap=0.3, theme="ivory", scenes=S, cover=cover)
     json.dump(spec, open(os.path.join(here, "spec.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("spec ok", len(S), "scenes")
+
+
+def build_auto(here, lines, S, day_tag, cover, notice_en="Educational only · Not investment advice", HL=None):
+    """lines: display text per voice clip (last one = outro). Timings from voice/words.json (edge-tts)."""
+    wj = json.load(open(os.path.join(here, "voice", "words.json"), encoding="utf-8"))
+    S = list(S)
+    outro_toks = None
+    for k, line in enumerate(lines):
+        ew = wj[f"s{k + 1}"]
+        toks = line.split()
+        if len(toks) != len(ew):
+            print(f"MISMATCH s{k + 1}: display {len(toks)} vs voice {len(ew)}")
+            print("  voice:", " ".join(x[0] for x in ew))
+            print("  disp :", " ".join(toks))
+            raise SystemExit(1)
+        words = [[t, a / 1000, max(b, a + 80) / 1000] for t, (_, a, b) in zip(toks, ew)]
+        if k < len(S):
+            S[k]["words"] = words
+        else:
+            outro_toks = toks
+            nw = next(i for i, t in enumerate(toks) if t.startswith("हम"))
+            fw = next(i for i, t in enumerate(toks) if t.lower().startswith("follow"))
+            sw = next(i for i, t in enumerate(toks) if t.lower().startswith("send"))
+            S.append(dict(type="outro", cta=[["SAVE", 0], ["SEND", sw], ["FOLLOW", fw]], notice_word=nw,
+                          notice_hi="हम SEBI registered नहीं हैं · सिर्फ़ educational", notice_en=notice_en, tail=0.8, words=words))
+    for sc in S:
+        sc["hl"] = HL or []
+    spec = dict(brand="TheSDTrader", face="assets/face_original.png", day_tag=day_tag, gap=0.35, theme="ivory", scenes=S, cover=cover)
+    json.dump(spec, open(os.path.join(here, "spec.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("spec ok", len(S), "scenes")
