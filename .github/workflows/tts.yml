@@ -1,0 +1,31 @@
+name: TTS (free voice)
+
+on:
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: "Folder under drafts/ that has tts.json"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tts
+  cancel-in-progress: false
+
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - run: pip install -q edge-tts
+      - run: python3 scripts/tts_edge.py "${{ inputs.draft }}"
+      - name: Commit voice files
+        run: |
+          git config user.name "tts-bot"
+          git config user.email "tts-bot@users.noreply.github.com"
+          git add -f "drafts/${{ inputs.draft }}/voice"
+          git commit -m "TTS voice for ${{ inputs.draft }}" || exit 0
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
