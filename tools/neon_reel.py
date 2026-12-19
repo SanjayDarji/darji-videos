@@ -4290,7 +4290,7 @@ def sc_storyhook(img, sp, sc, lt):
     if lt >= tg - 0.2:
         q = eo(prog(lt, tg - 0.2, 1.2)); v = 500000 - 420000 * q
         sx = math.sin(lt * 50) * 6 * (q < 1)
-        ctext(img, (W / 2 + sx, 1030), f"₹{int(v):,}", F(ANTON, 110), RED if q > 0.3 else WHITE)
+        ctext(img, (W / 2 + sx, 1030), "₹" + inr(v), F(ANTON, 110), RED if q > 0.3 else WHITE)
         ctext(img, (W / 2, 1120), "ACCOUNT", F(POPB, 32), MUTED)
     if lt >= tl - 0.1:
         _redstamp(img, "PHIR BHI SAB GAYA", (W / 2, 1250), lt, tl - 0.1, 66, -5)
@@ -4380,7 +4380,7 @@ def sc_panicsell(img, sp, sc, lt):
         ctext(img, (540, 945 + (8 if pr else 0)), "SELL ALL", F(ANTON, 70), PURE)
     if lt >= tl - 0.5:
         q = eo(prog(lt, tl - 0.5, 1.0))
-        ctext(img, (540, 1120), f"₹5,00,000  ->  ₹{int(500000 - 420000 * q):,}", F(ANTON, 58), RED)
+        ctext(img, (540, 1120), "₹5,00,000  ->  ₹" + inr(500000 - 420000 * q), F(ANTON, 58), RED)
     if lt >= tl + 0.6:
         _redstamp(img, "-84%", (W / 2, 1240), lt, tl + 0.6, 70, -6)
 
@@ -4427,7 +4427,150 @@ def sc_lessoncard(img, sp, sc, lt):
 
 
 
-SCENES = dict(storyhook=sc_storyhook, charintro=sc_charintro, allin=sc_allin, gapdown=sc_gapdown, panicsell=sc_panicsell, irony=sc_irony, lessoncard=sc_lessoncard, copyhook=sc_copyhook, blindspots=sc_blindspots, ownplan=sc_ownplan, vsscale=sc_vsscale, combolock=sc_combolock, matrix2x2=sc_matrix2x2, angrymeter=sc_angrymeter, marketwall=sc_marketwall, doubledown=sc_doubledown, cooloff=sc_cooloff, tenk=sc_tenk, lotmath=sc_lotmath, capitalpie=sc_capitalpie, learnfees=sc_learnfees, weekzero=sc_weekzero, setupfilter=sc_setupfilter, sideways=sc_sideways, fishwait=sc_fishwait, tradecounter=sc_tradecounter, triggers=sc_triggers, chargemeter=sc_chargemeter, fatigue=sc_fatigue, rulecard=sc_rulecard, jackpot=sc_jackpot, habitloop=sc_habitloop, drawdown=sc_drawdown, processvs=sc_processvs, slhit=sc_slhit, stopcluster=sc_stopcluster, noiseband=sc_noiseband, lateentry=sc_lateentry, atrcalc=sc_atrcalc, sellhold=sc_sellhold, disposition=sc_disposition, painscale=sc_painscale, winrate=sc_winrate, planchart=sc_planchart, nineoften=sc_nineoften, lossbars=sc_lossbars, thetamelt=sc_thetamelt, lottery=sc_lottery, chargeleak=sc_chargeleak, tipphone=sc_tipphone, orderfile=sc_orderfile, pumpdump=sc_pumpdump, reachstats=sc_reachstats, chatleak=sc_chatleak, sebiaction=sc_sebiaction, toolhook=sc_toolhook, toolstack=sc_toolstack, toolcta=sc_toolcta, handshake=sc_handshake, target500=sc_target500, tariffgate=sc_tariffgate, sectorgrid=sc_sectorgrid, farmshield=sc_farmshield, cartflow=sc_cartflow, ipoticket=sc_ipoticket, ipodetails=sc_ipodetails, moneysplit=sc_moneysplit, valdrop=sc_valdrop, profitbars=sc_profitbars, risks=sc_risks, subsmeter=sc_subsmeter, fromto=sc_fromto, journey=sc_journey, jobs=sc_jobs, stairs=sc_stairs, replace=sc_replace, spotlight=sc_spotlight, casefile=sc_casefile, bullrun=sc_bullrun, fakebr=sc_fakebr, newspaper=sc_newspaper, bubble=sc_bubble, dossier=sc_dossier, fedhike=sc_fedhike, fedclock=sc_fedclock, probmeter=sc_probmeter, realgame=sc_realgame, twoscen=sc_twoscen, ratevsgold=sc_ratevsgold, dualladder=sc_dualladder, wallbounce=sc_wallbounce, flip=sc_flip, levelopen=sc_levelopen, idxladder=sc_idxladder, ifthen=sc_ifthen, watchout=sc_watchout, goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
+def inr(v):
+    v = int(round(v)); s = str(abs(v))
+    if len(s) > 3:
+        head, tail = s[:-3], s[-3:]
+        parts = []
+        while len(head) > 2: parts.insert(0, head[-2:]); head = head[:-2]
+        if head: parts.insert(0, head)
+        s = ",".join(parts) + "," + tail
+    return s
+
+
+def _thought(img, x, y, w, h, txt, col=None, fs=34):
+    col = col or WHITE
+    d = ImageDraw.Draw(img)
+    rrect(img, (x - w / 2, y - h / 2, x + w / 2, y + h / 2), int(h / 2), PURE, outline=LINE, width=3)
+    for k, r in enumerate((16, 10, 6)):
+        cx, cy = x - w / 4 - k * 26, y + h / 2 + 18 + k * 24
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=PURE, outline=LINE, width=2)
+    ctext(img, (x, y), txt, F(POPB, fs), (20, 22, 34))
+
+
+def sc_pnlflip(img, sp, sc, lt):
+    tl = sp.wt(sc, sc["loss_word"]); tq = sp.wt(sc, sc["how_word"])
+    rrect(img, (W / 2 - 170, 255, W / 2 + 170, 305), 25, (20, 22, 34)); ctext(img, (W / 2, 280), "STORY FILES", F(ANTON, 32), GOLD)
+    q = eo(prog(lt, tl - 1.2, 1.6)) if lt >= tl - 1.2 else 0
+    v = 50000 - 250000 * q
+    pre = lt < 0.5
+    col = GREEN if v >= 0 else RED
+    sx = (math.sin(lt * 60) * 8) if 0 < q < 1 else 0
+    rrect(img, (110, 420, 970, 760), 40, CARD, outline=col, width=8)
+    ctext(img, (540, 490), "TODAY'S P&L", F(POPB, 36), MUTED)
+    ctext(img, (540 + sx, 640), ("+" if v >= 0 else "-") + "₹" + inr(abs(v)), F(ANTON, 130), col)
+    d = ImageDraw.Draw(img)
+    pts = []
+    for i in range(101):
+        u = i / 100; y = 1080 - 220 * math.sin(min(u, 0.35) / 0.35 * math.pi / 2) + 420 * (max(0.0, u - 0.35) / 0.65) ** 1.3
+        pts.append((140 + 800 * u, y))
+    T = 0.35 + 0.65 * q
+    _cpath(img, [p for p in pts if p[0] <= 140 + 800 * T], col, 7)
+    if lt >= tq - 0.1:
+        p = eback(prog(lt, tq - 0.1, 0.4)); glow_text(img, (W / 2, 1320), "KAISE?", F(ANTON, int(110 * p) + 1), GOLD, GOLD, 10)
+
+
+def sc_greedmeter(img, sp, sc, lt):
+    _chapter(img, lt, sc["ch"], sc["title"], GOLD)
+    tt = sp.wt(sc, sc["tgt_word"]); tth = sp.wt(sc, sc["think_word"]); tg = sp.wt(sc, sc["greed_word"])
+    rrect(img, (90, 440, 990, 860), 30, CARD, outline=LINE, width=3); d = ImageDraw.Draw(img)
+    _dash(d, 130, 950, 560, GREEN); ctext(img, (940, 535), "TARGET", F(ANTON, 30), GREEN, "rm")
+    pts = [(130 + 820 * u, 800 - 250 * u + 15 * math.sin(u * 25)) for u in [i / 80 for i in range(81)]]
+    _cpath(img, pts, GREEN, 7)
+    if lt >= tt - 0.2: ctext(img, (560, 650), "TARGET HIT!", F(ANTON, 50), GREEN)
+    if lt >= tth - 0.2:
+        _thought(img, 540, 960, 760, 110, "Thoda aur... ₹1 lakh bana loon?", fs=36)
+    cx, cy, R = 540, 1260, 150
+    d.pieslice([cx - R, cy - R, cx + R, cy + R], 180, 240, fill=GREEN); d.pieslice([cx - R, cy - R, cx + R, cy + R], 240, 300, fill=GOLD); d.pieslice([cx - R, cy - R, cx + R, cy + R], 300, 360, fill=RED)
+    d.pieslice([cx - 90, cy - 90, cx + 90, cy + 90], 180, 360, fill=PAPER)
+    a = math.radians(200 + 140 * (eo(prog(lt, tg - 1.0, 1.0)) if lt >= tg - 1.0 else 0.2) + math.sin(lt * 20) * 3 * (lt >= tg))
+    d.line([(cx, cy), (cx + 130 * math.cos(a), cy + 130 * math.sin(a))], fill=WHITE, width=8); d.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=WHITE)
+    if lt >= tg - 0.1: _redstamp(img, "LAALACH", (cx, cy + 50), lt, tg - 0.1, 50, -5)
+
+
+def sc_hesitate(img, sp, sc, lt):
+    _chapter(img, lt, sc["ch"], sc["title"], RED)
+    tf = sp.wt(sc, sc["flip_word"]); tb = sp.wt(sc, sc["back_word"]); th = sp.wt(sc, sc["hes_word"])
+    q = eo(prog(lt, tf - 0.2, 2.0)) if lt >= tf - 0.2 else 0
+    v = 50000 - 30000 * q
+    rrect(img, (140, 440, 940, 620), 30, CARD, outline=GOLD, width=5)
+    ctext(img, (540, 530), f"P&L +₹{int(v):,}", F(ANTON, 80), GREEN if v > 30000 else GOLD)
+    rrect(img, (330, 820, 750, 940), 60, RED); ctext(img, (540, 880), "EXIT", F(ANTON, 70), PURE)
+    fy = 720 + 30 * math.sin(lt * 5); d = ImageDraw.Draw(img)
+    d.rounded_rectangle([515, fy - 90, 565, fy + 10], 25, fill=(230, 190, 160), outline=(120, 80, 60), width=3)
+    if lt >= tb - 0.2: _thought(img, 540, 1060, 700, 100, "Wapas aayega... abhi nahi bechunga", fs=32)
+    if lt >= th - 0.1: _redstamp(img, "JHIJHAK", (W / 2, 1250), lt, th - 0.1, 70, -5)
+
+
+def sc_lossladder(img, sp, sc, lt):
+    _chapter(img, lt, sc["ch"], sc["title"], RED)
+    lv = sc["lvl_words"]; tw = sp.wt(sc, sc["wait_word"])
+    labs = ["₹0", "-₹50,000", "-₹1,00,000", "-₹1,50,000"]
+    d = ImageDraw.Draw(img); x0, y0 = 140, 470
+    for k in range(4):
+        ta = sp.wt(sc, lv[k])
+        if lt < ta - 0.2: continue
+        q = eback(prog(lt, ta - 0.2, 0.35)); x = x0 + k * 190; y = y0 + k * 160
+        rrect(img, (x, y, x + 260, y + 110), 16, RED if k else GOLD)
+        ctext(img, (x + 130, y + 55), labs[k], F(ANTON, int(40 * q) + 1), PURE)
+        if k > 0 and q > 0.9:
+            ctext(img, (x + 130, y + 140), "bas thoda aur...", F(POPB, 24), MUTED)
+    if lt >= tw - 0.3:
+        p = eback(prog(lt, tw - 0.3, 0.4))
+        rrect(img, (140, 1180, 940, 1290), 30, CARD2, outline=RED, width=4)
+        ctext(img, (540, 1235), "\"Bas thoda aur WAIT\"", F(ANTON, int(56 * p) + 1), RED)
+
+
+def sc_squareoff(img, sp, sc, lt):
+    _chapter(img, lt, sc["ch"], sc["title"], RED)
+    tc = sp.wt(sc, sc["cut_word"]); tf = sp.wt(sc, sc["final_word"])
+    cx, cy, R = 540, 660, 190; d = ImageDraw.Draw(img)
+    d.ellipse([cx - R, cy - R, cx + R, cy + R], fill=CARD, outline=WHITE, width=8)
+    for k in range(12):
+        a = math.radians(k * 30); d.line([(cx + (R - 30) * math.sin(a), cy - (R - 30) * math.cos(a)), (cx + (R - 10) * math.sin(a), cy - (R - 10) * math.cos(a))], fill=WHITE, width=4)
+    mins = 10 + 10 * clamp(lt / max(1, tc))
+    ah = math.radians(90 + mins * 0.5); am = math.radians(mins * 6)
+    d.line([(cx, cy), (cx + 100 * math.sin(ah), cy - 100 * math.cos(ah))], fill=WHITE, width=10)
+    d.line([(cx, cy), (cx + 150 * math.sin(am), cy - 150 * math.cos(am))], fill=RED, width=6)
+    ctext(img, (cx, cy + R + 50), f"3:{int(mins):02d} PM", F(ANTON, 56), RED if mins >= 19.9 else WHITE)
+    if lt >= tc - 0.2:
+        p = eback(prog(lt, tc - 0.2, 0.4))
+        rrect(img, (120, 970, 960, 1070), 30, RED); ctext(img, (540, 1020), "AUTO SQUARE-OFF", F(ANTON, int(60 * p) + 1), PURE)
+    if lt >= tf - 0.3:
+        q = eo(prog(lt, tf - 0.3, 0.8))
+        ctext(img, (540, 1170), "FINAL: -₹" + inr(200000 * q), F(ANTON, 86), RED)
+    ctext(img, (540, 1300), "Kalpanik kahani · intraday auto square-off example", F(POPM, 24), MUTED)
+
+
+def sc_trailstop(img, sp, sc, lt):
+    _chapter(img, lt, sc["ch"], sc["title"], GREEN)
+    tb = sp.wt(sc, sc["book_word"]); tt = sp.wt(sc, sc["trail_word"]); tm = sp.wt(sc, sc["cost_word"])
+    rrect(img, (90, 440, 990, 1000), 30, CARD, outline=LINE, width=3); d = ImageDraw.Draw(img)
+    def y_at(u): return 920 - 330 * math.sin(min(u, 0.7) / 0.7 * math.pi / 2) + (u > 0.7) * 300 * (u - 0.7) / 0.3 + 12 * math.sin(u * 30)
+    T = clamp(lt / max(1.0, tm))
+    pts = [(130 + 820 * u, y_at(u)) for u in [i / 100 * T for i in range(101)]]
+    _cpath(img, pts, GOLD, 7)
+    if lt >= tb - 0.2:
+        xb = 130 + 820 * 0.45; d.ellipse([xb - 16, y_at(0.45) - 16, xb + 16, y_at(0.45) + 16], fill=GREEN)
+        ctext(img, (xb, y_at(0.45) - 50), "50% BOOK", F(ANTON, 32), GREEN)
+    if lt >= tt - 0.3:
+        steps = [(0.2, 880), (0.4, 780), (0.55, 700), (0.7, 650)]
+        prevx = 130
+        for u, y in steps:
+            if T < u: break
+            x = 130 + 820 * u
+            d.line([(prevx, y + 40), (x, y + 40)], fill=RED, width=5); prevx = x
+        if T > 0.75:
+            x = 130 + 820 * 0.78; d.ellipse([x - 14, 690 - 14, x + 14, 690 + 14], fill=RED); ctext(img, (x + 20, 740), "TRAIL SL EXIT: profit bacha", F(POPB, 26), GREEN, "lm")
+        ctext(img, (150, 970), "TRAILING STOP-LOSS", F(ANTON, 30), RED, "lm")
+    if lt >= tm - 0.3:
+        p = eback(prog(lt, tm - 0.3, 0.4))
+        rrect(img, (120, 1080, 960, 1220), 30, RED)
+        ctext(img, (540, 1150), "Profit ko loss banne mat do", F(ANTON, int(54 * p) + 1), PURE)
+
+
+
+SCENES = dict(pnlflip=sc_pnlflip, greedmeter=sc_greedmeter, hesitate=sc_hesitate, lossladder=sc_lossladder, squareoff=sc_squareoff, trailstop=sc_trailstop, storyhook=sc_storyhook, charintro=sc_charintro, allin=sc_allin, gapdown=sc_gapdown, panicsell=sc_panicsell, irony=sc_irony, lessoncard=sc_lessoncard, copyhook=sc_copyhook, blindspots=sc_blindspots, ownplan=sc_ownplan, vsscale=sc_vsscale, combolock=sc_combolock, matrix2x2=sc_matrix2x2, angrymeter=sc_angrymeter, marketwall=sc_marketwall, doubledown=sc_doubledown, cooloff=sc_cooloff, tenk=sc_tenk, lotmath=sc_lotmath, capitalpie=sc_capitalpie, learnfees=sc_learnfees, weekzero=sc_weekzero, setupfilter=sc_setupfilter, sideways=sc_sideways, fishwait=sc_fishwait, tradecounter=sc_tradecounter, triggers=sc_triggers, chargemeter=sc_chargemeter, fatigue=sc_fatigue, rulecard=sc_rulecard, jackpot=sc_jackpot, habitloop=sc_habitloop, drawdown=sc_drawdown, processvs=sc_processvs, slhit=sc_slhit, stopcluster=sc_stopcluster, noiseband=sc_noiseband, lateentry=sc_lateentry, atrcalc=sc_atrcalc, sellhold=sc_sellhold, disposition=sc_disposition, painscale=sc_painscale, winrate=sc_winrate, planchart=sc_planchart, nineoften=sc_nineoften, lossbars=sc_lossbars, thetamelt=sc_thetamelt, lottery=sc_lottery, chargeleak=sc_chargeleak, tipphone=sc_tipphone, orderfile=sc_orderfile, pumpdump=sc_pumpdump, reachstats=sc_reachstats, chatleak=sc_chatleak, sebiaction=sc_sebiaction, toolhook=sc_toolhook, toolstack=sc_toolstack, toolcta=sc_toolcta, handshake=sc_handshake, target500=sc_target500, tariffgate=sc_tariffgate, sectorgrid=sc_sectorgrid, farmshield=sc_farmshield, cartflow=sc_cartflow, ipoticket=sc_ipoticket, ipodetails=sc_ipodetails, moneysplit=sc_moneysplit, valdrop=sc_valdrop, profitbars=sc_profitbars, risks=sc_risks, subsmeter=sc_subsmeter, fromto=sc_fromto, journey=sc_journey, jobs=sc_jobs, stairs=sc_stairs, replace=sc_replace, spotlight=sc_spotlight, casefile=sc_casefile, bullrun=sc_bullrun, fakebr=sc_fakebr, newspaper=sc_newspaper, bubble=sc_bubble, dossier=sc_dossier, fedhike=sc_fedhike, fedclock=sc_fedclock, probmeter=sc_probmeter, realgame=sc_realgame, twoscen=sc_twoscen, ratevsgold=sc_ratevsgold, dualladder=sc_dualladder, wallbounce=sc_wallbounce, flip=sc_flip, levelopen=sc_levelopen, idxladder=sc_idxladder, ifthen=sc_ifthen, watchout=sc_watchout, goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
               lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
               donut=sc_donut, doubling=sc_doubling, toggles=sc_toggles, scale=sc_scale, tiles=sc_tiles,
@@ -4726,7 +4869,28 @@ def build_audio(sp, out):
             add(whoosh(0.4), w(sc["ignore_word"]) - 0.2, 0.6); add(boom(1.0), w(sc["sell_word"]), 1.0); add(stamp(), w(sc["sell_word"]), 0.9)
         if ty == "rights":
             for big, sub, wk in sc["rules"]: add(whoosh(0.35), w(wk) - 0.3, 0.5); add(ding(), w(wk), 0.6)
-        if ty in ("charintro", "allin", "gapdown", "panicsell", "irony", "lessoncard"):
+        if ty == "pnlflip":
+            add(boom(0.8), T0, 0.6)
+            for k in range(16): add(tick(), w(sc["loss_word"]) - 1.2 + k * 0.1, 0.4)
+            add(boom(1.0), w(sc["loss_word"]) + 0.4, 0.8); add(ding(), w(sc["how_word"]), 0.6)
+        if ty == "greedmeter":
+            add(ding(), w(sc["tgt_word"]), 0.6); add(pop(900), w(sc["think_word"]) - 0.2, 0.5)
+            for k in range(8): add(tick(), w(sc["greed_word"]) - 1.0 + k * 0.12, 0.35)
+            add(stamp(), w(sc["greed_word"]), 0.9)
+        if ty == "hesitate":
+            for k in range(10): add(tick(), w(sc["flip_word"]) - 0.2 + k * 0.2, 0.35)
+            add(pop(800), w(sc["back_word"]) - 0.2, 0.5); add(stamp(), w(sc["hes_word"]), 0.9)
+        if ty == "lossladder":
+            for wk in sc["lvl_words"]: add(boom(0.4), w(wk) - 0.2, 0.55)
+            add(stamp(), w(sc["wait_word"]) - 0.3, 0.7)
+        if ty == "squareoff":
+            for k in range(int((w(sc["cut_word"]) - T0) / 0.5)): add(tick(), T0 + k * 0.5, 0.45)
+            add(clink(), w(sc["cut_word"]) - 0.2, 0.8); add(boom(0.9), w(sc["final_word"]) - 0.3, 0.9)
+        if ty == "trailstop":
+            add(ding(), w(sc["book_word"]) - 0.2, 0.6)
+            for k in range(4): add(click(), w(sc["trail_word"]) + k * 0.4, 0.5)
+            add(stamp(), w(sc["cost_word"]) - 0.3, 0.7)
+        if ty in ("charintro", "allin", "gapdown", "panicsell", "irony", "lessoncard", "greedmeter", "hesitate", "lossladder", "squareoff", "trailstop"):
             add(whoosh(0.5), T0, 0.55); add(boom(0.4), T0 + 0.1, 0.35)
         if ty == "storyhook":
             add(boom(0.8), T0, 0.6); add(ding(), w(sc["right_word"]) - 0.3, 0.6)
@@ -5162,6 +5326,12 @@ def cover(sp, out):
             y = cy - 110 + k * 75
             rrect(img, (cx - 170, y - 28, cx + 170, y + 28), 14, col)
             ctext(img, (cx, y), lab, F(ANTON, 38), PURE)
+    elif cv.get("art") == "pnlflip":
+        rrect(img, (cx - 220, cy - 210, cx + 220, cy - 40), 26, CARD, outline=GREEN, width=6)
+        ctext(img, (cx, cy - 125), "+₹50,000", F(ANTON, 76), GREEN)
+        ImageDraw.Draw(img).polygon([(cx - 30, cy - 10), (cx + 30, cy - 10), (cx, cy + 35)], fill=GOLD)
+        rrect(img, (cx - 220, cy + 60, cx + 220, cy + 230), 26, CARD, outline=RED, width=6)
+        ctext(img, (cx, cy + 145), "-₹2,00,000", F(ANTON, 70), RED)
     elif cv.get("art") == "rightlost":
         d = ImageDraw.Draw(img)
         rrect(img, (cx - 220, cy - 210, cx + 220, cy + 60), 26, CARD, outline=LINE, width=4)
