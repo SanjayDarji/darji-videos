@@ -4691,7 +4691,282 @@ def sc_checklist2(img, sp, sc, lt):
 
 
 
-SCENES = dict(resign=sc_resign, burnrate=sc_burnrate, monthcard=sc_monthcard, twist=sc_twist, checklist2=sc_checklist2, pnlflip=sc_pnlflip, greedmeter=sc_greedmeter, hesitate=sc_hesitate, lossladder=sc_lossladder, squareoff=sc_squareoff, trailstop=sc_trailstop, storyhook=sc_storyhook, charintro=sc_charintro, allin=sc_allin, gapdown=sc_gapdown, panicsell=sc_panicsell, irony=sc_irony, lessoncard=sc_lessoncard, copyhook=sc_copyhook, blindspots=sc_blindspots, ownplan=sc_ownplan, vsscale=sc_vsscale, combolock=sc_combolock, matrix2x2=sc_matrix2x2, angrymeter=sc_angrymeter, marketwall=sc_marketwall, doubledown=sc_doubledown, cooloff=sc_cooloff, tenk=sc_tenk, lotmath=sc_lotmath, capitalpie=sc_capitalpie, learnfees=sc_learnfees, weekzero=sc_weekzero, setupfilter=sc_setupfilter, sideways=sc_sideways, fishwait=sc_fishwait, tradecounter=sc_tradecounter, triggers=sc_triggers, chargemeter=sc_chargemeter, fatigue=sc_fatigue, rulecard=sc_rulecard, jackpot=sc_jackpot, habitloop=sc_habitloop, drawdown=sc_drawdown, processvs=sc_processvs, slhit=sc_slhit, stopcluster=sc_stopcluster, noiseband=sc_noiseband, lateentry=sc_lateentry, atrcalc=sc_atrcalc, sellhold=sc_sellhold, disposition=sc_disposition, painscale=sc_painscale, winrate=sc_winrate, planchart=sc_planchart, nineoften=sc_nineoften, lossbars=sc_lossbars, thetamelt=sc_thetamelt, lottery=sc_lottery, chargeleak=sc_chargeleak, tipphone=sc_tipphone, orderfile=sc_orderfile, pumpdump=sc_pumpdump, reachstats=sc_reachstats, chatleak=sc_chatleak, sebiaction=sc_sebiaction, toolhook=sc_toolhook, toolstack=sc_toolstack, toolcta=sc_toolcta, handshake=sc_handshake, target500=sc_target500, tariffgate=sc_tariffgate, sectorgrid=sc_sectorgrid, farmshield=sc_farmshield, cartflow=sc_cartflow, ipoticket=sc_ipoticket, ipodetails=sc_ipodetails, moneysplit=sc_moneysplit, valdrop=sc_valdrop, profitbars=sc_profitbars, risks=sc_risks, subsmeter=sc_subsmeter, fromto=sc_fromto, journey=sc_journey, jobs=sc_jobs, stairs=sc_stairs, replace=sc_replace, spotlight=sc_spotlight, casefile=sc_casefile, bullrun=sc_bullrun, fakebr=sc_fakebr, newspaper=sc_newspaper, bubble=sc_bubble, dossier=sc_dossier, fedhike=sc_fedhike, fedclock=sc_fedclock, probmeter=sc_probmeter, realgame=sc_realgame, twoscen=sc_twoscen, ratevsgold=sc_ratevsgold, dualladder=sc_dualladder, wallbounce=sc_wallbounce, flip=sc_flip, levelopen=sc_levelopen, idxladder=sc_idxladder, ifthen=sc_ifthen, watchout=sc_watchout, goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
+
+# ---------------------------------------------------------------- FOMC DESK (broadcast style)
+NAVY = (18, 30, 74)
+
+
+def _seghead(img, lt, num, title):
+    p = eo(prog(lt, 0.35, 0.4))
+    rrect(img, (90, 250, 200, 306), 12, GOLD); ctext(img, (145, 278), f"{num:02d}", F(ANTON, 40), PURE)
+    if p > 0.03:
+        rrect(img, (212, 250, 212 + max(30, 640 * p), 306), 12, NAVY)
+        if p > 0.7: ctext(img, (234, 278), title, F(ANTON, 34), PURE, "lm")
+
+
+def _ticker(img, sp, t):
+    items = sp.s.get("ticker")
+    if not items: return
+    y0, y1 = 1494, 1538
+    rrect(img, (90, y0, 930, y1), 10, NAVY)
+    txt = "     |     ".join(items) + "     |     "
+    f = F(POPB, 23); lay = Image.new("RGBA", (930 - 222, y1 - y0), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    tw = text_w(d, txt, f)[0]; off = (t * 120) % tw
+    for k in range(3): d.text((-off + k * tw, (y1 - y0) / 2), txt, font=f, fill=(255, 255, 255, 255), anchor="lm")
+    img.alpha_composite(lay, (222, y0))
+    rrect(img, (90, y0, 214, y1), 10, RED); ctext(img, (152, (y0 + y1) / 2), "FOMC", F(ANTON, 28), PURE)
+
+
+def _bumper(img, x0, seg):
+    x0 = int(x0); d = ImageDraw.Draw(img)
+    d.rectangle([x0, 0, x0 + W, H], fill=NAVY)
+    d.rectangle([x0 - 16, 0, x0, H], fill=GOLD); d.rectangle([x0 + W, 0, x0 + W + 16, H], fill=GOLD)
+    for k in range(9): d.line([(x0 + 90 + k * 120, 1600), (x0 + 150 + k * 120, 1540)], fill=(40, 56, 110), width=6)
+    if seg:
+        ctext(img, (x0 + W / 2, 860), f"{seg[0]:02d}", F(ANTON, 190), GOLD)
+        ctext(img, (x0 + W / 2, 1040), seg[1], F(ANTON, 72), PURE)
+    ctext(img, (x0 + W / 2, 1150), "TheSDTrader · FOMC DESK", F(POPB, 30), GOLD)
+
+
+def _tri(d, cx, cy, s, up, col):
+    if up: d.polygon([(cx - s, cy + s * 0.7), (cx + s, cy + s * 0.7), (cx, cy - s * 0.8)], fill=col)
+    else: d.polygon([(cx - s, cy - s * 0.7), (cx + s, cy - s * 0.7), (cx, cy + s * 0.8)], fill=col)
+
+
+def _clock(img, cx, cy, r, mins, col):
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=CARD, outline=col, width=9)
+    for k in range(12):
+        a = math.radians(k * 30 - 90)
+        d.line([(cx + (r - 26) * math.cos(a), cy + (r - 26) * math.sin(a)), (cx + (r - 12) * math.cos(a), cy + (r - 12) * math.sin(a))], fill=NAVY, width=5)
+    hh, mm = divmod(mins, 60)
+    am = math.radians(mm * 6 - 90); ah = math.radians((hh % 12) * 30 + mm * 0.5 - 90)
+    d.line([(cx, cy), (cx + r * 0.74 * math.cos(am), cy + r * 0.74 * math.sin(am))], fill=NAVY, width=7)
+    d.line([(cx, cy), (cx + r * 0.5 * math.cos(ah), cy + r * 0.5 * math.sin(ah))], fill=col, width=12)
+    d.ellipse([cx - 11, cy - 11, cx + 11, cy + 11], fill=col)
+
+
+def sc_fwhook(img, sp, sc, lt):
+    tn = sp.wt(sc, sc["night_word"]); tf = sp.wt(sc, sc["nifty_word"]); tq = sp.wt(sc, sc["q_word"])
+    rrect(img, (W / 2 - 200, 255, W / 2 + 200, 305), 25, NAVY); ctext(img, (W / 2 + 14, 280), "FOMC DESK · 9 DEC 2026", F(ANTON, 32), GOLD)
+    d = ImageDraw.Draw(img)
+    if int(lt * 2.5) % 2 == 0: d.ellipse([W / 2 - 184, 271, W / 2 - 166, 289], fill=RED)
+    e = eo(prog(lt, 0.1, 1.4))
+    for k, (cx, lab, sub, m0, col) in enumerate([(290, "WASHINGTON", "2:00 PM ET · 9 DEC", 13 * 60 + 30, GOLD), (790, "MUMBAI", "12:30 AM IST · 10 DEC", 0, RED)]):
+        p = eback(prog(lt, 0.05 + k * 0.2, 0.5))
+        if p <= 0: continue
+        _clock(img, cx, 580, max(20, int(150 * min(1.2, p))), int(m0 + 30 * e), col)
+        ctext(img, (cx, 780), lab, F(ANTON, 46), NAVY); ctext(img, (cx, 830), sub, F(POPB, 26), MUTED)
+    if lt >= tn - 0.3:
+        u = clamp((lt - tn + 0.3) / 1.0)
+        pts = [(450 + 180 * v, 580 - 120 * math.sin(math.pi * v)) for v in [i / 30 for i in range(31)]]
+        for i in range(0, 30, 2): d.line([pts[i], pts[i + 1]], fill=GOLD, width=6)
+        bx, by = pts[int(u * 30)]; d.ellipse([bx - 14, by - 14, bx + 14, by + 14], fill=RED)
+    if lt >= tf - 0.2:
+        p = eback(prog(lt, tf - 0.2, 0.45)); y0 = 900 + (1 - min(1, p)) * 200
+        rrect(img, (130, y0, 950, y0 + 230), 30, CARD, outline=RED, width=7)
+        ctext(img, (180, y0 + 80), "NIFTY 50", F(ANTON, 56), NAVY, "lm"); ctext(img, (180, y0 + 160), "10 Dec 2026 close", F(POPB, 28), MUTED, "lm")
+        _tri(ImageDraw.Draw(img), 545, y0 + 115, 36, False, RED)
+        ctext(img, (910, y0 + 115), "-0.94%", F(ANTON, 96), RED, "rm")
+    if lt >= tq - 0.3:
+        p = eback(prog(lt, tq - 0.3, 0.45)); glow_text(img, (W / 2, 1270), "FOMC KYA HAI?", F(ANTON, int(104 * p) + 1), NAVY, GOLD, 10)
+
+
+def sc_whatfomc(img, sp, sc, lt):
+    _seghead(img, lt, sc["seg"][0], sc["seg"][1]); d = ImageDraw.Draw(img)
+    p = eback(prog(lt, 0.1, 0.5))
+    if p > 0:
+        cx, by = 290, 760; s = min(1, p)
+        d.polygon([(cx - 190 * s, by - 290 * s), (cx + 190 * s, by - 290 * s), (cx, by - 380 * s)], fill=NAVY)
+        d.rectangle([cx - 200 * s, by - 290 * s, cx + 200 * s, by - 262 * s], fill=GOLD)
+        for k in range(5): d.rectangle([cx - 170 * s + k * 76 * s, by - 250 * s, cx - 140 * s + k * 76 * s, by - 30 * s], fill=CARD2, outline=NAVY, width=3)
+        d.rectangle([cx - 210 * s, by - 30 * s, cx + 210 * s, by], fill=NAVY)
+        ctext(img, (cx, by + 40), "US FEDERAL RESERVE", F(ANTON, 36), NAVY)
+    tf = sp.wt(sc, sc["fed_word"])
+    if lt >= tf - 0.2:
+        q = eback(prog(lt, tf - 0.2, 0.45))
+        rrect(img, (540, 420, 980, 760), 30, CARD, outline=GOLD, width=6, alpha=int(255 * min(1, q)))
+        ctext(img, (760, 500), "FOMC", F(ANTON, int(96 * q) + 1), GOLD)
+        ctext(img, (760, 590), "Federal Open Market", F(POPB, 28), NAVY); ctext(img, (760, 630), "Committee", F(POPB, 28), NAVY)
+        ctext(img, (760, 700), "= rate tay karne wali team", F(POPB, 24), MUTED)
+    t8 = sp.wt(sc, sc["eight_word"])
+    if lt >= t8 - 0.3:
+        ctext(img, (540, 890), "SAAL MEIN 8 MEETINGS", F(ANTON, 44), NAVY)
+        for k in range(8):
+            q = eback(prog(lt, t8 - 0.3 + k * 0.09, 0.3))
+            if q <= 0: continue
+            x = 170 + k * 106; r = 36 * min(1.2, q)
+            d.ellipse([x - r, 990 - r, x + r, 990 + r], fill=GOLD if k < 7 else RED)
+            ctext(img, (x, 990), str(k + 1), F(ANTON, 34), PURE)
+    opts = [("UP", RED, sc["up_word"], 1), ("HOLD", GOLD, sc["hold_word"], 0), ("DOWN", GREEN, sc["down_word"], -1)]
+    order = sorted(opts, key=lambda o: sp.wt(sc, o[2]))
+    for k, (lab, col, wk, dirn) in enumerate([opts[0], opts[2], opts[1]]):
+        ta = sp.wt(sc, wk)
+        if lt < ta - 0.2: continue
+        q = eback(prog(lt, ta - 0.2, 0.35)); x = 230 + k * 310; y = 1170
+        live = ta - 0.1 <= lt < ta + 0.6
+        s = (1.12 if live else 1.0) * min(1, q)
+        rrect(img, (x - 130 * s, y - 70 * s, x + 130 * s, y + 70 * s), 30, col if live else CARD, outline=col, width=6)
+        tc = PURE if live else col
+        if dirn: _tri(ImageDraw.Draw(img), x - 70 * s, y, 26 * s, dirn > 0, tc)
+        else: d.rectangle([x - 96 * s, y - 8 * s, x - 44 * s, y + 8 * s], fill=tc)
+        ctext(img, (x + 30 * s, y), lab, F(ANTON, int(52 * s) + 1), tc)
+
+
+def sc_ratelift(img, sp, sc, lt):
+    _seghead(img, lt, sc["seg"][0], sc["seg"][1]); d = ImageDraw.Draw(img)
+    th = sp.wt(sc, sc["hike_word"]); tr = sp.wt(sc, sc["range_word"]); tv = sp.wt(sc, sc["vote_word"]); t2 = sp.wt(sc, sc["second_word"])
+    steps = [("3.50-3.75%", "DEC 2025", 0.15), ("3.75-4.00%", "HIKE 1 · 2026", 0.5), ("4.00-4.25%", "HIKE 2 · 9 DEC", th - 0.2)]
+    top = -1
+    for k, (r_, lab, ta) in enumerate(steps):
+        if lt < ta: continue
+        q = eback(prog(lt, ta, 0.4)); top = k
+        x0 = 120 + k * 285; x1 = x0 + 270; yt = 900 - k * 110
+        h = (1060 - yt) * min(1, q)
+        rrect(img, (x0, 1060 - h, x1, 1060), 14, RED if k == 2 else CARD2, outline=NAVY, width=3)
+        if q > 0.6:
+            ctext(img, ((x0 + x1) / 2, yt + 34), r_, F(ANTON, 40), PURE if k == 2 else NAVY)
+            ctext(img, ((x0 + x1) / 2, yt - 24), lab, F(POPB, 24), RED if k == 2 else MUTED)
+    if top >= 0:
+        x = 120 + top * 285 + 135; y = 900 - top * 110 - 72 - abs(math.sin(lt * 5)) * 14
+        d.ellipse([x - 22, y - 22, x + 22, y + 22], fill=GOLD)
+    if lt >= tr - 0.25:
+        q = eback(prog(lt, tr - 0.25, 0.45))
+        ctext(img, (540, 380), "NEW FED FUNDS RANGE", F(POPB, 30), MUTED)
+        glow_text(img, (540, 470), "4.00% - 4.25%", F(ANTON, int(100 * q) + 1), NAVY, GOLD, 8)
+        ctext(img, (540, 560), "+0.25% (25 basis points)", F(POPB, 30), RED)
+    if lt >= tv - 0.2:
+        for k in range(12):
+            q = prog(lt, tv - 0.2 + k * 0.07, 0.15); x = 188 + k * 64
+            d.ellipse([x - 24, 1130 - 24, x + 24, 1130 + 24], fill=GREEN if q > 0.5 else CARD2, outline=NAVY, width=2)
+        ctext(img, (540, 1200), "VOTE 12-0 · SAB SEHMAT", F(ANTON, 40), GREEN)
+    if lt >= t2 - 0.1: _redstamp(img, "2026 KA 2ND HIKE", (W / 2, 1300), lt, t2 - 0.1, 44, -4)
+
+
+def sc_dotplot(img, sp, sc, lt):
+    _seghead(img, lt, sc["seg"][0], sc["seg"][1]); d = ImageDraw.Draw(img)
+    tp = sp.wt(sc, sc["plot_word"]); tn = sp.wt(sc, sc["n_word"])
+    X0, X1, Y0, Y1 = 150, 950, 360, 1130
+    def yy(r): return Y1 - 30 - (r - 3.75) / 1.25 * (Y1 - Y0 - 60)
+    rrect(img, (X0, Y0, X1, Y1), 24, CARD, outline=LINE, width=3)
+    for k in range(6):
+        r = 3.75 + k * 0.25; y = yy(r)
+        _dash(d, X0 + 110, X1 - 20, y, LINE, 2, 14); ctext(img, (X0 + 20, y), f"{r:.2f}%", F(POPB, 22), MUTED, "lm")
+    for x, lab in ((420, "2026 END"), (730, "2027 END")): ctext(img, (x, Y1 + 34), lab, F(ANTON, 34), NAVY)
+    if lt >= tp - 0.3:
+        for k in range(18):
+            q = prog(lt, tp - 0.3 + k * 0.04, 0.2)
+            if q <= 0: continue
+            c, r = divmod(k, 2); x = 420 - 4 * 34 + (k // 2) * 34 - 136 + 136; x = 420 - 8 * 17 + (k % 9) * 34; y = yy(4.125) - (k // 9) * 0 
+            x = 420 - 4 * 30 + (k % 9) * 30; y = yy(4.125) + (12 if k >= 9 else -12)
+            d.ellipse([x - 11, y - 11, x + 11, y + 11], fill=NAVY)
+        ctext(img, (420, yy(4.125) - 52), "18 / 18 @ 4.125%", F(POPB, 22), NAVY)
+    if lt >= tn - 0.4:
+        for k in range(17):
+            q = eo(prog(lt, tn - 0.4 + k * 0.06, 0.5))
+            if q <= 0: continue
+            tgt = 4.875 if k < 8 else 4.625
+            row = k if k < 8 else k - 8; n = 8 if k < 8 else 9
+            x = 730 - (n - 1) * 15 + row * 30; y = yy(4.125) + (yy(tgt) - yy(4.125)) * q
+            d.ellipse([x - 11, y - 11, x + 11, y + 11], fill=RED if k < 8 else GOLD)
+        if lt >= tn + 0.8:
+            ctext(img, (730, yy(4.875) - 34), "8: teen hikes", F(POPB, 22), RED)
+            ctext(img, (730, yy(4.625) + 36), "9: do hikes", F(POPB, 22), GOLD)
+        if lt >= tn + 1.4:
+            p = eback(prog(lt, tn + 1.4, 0.4))
+            rrect(img, (130, 1190, 950, 1320), 30, RED)
+            ctext(img, (540, 1238), "17 / 18 OFFICIALS", F(ANTON, int(52 * p) + 1), PURE)
+            ctext(img, (540, 1290), "2027 mein kam se kam 2 aur hikes · median 4.6%", F(POPB, 26), PURE)
+    ctext(img, (540, 1350), "Source: Fed projections (SEP), 9 Dec 2026", F(POPM, 22), MUTED)
+
+
+def sc_dalal(img, sp, sc, lt):
+    _seghead(img, lt, sc["seg"][0], sc["seg"][1]); d = ImageDraw.Draw(img)
+    rrect(img, (110, 340, 970, 1220), 30, NAVY)
+    ctext(img, (540, 400), "10 DEC 2026 · MARKET CLOSE", F(ANTON, 38), GOLD)
+    rows = [("SENSEX", "83,839.77", "-673 pts", "-0.80%", 0.80, sc["sx_word"]), ("NIFTY 50", "25,719.45", "", "-0.94%", 0.94, sc["nf_word"]), ("NIFTY IT", "sector index", "", "-1.9%", 1.9, sc["it_word"])]
+    for k, (nm, val, pts, pc, mag, wk) in enumerate(rows):
+        ta = sp.wt(sc, wk)
+        if lt < ta - 0.3: continue
+        q = eo(prog(lt, ta - 0.3, 0.45)); y = 470 + k * 245; xo = (1 - q) * 500
+        rrect(img, (140 + xo, y, 940 + xo, y + 215), 22, (30, 44, 98))
+        ctext(img, (175 + xo, y + 58), nm, F(ANTON, 50), PURE, "lm"); ctext(img, (175 + xo, y + 112), val, F(POPB, 30), (200, 206, 230), "lm")
+        ctext(img, (905 + xo, y + 70), pc, F(ANTON, 72), (255, 110, 110), "rm")
+        if pts: ctext(img, (905 + xo, y + 125), pts, F(POPB, 28), (255, 150, 150), "rm")
+        bl = 720 * mag / 2.0 * eo(prog(lt, ta, 0.8))
+        rrect(img, (175 + xo, y + 160, 175 + xo + max(10, bl), y + 188), 12, (255, 90, 90))
+    ctext(img, (540, 1270), "Source: Reuters, 5paisa · 10 Dec 2026 close", F(POPM, 22), MUTED)
+
+
+def sc_pipes(img, sp, sc, lt):
+    _seghead(img, lt, sc["seg"][0], sc["seg"][1]); d = ImageDraw.Draw(img)
+    tu = sp.wt(sc, sc["usd_word"]); ti = sp.wt(sc, sc["inr_word"]); tf = sp.wt(sc, sc["fpi_word"])
+    flow = eo(prog(lt, tf, 2.5)) if lt >= tf else 0
+    for k, (cx, lab, sym, col, lv) in enumerate([(250, "INDIA", "₹", GOLD, 0.7 - 0.2 * flow), (830, "USA", "$", NAVY, 0.45 + 0.2 * flow)]):
+        p = eback(prog(lt, 0.1 + k * 0.15, 0.45))
+        if p <= 0: continue
+        x0, x1, y0, y1 = cx - 150, cx + 150, 560, 1000
+        rrect(img, (x0, y0, x1, y1), 36, CARD, outline=NAVY, width=6)
+        rrect(img, (x0 + 14, y1 - 14 - (y1 - y0 - 28) * lv, x1 - 14, y1 - 14), 26, col)
+        ctext(img, (cx, (y0 + y1) / 2 + 60), sym, F(ANTON, 130), PURE)
+        ctext(img, (cx, y1 + 50), lab, F(ANTON, 48), NAVY)
+    d.rounded_rectangle([400, 690, 680, 730], 20, fill=CARD2, outline=NAVY, width=3)
+    if flow > 0:
+        for k in range(7):
+            u = ((lt - tf) * 0.9 + k / 7) % 1; x = 410 + 260 * u
+            d.ellipse([x - 14, 696, x + 14, 724], fill=GOLD)
+        p = eback(prog(lt, tf, 0.4))
+        rrect(img, (230, 1110, 850, 1200), 45, RED); ctext(img, (540, 1155), "FPI OUTFLOW KA DAR", F(ANTON, int(50 * p) + 1), PURE)
+    for ta, x, lab, up, col in ((tu, 830, "DOLLAR MAZBOOT", True, GREEN), (ti, 250, "RUPEE KAMZOR", False, RED)):
+        if lt < ta - 0.2: continue
+        p = eback(prog(lt, ta - 0.2, 0.4))
+        rrect(img, (x - 190, 380, x + 190, 480), 26, col, alpha=int(255 * min(1, p)))
+        _tri(ImageDraw.Draw(img), x - 140, 430, 22, up, PURE)
+        ctext(img, (x + 20, 430), lab, F(ANTON, int(40 * p) + 1), PURE)
+    ctext(img, (540, 1270), "Simple explainer · har baar aisa ho, zaroori nahi", F(POPM, 24), MUTED)
+
+
+def sc_nextdate(img, sp, sc, lt):
+    import datetime
+    _seghead(img, lt, sc["seg"][0], sc["seg"][1]); d = ImageDraw.Draw(img)
+    tdt = sp.wt(sc, sc["date_word"]); ti = sp.wt(sc, sc["ist_word"]); ts = sp.wt(sc, sc["size_word"]); tg = sp.wt(sc, sc["guide_word"])
+    p = eback(prog(lt, 0.1, 0.45))
+    if p > 0:
+        x0, y0 = 110, 350
+        rrect(img, (x0, y0, x0 + 430, y0 + 470), 26, CARD, outline=NAVY, width=4)
+        rrect(img, (x0, y0, x0 + 430, y0 + 80), 26, RED); d.rectangle([x0, y0 + 50, x0 + 430, y0 + 80], fill=RED)
+        ctext(img, (x0 + 215, y0 + 42), "JANUARY 2027", F(ANTON, 40), PURE)
+        off = datetime.date(2027, 1, 1).weekday()  # Mon=0
+        for i, dn in enumerate("MTWTFSS"): ctext(img, (x0 + 40 + i * 58, y0 + 112), dn, F(POPB, 22), MUTED)
+        for day in range(1, 32):
+            cell = off + day - 1; r, c = divmod(cell, 7); cx = x0 + 40 + c * 58; cy = y0 + 160 + r * 58
+            hit = day in (26, 27) and lt >= tdt - 0.2
+            if hit:
+                q = eback(prog(lt, tdt - 0.2 + (day - 26) * 0.15, 0.35)); rr = 26 * min(1.15, q)
+                d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=GOLD)
+            ctext(img, (cx, cy), str(day), F(POPB, 24), PURE if hit else NAVY)
+    if lt >= ti - 0.3:
+        q = eback(prog(lt, ti - 0.3, 0.45)); x0 = 570
+        rrect(img, (x0, 350, 970, 820), 26, NAVY, alpha=int(255 * min(1, q)))
+        _clock(img, x0 + 200, 480, 80, 30, GOLD)
+        ctext(img, (x0 + 200, 610), "FED DECISION", F(ANTON, 40), GOLD)
+        ctext(img, (x0 + 200, 662), "27 JAN · 2:00 PM ET", F(POPB, 26), PURE)
+        ctext(img, (x0 + 200, 718), "= 28 JAN", F(ANTON, 40), PURE)
+        ctext(img, (x0 + 200, 772), "12:30 AM IST", F(ANTON, 46), GOLD)
+    if lt >= ts - 0.3:
+        q = eback(prog(lt, ts - 0.3, 0.4))
+        rrect(img, (110, 870, 970, 1000), 30, CARD, outline=GREEN, width=6)
+        d.line([(160, 935), (185, 962), (230, 905)], fill=GREEN, width=12)
+        ctext(img, (270, 935), "FOMC DIN: POSITION SIZE CHHOTA", F(ANTON, int(44 * q) + 1), GREEN, "lm")
+    if lt >= tg - 0.4:
+        q = eback(prog(lt, tg - 0.4, 0.45))
+        rrect(img, (110, 1030, 970, 1170), 30, GOLD)
+        ctext(img, (540, 1080), "RATE SE ZYADA", F(ANTON, int(44 * q) + 1), PURE)
+        ctext(img, (540, 1135), "AAGE KA ISHARA DEKHO", F(ANTON, int(50 * q) + 1), PURE)
+    ctext(img, (540, 1250), "Source: federalreserve.gov · FOMC 2027 calendar", F(POPM, 22), MUTED)
+
+
+SCENES = dict(fwhook=sc_fwhook, whatfomc=sc_whatfomc, ratelift=sc_ratelift, dotplot=sc_dotplot, dalal=sc_dalal, pipes=sc_pipes, nextdate=sc_nextdate, resign=sc_resign, burnrate=sc_burnrate, monthcard=sc_monthcard, twist=sc_twist, checklist2=sc_checklist2, pnlflip=sc_pnlflip, greedmeter=sc_greedmeter, hesitate=sc_hesitate, lossladder=sc_lossladder, squareoff=sc_squareoff, trailstop=sc_trailstop, storyhook=sc_storyhook, charintro=sc_charintro, allin=sc_allin, gapdown=sc_gapdown, panicsell=sc_panicsell, irony=sc_irony, lessoncard=sc_lessoncard, copyhook=sc_copyhook, blindspots=sc_blindspots, ownplan=sc_ownplan, vsscale=sc_vsscale, combolock=sc_combolock, matrix2x2=sc_matrix2x2, angrymeter=sc_angrymeter, marketwall=sc_marketwall, doubledown=sc_doubledown, cooloff=sc_cooloff, tenk=sc_tenk, lotmath=sc_lotmath, capitalpie=sc_capitalpie, learnfees=sc_learnfees, weekzero=sc_weekzero, setupfilter=sc_setupfilter, sideways=sc_sideways, fishwait=sc_fishwait, tradecounter=sc_tradecounter, triggers=sc_triggers, chargemeter=sc_chargemeter, fatigue=sc_fatigue, rulecard=sc_rulecard, jackpot=sc_jackpot, habitloop=sc_habitloop, drawdown=sc_drawdown, processvs=sc_processvs, slhit=sc_slhit, stopcluster=sc_stopcluster, noiseband=sc_noiseband, lateentry=sc_lateentry, atrcalc=sc_atrcalc, sellhold=sc_sellhold, disposition=sc_disposition, painscale=sc_painscale, winrate=sc_winrate, planchart=sc_planchart, nineoften=sc_nineoften, lossbars=sc_lossbars, thetamelt=sc_thetamelt, lottery=sc_lottery, chargeleak=sc_chargeleak, tipphone=sc_tipphone, orderfile=sc_orderfile, pumpdump=sc_pumpdump, reachstats=sc_reachstats, chatleak=sc_chatleak, sebiaction=sc_sebiaction, toolhook=sc_toolhook, toolstack=sc_toolstack, toolcta=sc_toolcta, handshake=sc_handshake, target500=sc_target500, tariffgate=sc_tariffgate, sectorgrid=sc_sectorgrid, farmshield=sc_farmshield, cartflow=sc_cartflow, ipoticket=sc_ipoticket, ipodetails=sc_ipodetails, moneysplit=sc_moneysplit, valdrop=sc_valdrop, profitbars=sc_profitbars, risks=sc_risks, subsmeter=sc_subsmeter, fromto=sc_fromto, journey=sc_journey, jobs=sc_jobs, stairs=sc_stairs, replace=sc_replace, spotlight=sc_spotlight, casefile=sc_casefile, bullrun=sc_bullrun, fakebr=sc_fakebr, newspaper=sc_newspaper, bubble=sc_bubble, dossier=sc_dossier, fedhike=sc_fedhike, fedclock=sc_fedclock, probmeter=sc_probmeter, realgame=sc_realgame, twoscen=sc_twoscen, ratevsgold=sc_ratevsgold, dualladder=sc_dualladder, wallbounce=sc_wallbounce, flip=sc_flip, levelopen=sc_levelopen, idxladder=sc_idxladder, ifthen=sc_ifthen, watchout=sc_watchout, goldalert=sc_goldalert, goldfall=sc_goldfall, ltvscale=sc_ltvscale, grid40=sc_grid40, twopath=sc_twopath, rights=sc_rights, ratejump=sc_ratejump, pipeline=sc_pipeline, inflation=sc_inflation, emi=sc_emi, outlook=sc_outlook, btcchart=sc_btcchart, quantum=sc_quantum, dominoes=sc_dominoes, btcladder=sc_btcladder, hook=sc_hook, calendar=sc_calendar, coins=sc_coins, counter=sc_counter, race=sc_race,
               notif=sc_notif, poll=sc_poll, outro=sc_outro, people=sc_people, stats=sc_stats, jar=sc_jar,
               lines=sc_lines, arrows=sc_arrows, formula=sc_formula, chain=sc_chain, gauge=sc_gauge,
               donut=sc_donut, doubling=sc_doubling, toggles=sc_toggles, scale=sc_scale, tiles=sc_tiles,
@@ -4714,6 +4989,14 @@ def frame(t, sp=None):
     content = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     SCENES[sc["type"]](content, sp, sc, lt)
     tp = prog(lt, 0, 0.28)
+    if sp.s.get("layout") == "broadcast":
+        img.alpha_composite(content)
+        if si + 1 < len(sp.scenes):
+            tn = sp.starts[si + 1] - t
+            if tn < 0.22: _bumper(img, W - W * eo(1 - tn / 0.22), sp.scenes[si + 1].get("seg"))
+        if si > 0 and lt < 0.55: _bumper(img, -W * eo(lt / 0.55) if lt > 0.12 else 0, sc.get("seg"))
+        chrome(img, sp, t, si); captions(img, sp, sc, lt); _ticker(img, sp, t)
+        return img.convert("RGB")
     if si > 0 and tp < 1:
         s = 1.12 - 0.12 * eo(tp)
         c2 = content.resize((int(W * s), int(H * s)), Image.BILINEAR)
@@ -4990,6 +5273,30 @@ def build_audio(sp, out):
             add(whoosh(0.4), w(sc["ignore_word"]) - 0.2, 0.6); add(boom(1.0), w(sc["sell_word"]), 1.0); add(stamp(), w(sc["sell_word"]), 0.9)
         if ty == "rights":
             for big, sub, wk in sc["rules"]: add(whoosh(0.35), w(wk) - 0.3, 0.5); add(ding(), w(wk), 0.6)
+        if ty == "fwhook":
+            for k in range(14): add(tick(), T0 + 0.1 + k * 0.1, 0.6)
+            add(whoosh(0.6), w(sc["night_word"]) - 0.2, 0.6); add(boom(0.9), w(sc["nifty_word"]) - 0.1, 1.0); add(stamp(), w(sc["q_word"]) - 0.2, 0.9)
+        if ty == "whatfomc":
+            add(pop(700), T0 + 0.3, 0.6); add(ding(), w(sc["fed_word"]) - 0.1, 0.6)
+            for k in range(8): add(pop(800 + k * 60), w(sc["eight_word"]) - 0.3 + k * 0.09, 0.5)
+            for wk in ("up_word", "down_word", "hold_word"): add(click(), w(sc[wk]) - 0.1, 0.9)
+        if ty == "ratelift":
+            add(pop(600), T0 + 0.15, 0.6); add(pop(800), T0 + 0.5, 0.6); add(boom(0.8), w(sc["hike_word"]) - 0.2, 0.9)
+            add(ding(), w(sc["range_word"]) - 0.2, 0.7)
+            for k in range(12): add(tick(), w(sc["vote_word"]) - 0.2 + k * 0.07, 0.8)
+            add(stamp(), w(sc["second_word"]) - 0.1, 1.0)
+        if ty == "dotplot":
+            for k in range(18): add(tick(), w(sc["plot_word"]) - 0.3 + k * 0.04, 0.6)
+            for k in range(17): add(pop(900 + k * 30), w(sc["n_word"]) - 0.4 + k * 0.06, 0.35)
+            add(boom(0.8), w(sc["n_word"]) + 1.4, 0.8)
+        if ty == "dalal":
+            for wk in ("sx_word", "nf_word", "it_word"): add(whoosh(0.3), w(sc[wk]) - 0.4, 0.5); add(boom(0.5), w(sc[wk]) - 0.1, 0.6)
+        if ty == "pipes":
+            add(ding(), w(sc["usd_word"]) - 0.2, 0.6); add(boom(0.5), w(sc["inr_word"]) - 0.2, 0.6)
+            for k in range(12): add(pop(1100), w(sc["fpi_word"]) + k * 0.16, 0.3)
+        if ty == "nextdate":
+            add(pop(900), w(sc["date_word"]) - 0.2, 0.7); add(pop(1000), w(sc["date_word"]) - 0.05, 0.7); add(ding(), w(sc["ist_word"]) - 0.3, 0.7)
+            add(stamp(), w(sc["size_word"]) - 0.3, 0.8); add(ding(), w(sc["guide_word"]) - 0.4, 0.8)
         if ty == "resign":
             add(whoosh(0.5), T0 + 0.1, 0.5); add(stamp(), w(sc["res_word"]), 1.0); add(ding(), w(sc["dream_word"]) - 0.2, 0.5); add(boom(0.6), w(sc["q_word"]) - 0.3, 0.7)
         if ty == "burnrate":
@@ -5469,6 +5776,15 @@ def cover(sp, out):
             y = cy - 110 + k * 75
             rrect(img, (cx - 170, y - 28, cx + 170, y + 28), 14, col)
             ctext(img, (cx, y), lab, F(ANTON, 38), PURE)
+    elif cv.get("art") == "fomcdesk":
+        d = ImageDraw.Draw(img)
+        rrect(img, (cx - 220, cy - 240, cx + 220, cy + 240), 30, NAVY)
+        ctext(img, (cx, cy - 190), "FED RATE", F(ANTON, 40), GOLD)
+        for k, (r_, col) in enumerate((("3.50-3.75", (60, 76, 130)), ("3.75-4.00", (90, 100, 150)), ("4.00-4.25", RED))):
+            x0 = cx - 190 + k * 128; yt = cy + 40 - k * 70
+            rrect(img, (x0, yt, x0 + 120, cy + 90), 10, col); ctext(img, (x0 + 60, yt + 28), r_, F(ANTON, 24), PURE)
+        _tri(d, cx - 175, cy + 170, 26, False, RED)
+        ctext(img, (cx + 25, cy + 170), "NIFTY -0.94%", F(ANTON, 46), (255, 120, 120))
     elif cv.get("art") == "quitjob":
         rrect(img, (cx - 200, cy - 230, cx + 200, cy + 40), 14, PAPER, outline=LINE, width=4)
         ctext(img, (cx, cy - 180), "RESIGNATION", F(ANTON, 40), (20, 22, 34))
